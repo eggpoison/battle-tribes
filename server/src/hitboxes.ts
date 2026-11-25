@@ -1,4 +1,4 @@
-import { Box, HitboxCollisionType, HitboxFlagBit, HitboxTag, cloneBox } from "../../shared/dist/boxes.js";
+import { Box, BoxFlagBit, HitboxCollisionType, HitboxFlagBit, HitboxTag, boxIsFlipped, cloneBox } from "../../shared/dist/boxes.js";
 import { CollisionBit } from "../../shared/dist/collision.js";
 import { Entity, EntityType } from "../../shared/dist/entities.js";
 import { Settings } from "../../shared/dist/settings.js";
@@ -42,18 +42,23 @@ export interface Hitbox {
    readonly collisionBit: CollisionBit;
    collisionMask: number;
 
-   /** AAAAAAAA AAAAAAAA 00000000 000BCDEF:
+   /** AAAAAAAA AAAAAAAA 00000000 00BCDEFG:
     * A = Hitbox tag.
-    * B = Is static.                         (If true, the entity will not be pushed around by collisions or be able to be moved.)
-    * C = Is part of parent. Default = true. (If true, the hitbox will be considered like it and its parent are part of the same thing, regardless of if they belong to different entities.)
-    * D = Non-grass-blocking.
-    * E = Ignores wall collisions.
-    * F = Collision type, soft or hard.      (HitboxCollisionType)
+    * B = Total is flipped X
+    * C = Is static.                         (If true, the entity will not be pushed around by collisions or be able to be moved.)
+    * D = Is part of parent. Default = true. (If true, the hitbox will be considered like it and its parent are part of the same thing, regardless of if they belong to different entities.)
+    * E = Non-grass-blocking.
+    * F = Ignores wall collisions.
+    * G = Collision type, soft or hard.      (HitboxCollisionType)
     */
    flags: number;
 }
 
 export function createHitbox(transformComponent: TransformComponent, parent: Hitbox | null, box: Box, mass: number, collisionType: HitboxCollisionType, collisionBit: CollisionBit, collisionMask: number): Hitbox {
+   if (parent !== null && boxIsFlipped(parent.box)) {
+      box.flags |= BoxFlagBit.TOTAL_IS_FLIPPED_X;
+   }
+   
    return {
       box,
       localID: transformComponent.nextHitboxLocalID++,
@@ -119,6 +124,30 @@ export function setHitboxIsNonGrassBlocking(hitbox: Hitbox): void {
 }
 export function hitboxIsNonGrassBlocking(hitbox: Hitbox): boolean {
    return hitbox.flags & HitboxFlagBit.NON_GRASS_BLOCKING_BIT ? true : false;
+}
+
+export function setHitboxFlipX(hitbox: Hitbox, flipX: boolean): void {
+   const box = hitbox.box;
+
+   const flipXBit = box.flags & BoxFlagBit.TOTAL_IS_FLIPPED_X;
+   const parentFlipXBit = hitbox.parent !== null ? (hitbox.parent.box.flags & BoxFlagBit.TOTAL_IS_FLIPPED_X) : 0;
+
+   const isFlipX = flipXBit !== parentFlipXBit;
+   
+   let newFlipX = parentFlipXBit === -1 ? true : false;
+   if (flipX) {
+      newFlipX = !newFlipX;
+   }
+
+   if (newFlipX === isFlipX) {
+      return;
+   }
+   
+   box.flags = (box.flags & ~BoxFlagBit.TOTAL_IS_FLIPPED_X) | (newFlipX ? BoxFlagBit.TOTAL_IS_FLIPPED_X : 0);
+
+   for (const child of hitbox.children) {
+      setHitboxFlipX(child, !boxIsFlipped(child.box));
+   }
 }
 
 /** Returns a deep-clone of the hitbox. */

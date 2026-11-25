@@ -1,4 +1,4 @@
-import { createRectangularBox, HitboxCollisionType, HitboxTag, setBoxFlipX, setBoxPivotType, PivotPointType } from "../../../../shared/dist/boxes.js";
+import { createRectangularBox, HitboxCollisionType, HitboxTag, setBoxPivotType, PivotPointType, boxIsFlipped, BoxFlagBit } from "../../../../shared/dist/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
 import { EntityType } from "../../../../shared/dist/entities.js";
 import { Point } from "../../../../shared/dist/utils.js";
@@ -9,7 +9,7 @@ import { OkrenClawComponent, OkrenClawGrowthStage } from "../../components/Okren
 import { OkrenAgeStage } from "../../components/OkrenComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { addHitboxToTransformComponent, TransformComponent } from "../../components/TransformComponent.js";
-import { createHitbox, setHitboxTag } from "../../hitboxes.js";
+import { createHitbox, setHitboxFlipX, setHitboxTag } from "../../hitboxes.js";
 
 const MAX_HEALTHS = [20, 25, 30, 35, 40];
 const ENERGIES = [400, 600, 800, 1000, 1200];
@@ -124,7 +124,7 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    
    const bigArmSegmentHitbox = createHitbox(transformComponent, null, createRectangularBox(x + bigArmSegmentOffset.x, y + bigArmSegmentOffset.y, bigArmSegmentOffset.x, bigArmSegmentOffset.y, Math.PI * 0.3, bigArmSegmentSize.x, bigArmSegmentSize.y), 2, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(bigArmSegmentHitbox, HitboxTag.okrenBigArmSegment);
-   setBoxFlipX(bigArmSegmentHitbox.box, sideIsFlipped);
+   setHitboxFlipX(bigArmSegmentHitbox, sideIsFlipped);
    bigArmSegmentHitbox.box.pivotX = -2;
    bigArmSegmentHitbox.box.pivotY = -38;
    addHitboxToTransformComponent(transformComponent, bigArmSegmentHitbox);

@@ -569,7 +569,7 @@ const interactWithEntity = (entity: Entity, action: InteractAction): void => {
       }
       case InteractActionType.openAnimalStaffMenu: {
          setSelectedEntity(entity);
-         openMenu(getMenu(MenuType.animalStaffOptions));
+         openMenu(getMenu(MenuType.animalStaffOptions), entity);
          break;
       }
       case InteractActionType.mountCarrySlot: {

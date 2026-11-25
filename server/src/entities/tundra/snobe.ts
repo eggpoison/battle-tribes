@@ -1,5 +1,5 @@
 import { TransformComponent, TransformComponentArray, addHitboxToTransformComponent } from "../../components/TransformComponent.js";
-import { applyAbsoluteKnockback, createHitbox, setHitboxTag } from "../../hitboxes.js";
+import { applyAbsoluteKnockback, createHitbox, setHitboxFlipX, setHitboxTag } from "../../hitboxes.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { SnobeComponent } from "../../components/SnobeComponent.js";
 import { AIHelperComponent, AIType } from "../../components/AIHelperComponent.js";
@@ -17,7 +17,7 @@ import { registerEntityTamingSpec } from "../../taming-specs.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { EntityConfig } from "../../components.js";
 import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType, HitboxTag, setBoxFlipX } from "../../../../shared/dist/boxes.js";
+import { createCircularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/dist/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
 import { EntityType, Entity } from "../../../../shared/dist/entities.js";
 import { ItemType } from "../../../../shared/dist/items/items.js";
@@ -107,7 +107,7 @@ export function createSnobeConfig(x: number, y: number, angle: number): EntityCo
       const earOffset = new Point(22, -8);
       const earHitbox = createHitbox(transformComponent, bodyHitbox, createCircularBox(x + earOffset.x, y + earOffset.y, earOffset.x, earOffset.y, SNOBE_EAR_IDEAL_ANGLE, 8), 0.05, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
       setHitboxTag(earHitbox, HitboxTag.snobeEar);
-      setBoxFlipX(earHitbox.box, sideIsFlipped);
+      setHitboxFlipX(earHitbox, sideIsFlipped);
       addHitboxAngularConstraint(earHitbox, {
          hitbox: earHitbox,
          idealAngle: earHitbox.box.relativeAngle,

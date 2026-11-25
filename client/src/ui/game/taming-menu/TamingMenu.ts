@@ -172,6 +172,11 @@ const createTierSeparator = (tamingTier: TamingTier): HTMLElement => {
    return elem;
 }
 
+// @HACKKK
+export function tamingMenuIsOpen(): boolean {
+   return document.getElementById("taming-menu") !== null;
+}
+
 export function createTamingMenu(entity: Entity): void {
    if (document.getElementById("taming-menu") !== null) {
       return;

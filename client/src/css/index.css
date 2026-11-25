@@ -31,6 +31,7 @@
 @import "./game/chat.css";
 @import "./game/dev/frame-graph.css";
 @import "./game/item-tooltip.css";
+@import "./game/animal-staff-options.css";
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;700;900&display=swap');

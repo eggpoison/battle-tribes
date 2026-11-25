@@ -150,11 +150,11 @@ const setOkrenHitboxIdealAngles = (okren: Entity, side: OkrenSide, idealAngles: 
                
                const tag = getHitboxTag(hitbox);
                if (tag === HitboxTag.okrenBigArmSegment) {
-                  turnHitboxToAngle(hitbox, idealAngles.bigIdealAngle, bigTurnSpeed, 0.28, true);
+                  turnHitboxToAngle(hitbox, idealAngles.bigIdealAngle, bigTurnSpeed, 0.28 * 50, true);
                } else if (tag === HitboxTag.okrenMediumArmSegment) {
-                  turnHitboxToAngle(hitbox, idealAngles.mediumIdealAngle, mediumTurnSpeed, 0.24, true);
+                  turnHitboxToAngle(hitbox, idealAngles.mediumIdealAngle, mediumTurnSpeed, 0.24 * 50, true);
                } else if (tag === HitboxTag.okrenArmSegmentOfSlashingAndDestruction) {
-                  turnHitboxToAngle(hitbox, idealAngles.smallIdealAngle, smallTurnSpeed, 0.2, true);
+                  turnHitboxToAngle(hitbox, idealAngles.smallIdealAngle, smallTurnSpeed, 0.2 * 50, true);
                }
             }
          }

@@ -106,6 +106,7 @@ export function processPlayerDataPacket(playerClient: PlayerClient, reader: Pack
       setHitboxAngle(playerHitbox, angle);
       
       if (playerHitbox.parent !== null) {
+         // @HACKKK!!!! totalflipxmultiplier
          updateBox(playerHitbox.box, playerHitbox.parent.box);
       } else {
          playerHitbox.box.angle = playerHitbox.box.relativeAngle;

@@ -1,4 +1,4 @@
-import { HitboxTag, getBoxFlipX } from "../../../../../shared/src/boxes";
+import { HitboxTag, boxIsFlipped } from "../../../../../shared/src/boxes";
 import { ServerComponentType } from "../../../../../shared/src/components";
 import { Entity } from "../../../../../shared/src/entities";
 import { PacketReader } from "../../../../../shared/src/packets";
@@ -61,7 +61,7 @@ OkrenComponentArray.onHit = onHit;
 const getEyeRenderPart = (okren: Entity, flipX: boolean): TexturedRenderPart => {
    const renderObject = getEntityRenderObject(okren);
    for (const renderPart of renderObject.renderPartsByZIndex) {
-      if (renderParentIsHitbox(renderPart.parent) && getHitboxTag(renderPart.parent) === HitboxTag.okrenEye && getBoxFlipX(renderPart.parent.box) === flipX) {
+      if (renderParentIsHitbox(renderPart.parent) && getHitboxTag(renderPart.parent) === HitboxTag.okrenEye && boxIsFlipped(renderPart.parent.box) === flipX) {
          return renderPart as TexturedRenderPart;
       }
    }
@@ -102,7 +102,7 @@ function populateIntermediateInfo(renderObject: EntityRenderObject, entityCompon
             break;
          }
          case HitboxTag.okrenEye: {
-            const hardenTimer = getBoxFlipX(hitbox.box) ? okrenComponentData.leftEyeHardenTimer : okrenComponentData.rightEyeHardenTimer;
+            const hardenTimer = boxIsFlipped(hitbox.box) ? okrenComponentData.leftEyeHardenTimer : okrenComponentData.rightEyeHardenTimer;
             renderObject.attachRenderPart(
                new TexturedRenderPart(
                   hitbox,

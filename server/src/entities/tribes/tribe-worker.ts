@@ -1,5 +1,5 @@
 import { LimbConfiguration, LimbState, QUIVER_PULL_LIMB_STATE, RESTING_LIMB_STATES } from "../../../../shared/dist/attack-patterns.js";
-import { createCircularBox, HitboxCollisionType, CircularBox, HitboxTag, setBoxFlipX } from "../../../../shared/dist/boxes.js";
+import { createCircularBox, HitboxCollisionType, CircularBox, HitboxTag } from "../../../../shared/dist/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
 import { EntityType, LimbAction } from "../../../../shared/dist/entities.js";
 import { TribeType, TRIBE_INFO_RECORD } from "../../../../shared/dist/tribes.js";
@@ -19,7 +19,7 @@ import { PatrolAI } from "../../ai/PatrolAI.js";
 import { AIAssignmentComponent } from "../../components/AIAssignmentComponent.js";
 import { generateTribesmanName } from "../../tribesman-names.js";
 import { TribesmanComponent } from "../../components/TribesmanComponent.js";
-import { createHitbox, setHitboxIgnoresWallCollisions, setHitboxTag } from "../../hitboxes.js";
+import { createHitbox, setHitboxFlipX, setHitboxIgnoresWallCollisions, setHitboxTag } from "../../hitboxes.js";
 import { AIPathfindingComponent } from "../../components/AIPathfindingComponent.js";
 import { BowItemInfo, InventoryName, ITEM_INFO_RECORD, ItemType, QUIVER_ACCESS_TIME_TICKS, QUIVER_PULL_TIME_TICKS } from "../../../../shared/dist/items/items.js";
 import { BOW_HOLDING_LIMB_STATE } from "./player.js";
@@ -72,7 +72,7 @@ export function createTribeWorkerConfig(x: number, y: number, angle: number, tri
       const hitbox = createHitbox(transformComponent, bodyHitbox, createCircularBox(x + rotatedOffset.x, y + rotatedOffset.y, offset.x, offset.y, 0, 12), 0.125, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
       setHitboxTag(hitbox, HitboxTag.hand);
       setHitboxIgnoresWallCollisions(hitbox);
-      setBoxFlipX(hitbox.box, isFlipped);
+      setHitboxFlipX(hitbox, isFlipped);
       addHitboxToTransformComponent(transformComponent, hitbox);
    }
 

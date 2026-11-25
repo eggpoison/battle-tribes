@@ -1,4 +1,4 @@
-import { HitboxTag } from "../../../../../shared/src/boxes";
+import { boxIsFlipped, HitboxTag } from "../../../../../shared/src/boxes";
 import { ServerComponentType } from "../../../../../shared/src/components";
 import { Entity } from "../../../../../shared/src/entities";
 import { PacketReader } from "../../../../../shared/src/packets";

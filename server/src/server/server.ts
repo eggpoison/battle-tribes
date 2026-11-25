@@ -206,7 +206,7 @@ class GameServer {
                // const spawnPosition = generatePlayerSpawnPosition(tribeType);
                // const spawnPosition = new Point(8775, 5067);
                // const spawnPosition = new Point(9520, 5167);
-               const spawnPosition = new Point(8300 + 64, 5388 - 64);
+               const spawnPosition = new Point(6254 - 200, 7975 - 200);
    
                const tribe = new Tribe(tribeType, false, spawnPosition.copy());
                // @TEMPORARY @HACK
@@ -222,6 +222,9 @@ class GameServer {
                   const config = createPlayerConfig(spawnPosition.x, spawnPosition.y, 0, tribe, playerClient);
                   const PLAY = createEntity(config, layer, 0);
 
+                  let currX = spawnPosition.x;
+                  let currY = spawnPosition.y;
+
 
 
                   // const E = createTukmokConfig(spawnPosition.x + 100, spawnPosition.y, 0);
@@ -230,19 +233,28 @@ class GameServer {
                   // }
 
                   setTimeout(() => {
-                     const playerTransformComponent = TransformComponentArray.getComponent(PLAY);
-                     const hitbox = playerTransformComponent.hitboxes[0];
-                     const x = hitbox.box.posX;
-                     const y = hitbox.box.posY;
+                     for (let i = 0; i < 4; i++) {
+                        switch (i) {
+                           case 0: {
+                              currX -= 300;
+                              currY -= 60;
+                              break;
+                           }
+                           default: {
+                              currX -= 150;
+                              currY -= 60;
+                           }
+                        }
 
-                     const okren = createOkrenConfig(x + 100, y, 0, OkrenAgeStage.juvenile);
-                     const tamingComponent = getConfigComponent(okren.components, getEntityComponentTypes(EntityType.cow), ServerComponentType.taming);
-                     tamingComponent.tamingTier = 2;
-                     tamingComponent.tameTribe = tribe;
-                     tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.follow));
-                     tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.attack));
-                     createEntity(okren, layer, 0);
-                  }, 10000);
+                        const okren = createOkrenConfig(currX, currY, 0, OkrenAgeStage.adult);
+                        const tamingComponent = getConfigComponent(okren.components, getEntityComponentTypes(EntityType.cow), ServerComponentType.taming);
+                        tamingComponent.tamingTier = 2;
+                        tamingComponent.tameTribe = tribe;
+                        tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.follow));
+                        tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.attack));
+                        createEntity(okren, layer, 0);
+                     }
+                  }, 3000);
                }
 
                // @SQUEAM

@@ -1,4 +1,4 @@
-import { HitboxTag, createCircularBox, HitboxCollisionType, createRectangularBox, setBoxFlipX, setBoxPivotType, PivotPointType } from "../../../../shared/dist/boxes.js";
+import { HitboxTag, createCircularBox, HitboxCollisionType, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/dist/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
 import { Entity, EntityType } from "../../../../shared/dist/entities.js";
 import { Settings } from "../../../../shared/dist/settings.js";
@@ -11,7 +11,7 @@ import { OkrenClawGrowthStage } from "../../components/OkrenClawComponent.js";
 import { OkrenAgeStage } from "../../components/OkrenComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { addHitboxToTransformComponent, TransformComponent, TransformComponentArray } from "../../components/TransformComponent.js";
-import { applyAccelerationFromGround, createHitbox, getHitboxTag, Hitbox, setHitboxTag, turnHitboxToAngle } from "../../hitboxes.js";
+import { applyAccelerationFromGround, createHitbox, getHitboxTag, Hitbox, setHitboxFlipX, setHitboxTag, turnHitboxToAngle } from "../../hitboxes.js";
 import { addHitboxAngularTether, tetherHitboxes } from "../../tethers.js";
 import { getEntityAgeTicks } from "../../world.js";
 import { createOkrenClawConfig } from "../desert/okren-claw.js";
@@ -96,7 +96,7 @@ export function createInguYetuksnoglurblidokowfleaConfig(x: number, y: number, a
          const mandibleOffset = new Point(12, 36);
          const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.1, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
          setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleBig);
-         setBoxFlipX(mandibleHitbox.box, sideIsFlipped);
+         setHitboxFlipX(mandibleHitbox, sideIsFlipped);
          mandibleHitbox.box.pivotX = -0.5;
          mandibleHitbox.box.pivotY = -0.5;
          setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
@@ -107,7 +107,7 @@ export function createInguYetuksnoglurblidokowfleaConfig(x: number, y: number, a
          const mandibleOffset = new Point(18, 32);
          const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.2, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
          setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleMedium);
-         setBoxFlipX(mandibleHitbox.box, sideIsFlipped);
+         setHitboxFlipX(mandibleHitbox, sideIsFlipped);
          mandibleHitbox.box.pivotX = -0.5;
          mandibleHitbox.box.pivotY = -0.5;
          setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);

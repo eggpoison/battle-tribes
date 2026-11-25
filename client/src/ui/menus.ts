@@ -5,6 +5,7 @@ import { updatePlayerHeldItem } from "../game/entity-components/server-component
 import { LimbInfo, InventoryUseComponentArray, inventoryUseComponentHasLimbInfo, getLimbByInventoryName } from "../game/entity-components/server-components/InventoryUseComponent";
 import { playerInstance } from "../game/player";
 import { getPlayerSelectedItemSlot, onItemDeselect, onItemSelect } from "../game/player-action-handling";
+import { createAnimalStaffOptions, destroyAnimalStaffOptions } from "./game/AnimalStaffOptions";
 import { createItemsTab, destroyItemsTab } from "./game/dev/tabs/ItemsTab";
 import { createHeldItemElem, destroyHeldItemElem } from "./game/HeldItem";
 import { createBarrelInventory, destroyBarrelInventory } from "./game/inventories/BarrelInventory";
@@ -142,8 +143,8 @@ const MENU_RECORD = {
    },
    [MenuType.heldItem]: {
       isInventory: true,
-      openFunction: createHeldItemElem, // @Incomplete
-      closeFunction: destroyHeldItemElem, // @Incomplete
+      openFunction: createHeldItemElem,
+      closeFunction: destroyHeldItemElem,
       isBlocking: false,
       isCloseable: false,
       isAutoClosing: false
@@ -158,8 +159,8 @@ const MENU_RECORD = {
    },
    [MenuType.animalStaffOptions]: {
       isInventory: false,
-      openFunction: undefined as unknown as () => void, // @Incomplete
-      closeFunction: undefined as unknown as () => void, // @Incomplete
+      openFunction: createAnimalStaffOptions,
+      closeFunction: destroyAnimalStaffOptions,
       isBlocking: false,
       isCloseable: true,
       isAutoClosing: true

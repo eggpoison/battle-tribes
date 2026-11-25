@@ -21,7 +21,7 @@ import { getEntityServerComponentTypes } from "../component-types";
 import { getRenderThingByTag } from "../../render-parts/render-part-tags";
 import { registerServerComponentArray } from "../component-registry";
 import { TextureIndex } from "../../../texture-index";
-import { createTamingMenu, destroyTamingMenu } from "../../../ui/game/taming-menu/TamingMenu";
+import { createTamingMenu, destroyTamingMenu, tamingMenuIsOpen } from "../../../ui/game/taming-menu/TamingMenu";
 import { getSelectedEntity } from "../../entity-selection";
 
 export interface TamingSkillLearning {
@@ -328,7 +328,7 @@ function updateFromData(data: TamingComponentData, entity: Entity): void {
    }
 
    // @Hack!!
-   if (entity === getSelectedEntity()) {
+   if (entity === getSelectedEntity() && tamingMenuIsOpen()) {
       console.log("A");
       destroyTamingMenu();
       createTamingMenu(entity);

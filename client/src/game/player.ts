@@ -90,6 +90,7 @@ export function updatePlayerDirection(): void {
    // We've changed the relative angle, in a weird place where idk if its guaranteed that it will be cleaned in time for it to register correctly.
    // so now do this
    if (playerHitbox.parent !== null) {
+      // @HACKKKK!!!! flipxult
       updateBox(playerHitbox.box, playerHitbox.parent.box);
    } else {
       playerHitbox.box.angle = playerHitbox.box.relativeAngle;

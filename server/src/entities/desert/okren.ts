@@ -10,16 +10,15 @@ import { OkrenClawGrowthStage } from "../../components/OkrenClawComponent.js";
 import { OkrenAgeStage, OkrenComponent, OkrenComponentArray } from "../../components/OkrenComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { addHitboxToTransformComponent, TransformComponent } from "../../components/TransformComponent.js";
-import { createHitbox, setHitboxTag } from "../../hitboxes.js";
+import { createHitbox, setHitboxFlipX, setHitboxTag } from "../../hitboxes.js";
 import { createOkrenClawConfig } from "./okren-claw.js";
-import { EdibleComponent } from "../../components/EdibleComponent.js";
 import { registerEntityTamingSpec } from "../../taming-specs.js";
 import { TamingComponent } from "../../components/TamingComponent.js";
 import WanderAI from "../../ai/WanderAI.js";
 import Layer from "../../Layer.js";
 import { createCarrySlot, RideableComponent } from "../../components/RideableComponent.js";
 import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType, HitboxTag, setBoxFlipX, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/dist/boxes.js";
+import { createCircularBox, HitboxCollisionType, HitboxTag, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/dist/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
 import { EntityType, Entity } from "../../../../shared/dist/entities.js";
 import { ItemType } from "../../../../shared/dist/items/items.js";
@@ -176,7 +175,7 @@ export function createOkrenConfig(x: number, y: number, angle: number, size: Okr
       }
       const eyeHitbox = createHitbox(transformComponent, bodyHitbox, createCircularBox(bodyHitbox.box.posX + eyeOffset.x, bodyHitbox.box.posY + eyeOffset.y, eyeOffset.x, eyeOffset.y, 0, eyeRadius), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
       setHitboxTag(eyeHitbox, HitboxTag.okrenEye);
-      setBoxFlipX(eyeHitbox.box, sideIsFlipped);
+      setHitboxFlipX(eyeHitbox, sideIsFlipped);
       addHitboxToTransformComponent(transformComponent, eyeHitbox);
 
       let mandibleOffset: Point;
@@ -189,7 +188,7 @@ export function createOkrenConfig(x: number, y: number, angle: number, size: Okr
       }
       const mandibleHitbox = createHitbox(transformComponent, bodyHitbox, createRectangularBox(bodyHitbox.box.posX + mandibleOffset.x, bodyHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.1, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
       setHitboxTag(mandibleHitbox, HitboxTag.okrenMandible);
-      setBoxFlipX(mandibleHitbox.box, sideIsFlipped);
+      setHitboxFlipX(mandibleHitbox, sideIsFlipped);
       mandibleHitbox.box.pivotX = -0.5;
       mandibleHitbox.box.pivotY = -0.5;
       setBoxPivotType(mandibleHitbox.box,  PivotPointType.normalised);

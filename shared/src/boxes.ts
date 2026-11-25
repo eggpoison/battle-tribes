@@ -9,6 +9,11 @@ export const enum HitboxFlagBit {
    IGNORES_WALL_COLLISIONS_BIT = 1 << 4
 }
 
+export const enum BoxFlagBit {
+   TOTAL_IS_FLIPPED_X = 1 << 0,
+   PIVOT_TYPE = 1 << 1
+}
+
 export const enum HitboxTag {
    none,
    guardianLimbHitbox,
@@ -99,7 +104,6 @@ interface BaseBox {
    /** Angle the hitbox is facing, taken counterclockwise from the positive x axis (radians) */
    angle: number;
 
-   /** First bit = flipX, second bit = pivotType. */
    flags: number;
 }
 
@@ -175,12 +179,8 @@ export function assertBoxIsRectangular(box: Box): asserts box is RectangularBox 
    }
 }
 
-export function setBoxFlipX(box: Box, flipX: boolean): void {
-   box.flags = (box.flags & ~1) | (flipX ? 1 : 0);
-}
-
-export function getBoxFlipX(box: Box): boolean {
-   return box.flags & 1 ? true : false;
+export function boxIsFlipped(box: Box): boolean {
+   return box.flags & BoxFlagBit.TOTAL_IS_FLIPPED_X ? true : false;
 }
 
 export function setBoxPivotType(box: Box, pivotType: PivotPointType): void {
@@ -247,10 +247,9 @@ export function updateBox(box: Box, parent: Box): void {
 
    // @Speed: the base offset and pivot offset both scale by flipX independently when they could both be done at once after
    
-   let offsetX = box.offsetX;
-   if (box.flags & 1) {
-      offsetX *= -1;
-   }
+   const flipXMultiplier = (box.flags & BoxFlagBit.TOTAL_IS_FLIPPED_X) ? -1 : 1;
+   
+   let offsetX = box.offsetX * flipXMultiplier;
    let offsetY = box.offsetY;
 
    // Now pivot the hitbox around the pivot point based on its relative rotation
@@ -264,7 +263,7 @@ export function updateBox(box: Box, parent: Box): void {
    box.posY += cosRotation * offsetY - sinRotation * offsetX;
    
    // Update the box's angle
-   box.angle = box.relativeAngle * ((box.flags & 1) ? -1 : 1) + parent.angle;
+   box.angle = box.relativeAngle * flipXMultiplier + parent.angle;
 
    // const pivotPointX = box.position.x + relativePivotPos.x - unrotatedRelativePivotPos.x;
    // const pivotPointY = box.position.y + relativePivotPos.y - unrotatedRelativePivotPos.y;

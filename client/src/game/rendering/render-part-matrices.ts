@@ -1,5 +1,5 @@
 import { Entity } from "../../../../shared/src/entities";
-import { getBoxFlipX } from "../../../../shared/src/boxes";
+import { boxIsFlipped } from "../../../../shared/src/boxes";
 import { ServerComponentType } from "../../../../shared/src/components";
 import { Settings } from "../../../../shared/src/settings";
 import { _point, assert, getAngleDiff, lerp, Mutable, Point, randAngle, slerp } from "../../../../shared/src/utils";
@@ -59,11 +59,11 @@ export function getRenderPartRenderPosition(renderPart: RenderPart): void {
 
 const scaleMatrix = (matrix: Matrix3x2, sx: number, sy: number): void => {
    matrix[0] *= sx;
-   matrix[1] *= sy;
-   matrix[2] *= sx;
+   matrix[1] *= sx;
+   matrix[2] *= sy;
    matrix[3] *= sy;
-   matrix[4] *= sx;
-   matrix[5] *= sy;
+   // matrix[4] *= sx;
+   // matrix[5] *= sy;
 }
 
 export function translateMatrix(matrix: Matrix3x2, tx: number, ty: number): void {
@@ -142,7 +142,7 @@ const recalculateRenderPartModelMatrix = (renderPart: RenderPart): void => {
    
    // Scale
    const scale = renderPart.scale;
-   if (renderPart.scale !== 1) {
+   if ((renderPart.scale * renderPart.flipXMultiplier) !== 1) {
       scaleMatrix(matrix, scale * renderPart.flipXMultiplier, scale);
    }
    
@@ -192,7 +192,7 @@ const matrixMultiplyByInterpolatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3
    rotateMatrix(modelMatrix, angle);
    
    // Scale
-   if (getBoxFlipX(hitbox.box)) {
+   if (boxIsFlipped(hitbox.box)) {
       scaleMatrix(modelMatrix, -1, 1);
    }
    
@@ -212,7 +212,7 @@ const matrixMultiplyByCalculatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3x2
    rotateMatrix(modelMatrix, angle);
    
    // Scale
-   if (getBoxFlipX(hitbox.box)) {
+   if (boxIsFlipped(hitbox.box)) {
       scaleMatrix(modelMatrix, -1, 1);
    }
 

@@ -809,21 +809,21 @@ export function generateSurfaceTerrain(depth: number): Layer {
       }
    });
 
-   // registerNewSpawnInfo({
-   //    entityTypes: [EntityType.dustflea],
-   //    layer: surfaceLayer,
-   //    spawnRate: 0,
-   //    biome: Biome.desert,
-   //    tileTypes: [TileType.sand],
-   //    onlySpawnsInNight: false,
-   //    minSpawnDistance: 150,
-   //    spawnDistribution: createRawSpawnDistribution(4, 0.013),
-   //    balanceSpawnDistribution: false,
-   //    doStrictTileTypeCheck: true,
-   //    createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
-   //       return [createDustfleaConfig(x, y, angle)];
-   //    }
-   // });
+   registerNewSpawnInfo({
+      entityTypes: [EntityType.dustflea],
+      layer: surfaceLayer,
+      spawnRate: 0,
+      biome: Biome.desert,
+      tileTypes: [TileType.sand],
+      onlySpawnsInNight: false,
+      minSpawnDistance: 150,
+      spawnDistribution: createRawSpawnDistribution(4, 0.013),
+      balanceSpawnDistribution: false,
+      doStrictTileTypeCheck: true,
+      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+         return [createDustfleaConfig(x, y, angle)];
+      }
+   });
    registerNewSpawnInfo({
       entityTypes: [EntityType.krumblid],
       layer: surfaceLayer,
@@ -839,22 +839,21 @@ export function generateSurfaceTerrain(depth: number): Layer {
          return [createKrumblidConfig(x, y, angle)];
       }
    });
-   // @TEMPORARY cuz they are wandering out of the desert and messing stuff up
-   // registerNewSpawnInfo({
-   //    entityTypes: [EntityType.okren],
-   //    layer: surfaceLayer,
-   //    spawnRate: 0,
-   //    biome: Biome.desert,
-   //    tileTypes: [TileType.sand],
-   //    onlySpawnsInNight: false,
-   //    minSpawnDistance: 150,
-   //    spawnDistribution: createRawSpawnDistribution(4, 0.0007),
-   //    balanceSpawnDistribution: false,
-   //    doStrictTileTypeCheck: true,
-   //    createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
-   //       return [createOkrenConfig(x, y, angle, 4)];
-   //    }
-   // });
+   registerNewSpawnInfo({
+      entityTypes: [EntityType.okren],
+      layer: surfaceLayer,
+      spawnRate: 0,
+      biome: Biome.desert,
+      tileTypes: [TileType.sand],
+      onlySpawnsInNight: false,
+      minSpawnDistance: 150,
+      spawnDistribution: createRawSpawnDistribution(4, 0.0007),
+      balanceSpawnDistribution: false,
+      doStrictTileTypeCheck: true,
+      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+         return [createOkrenConfig(x, y, angle, 4)];
+      }
+   });
    
    registerNewSpawnInfo({
       entityTypes: [EntityType.fish],

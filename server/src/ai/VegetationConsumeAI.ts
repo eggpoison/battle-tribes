@@ -5,13 +5,13 @@ import { distance, Point } from "../../../shared/dist/utils.js";
 import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
 import { CollisionVars, entitiesAreColliding } from "../collision-detection.js";
 import { AIHelperComponent, AIType } from "../components/AIHelperComponent.js";
-import { EnergyStoreComponentArray } from "../components/EnergyStoreComponent.js";
 import { HealthComponentArray, damageEntity } from "../components/HealthComponent.js";
-import { addHungerEnergy } from "../components/EnergyStomachComponent.js";
+import { addHungerEnergy } from "../components/HungerComponent.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";
 import { turnHitboxToAngle } from "../hitboxes.js";
 import { convertEntityPathfindingGroupID, runPathfindingSingleLayer, getEntityFootprint, Path, PathfindOptions } from "../pathfinding.js";
 import { entityExists, getEntityAgeTicks, getEntityLayer, getEntityType } from "../world.js";
+import { EdibleComponentArray } from "../components/EdibleComponent.js";
 
 export class VegetationConsumeAI {
    public readonly acceleration: number;
@@ -122,8 +122,8 @@ export function runVegetationConsumeAI(krumblid: Entity, aiHelperComponent: AIHe
          const targetHealthComponent = HealthComponentArray.getComponent(target);
          if (targetHealthComponent.health <= 0) {
             // Convert them to energy
-            const energyStoreComponent= EnergyStoreComponentArray.getComponent(target);
-            addHungerEnergy(krumblid, energyStoreComponent.energyAmount);
+            const edibleComponent = EdibleComponentArray.getComponent(target);
+            addHungerEnergy(krumblid, edibleComponent.energyAmount);
          }
       }
    }

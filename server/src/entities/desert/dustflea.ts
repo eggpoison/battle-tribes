@@ -12,8 +12,8 @@ import { EntityConfig } from "../../components.js";
 import { AIHelperComponent, AIType } from "../../components/AIHelperComponent.js";
 import { AttackingEntitiesComponent } from "../../components/AttackingEntitiesComponent.js";
 import { DustfleaComponent } from "../../components/DustfleaComponent.js";
-import { EnergyStomachComponent } from "../../components/EnergyStomachComponent.js";
-import { EnergyStoreComponent } from "../../components/EnergyStoreComponent.js";
+import { HungerComponent } from "../../components/HungerComponent.js";
+import { EdibleComponent } from "../../components/EdibleComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { addHitboxToTransformComponent, TransformComponent, TransformComponentArray } from "../../components/TransformComponent.js";
@@ -75,9 +75,9 @@ export function createDustfleaConfig(x: number, y: number, angle: number): Entit
    
    const attackingEntitiesComponent = new AttackingEntitiesComponent(3 * Settings.TICK_RATE);
    
-   const energyStoreComponent = new EnergyStoreComponent(30);
+   const edibleComponent = new EdibleComponent(30);
 
-   const energyStomachComponent = new EnergyStomachComponent(30, 0.15, 1);
+   const hungerComponent = new HungerComponent(30, 0.15, 1);
    
    const dustfleaComponent = new DustfleaComponent();
    
@@ -89,8 +89,8 @@ export function createDustfleaConfig(x: number, y: number, angle: number): Entit
          healthComponent,
          aiHelperComponent,
          attackingEntitiesComponent,
-         energyStoreComponent,
-         energyStomachComponent,
+         edibleComponent,
+         hungerComponent,
          dustfleaComponent
       ],
       lights: []

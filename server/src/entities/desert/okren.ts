@@ -4,7 +4,7 @@ import { SandBallingAI } from "../../ai/SandBallingAI.js";
 import { ChildConfigAttachInfo, EntityConfig, getConfigTransformComponent } from "../../components.js";
 import { AIHelperComponent, AIType } from "../../components/AIHelperComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
-import { EnergyStomachComponent } from "../../components/EnergyStomachComponent.js";
+import { HungerComponent } from "../../components/HungerComponent.js";
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import { OkrenClawGrowthStage } from "../../components/OkrenClawComponent.js";
 import { OkrenAgeStage, OkrenComponent, OkrenComponentArray } from "../../components/OkrenComponent.js";
@@ -12,7 +12,7 @@ import { StatusEffectComponent } from "../../components/StatusEffectComponent.js
 import { addHitboxToTransformComponent, TransformComponent } from "../../components/TransformComponent.js";
 import { createHitbox, setHitboxTag } from "../../hitboxes.js";
 import { createOkrenClawConfig } from "./okren-claw.js";
-import { EnergyStoreComponent } from "../../components/EnergyStoreComponent.js";
+import { EdibleComponent } from "../../components/EdibleComponent.js";
 import { registerEntityTamingSpec } from "../../taming-specs.js";
 import { TamingComponent } from "../../components/TamingComponent.js";
 import WanderAI from "../../ai/WanderAI.js";
@@ -42,31 +42,45 @@ registerEntityTamingSpec(EntityType.okren, {
          requiredTamingTier: 1
       },
       {
-         skill: getTamingSkill(TamingSkillID.riding),
+         skill: getTamingSkill(TamingSkillID.attack),
          x: -18,
          y: 30,
          parent: TamingSkillID.follow,
          requiredTamingTier: 2
       },
       {
-         skill: getTamingSkill(TamingSkillID.move),
+         skill: getTamingSkill(TamingSkillID.riding),
          x: 18,
          y: 30,
          parent: TamingSkillID.follow,
          requiredTamingTier: 2
       },
       {
-         skill: getTamingSkill(TamingSkillID.carry),
+         skill: getTamingSkill(TamingSkillID.shed),
          x: -30,
+         y: 50,
+         parent: TamingSkillID.attack,
+         requiredTamingTier: 3
+      },
+      {
+         skill: getTamingSkill(TamingSkillID.reflexControl),
+         x: -10,
+         y: 50,
+         parent: TamingSkillID.attack,
+         requiredTamingTier: 3
+      },
+      {
+         skill: getTamingSkill(TamingSkillID.move),
+         x: 10,
          y: 50,
          parent: TamingSkillID.riding,
          requiredTamingTier: 3
       },
       {
-         skill: getTamingSkill(TamingSkillID.attack),
-         x: 6,
+         skill: getTamingSkill(TamingSkillID.carry),
+         x: 30,
          y: 50,
-         parent: TamingSkillID.move,
+         parent: TamingSkillID.riding,
          requiredTamingTier: 3
       }
    ],
@@ -199,9 +213,7 @@ export function createOkrenConfig(x: number, y: number, angle: number, size: Okr
    aiHelperComponent.ais[AIType.okrenCombat] = new OkrenCombatAI(350, Math.PI * 1.6, 0.6);
    aiHelperComponent.ais[AIType.sandBalling] = new SandBallingAI(0, 0, 4);
    
-   const energyStoreComponent = new EnergyStoreComponent(ENERGIES[size]);
-   
-   const energyStomachComponent = new EnergyStomachComponent(1000, 4, 5);
+   const hungerComponent = new HungerComponent(1000, 4, 5);
    
    const rideableComponent = new RideableComponent();
    rideableComponent.carrySlots.push(createCarrySlot(bodyHitbox, new Point(0, -40), new Point(72, 0)));
@@ -221,8 +233,7 @@ export function createOkrenConfig(x: number, y: number, angle: number, size: Okr
          statusEffectComponent,
          healthComponent,
          aiHelperComponent,
-         energyStoreComponent,
-         energyStomachComponent,
+         hungerComponent,
          rideableComponent,
          lootComponent,
          tamingComponent,

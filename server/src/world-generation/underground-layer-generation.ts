@@ -1,6 +1,6 @@
 import Layer from "../Layer.js";
 import { generateOctavePerlinNoise, generatePerlinNoise } from "../perlin-noise.js";
-import { groupLocalBiomes, setWallInSubtiles } from "./terrain-generation-utils.js";
+import { groupLocalBiomes, setWallInSubtileDatas } from "./terrain-generation-utils.js";
 import { createTreeRootBaseConfig } from "../entities/resources/tree-root-base.js";
 import { getEntityType, createEntityImmediate } from "../world.js";
 import { generateSpikyBastards } from "./spiky-bastard-generation.js";
@@ -138,8 +138,8 @@ const getMossHumidity = (layer: Layer, x: number, y: number): number => {
    const maxTileY = clampToBoardDimensions(originTileY + WEIGHT_SPREAD_DISTANCE);
 
    let minDistToWaterTile = WEIGHT_SPREAD_DISTANCE;
-   for (let tileX = minTileX; tileX <= maxTileX; tileX++) {
-      for (let tileY = minTileY; tileY <= maxTileY; tileY++) {
+   for (let tileY = minTileY; tileY <= maxTileY; tileY++) {
+      for (let tileX = minTileX; tileX <= maxTileX; tileX++) {
          const tileIndex = getTileIndexIncludingEdges(tileX, tileY);
          if (layer.getTileType(tileIndex) === TileType.water) {
             const dist = distance(tileX, tileY, originTileX, originTileY);
@@ -227,8 +227,8 @@ export function generateUndergroundTerrain(depth: number, surfaceLayer: Layer): 
    
    const depths = generateDepths(dropdowns);
 
-   const waterGenerationNoise = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, 8, 0);
-   const mithrilGenerationNoise = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, 16, 0);
+   const waterGenerationNoise = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, 8);
+   const mithrilGenerationNoise = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, 16);
 
    for (let tileY = -Settings.EDGE_GENERATION_DISTANCE; tileY < Settings.WORLD_SIZE_TILES + Settings.EDGE_GENERATION_DISTANCE; tileY++) {
       for (let tileX = -Settings.EDGE_GENERATION_DISTANCE; tileX < Settings.WORLD_SIZE_TILES + Settings.EDGE_GENERATION_DISTANCE; tileX++) {
@@ -259,7 +259,7 @@ export function generateUndergroundTerrain(depth: number, surfaceLayer: Layer): 
             undergroundLayer.tileTypes[tileIndex] = TileType.stoneWallFloor;
 
             const subtileType = Math.random() < 0.5 ? SubtileType.stoneWall1 : SubtileType.stoneWall2;
-            setWallInSubtiles(undergroundLayer.wallSubtileDatas, tileX, tileY, subtileType);
+            setWallInSubtileDatas(undergroundLayer.wallSubtileDatas, tileX, tileY, subtileType);
          } else {
             if (depth > 0.4 && weight > 0.54 && mithrilGenerationWeight > Vars.MIN_MITHRIL_GENERATION_WEIGHT) {
                isMithrilRich = true;

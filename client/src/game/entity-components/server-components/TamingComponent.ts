@@ -21,6 +21,8 @@ import { getEntityServerComponentTypes } from "../component-types";
 import { getRenderThingByTag } from "../../render-parts/render-part-tags";
 import { registerServerComponentArray } from "../component-registry";
 import { TextureIndex } from "../../../texture-index";
+import { createTamingMenu, destroyTamingMenu } from "../../../ui/game/taming-menu/TamingMenu";
+import { getSelectedEntity } from "../../entity-selection";
 
 export interface TamingSkillLearning {
    readonly skill: TamingSkill;
@@ -324,14 +326,22 @@ function updateFromData(data: TamingComponentData, entity: Entity): void {
       renderObject.removeRenderPart(tamingComponent.followHalo);
       tamingComponent.followHalo = null;
    }
+
+   // @Hack!!
+   if (entity === getSelectedEntity()) {
+      console.log("A");
+      destroyTamingMenu();
+      createTamingMenu(entity);
+   }
 }
 
 function updateSelectedEntityState(entity: Entity): void {
-   const tamingComponent = TamingComponentArray.getComponent(entity);
-   tamingMenuState.tamingTier = tamingComponent.tamingTier;
-   tamingMenuState.name = tamingComponent.name;
-   tamingMenuState.foodEatenInTier = tamingComponent.foodEatenInTier;
-   tamingMenuState.acquiredSkills = tamingComponent.acquiredSkills.map(skill => skill.id);
+   // @INCOMPLETE!!
+   // const tamingComponent = TamingComponentArray.getComponent(entity);
+   // tamingMenuState.tamingTier = tamingComponent.tamingTier;
+   // tamingMenuState.name = tamingComponent.name;
+   // tamingMenuState.foodEatenInTier = tamingComponent.foodEatenInTier;
+   // tamingMenuState.acquiredSkills = tamingComponent.acquiredSkills.map(skill => skill.id);
 }
 
 export function getTamingSkillLearning(tamingComponent: TamingComponent, skillID: TamingSkillID): TamingSkillLearning | null {

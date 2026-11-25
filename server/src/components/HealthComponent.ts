@@ -13,7 +13,7 @@ import { Entity, DamageSource, EntityType } from "../../../shared/dist/entities.
 import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
 import { Packet } from "../../../shared/dist/packets.js";
 import { Settings } from "../../../shared/dist/settings.js";
-import { Point, clamp } from "../../../shared/dist/utils.js";
+import { Point, assert, clamp } from "../../../shared/dist/utils.js";
 
 export class HealthComponent {
    public maxHealth: number;
@@ -91,6 +91,7 @@ const callOnDeathCallbacks = (entity: Entity, attackingEntity: Entity | null, da
  * @returns Whether the damage was received
  */
 export function damageEntity(hitHitbox: Hitbox, attackingEntity: Entity | null, damage: number, damageSource: DamageSource, attackEffectiveness: AttackEffectiveness, hitPosition: Point, hitFlags: number): boolean {
+   
    const entity = hitHitbox.entity;
    
    const componentArrayRecord = getComponentArrayRecord();
@@ -110,6 +111,9 @@ export function damageEntity(hitHitbox: Hitbox, attackingEntity: Entity | null, 
    if (damageDealt !== 0) {
       const absorbedDamage = damageDealt * clamp(healthComponent.defence, 0, 1);
       const actualDamage = damageDealt - absorbedDamage;
+
+      // Early catch-call in case something tries to turn health NaN
+      assert(!isNaN(actualDamage));
       
       healthComponent.health -= actualDamage;
       

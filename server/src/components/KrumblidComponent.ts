@@ -7,8 +7,8 @@ import { destroyEntity, entityExists, getEntityAgeTicks, getEntityLayer, getEnti
 import { applyAccelerationFromGround, getBoxTile, hitboxIsStatic, turnHitboxToAngle } from "../hitboxes.js";
 import { HealthComponentArray } from "./HealthComponent.js";
 import { CollisionVars, entitiesAreColliding } from "../collision-detection.js";
-import { addHungerEnergy, getEntityFullness } from "./EnergyStomachComponent.js";
-import { EnergyStoreComponentArray } from "./EnergyStoreComponent.js";
+import { addHungerEnergy, getEntityFullness } from "./HungerComponent.js";
+import { EdibleComponentArray } from "./EdibleComponent.js";
 import { runVegetationConsumeAI, shouldRunVegetationConsumeAI, updateVegetationConsumeAI } from "../ai/VegetationConsumeAI.js";
 import { getKrumblidAttackTarget, getKrumblidDustfleaThreatTarget, runKrumblidCombatAI } from "../ai/KrumblidCombatAI.js";
 import { runKrumblidHibernateAI } from "../ai/KrumblidHibernateAI.js";
@@ -211,8 +211,8 @@ function onTick(krumblid: Entity): void {
          moveEntityToPosition(krumblid, targetHitbox.box.posX, targetHitbox.box.posY, 250, Vars.TURN_SPEED, 1);
    
          if (entitiesAreColliding(krumblid, targetPricklyPear) !== CollisionVars.NO_COLLISION) {
-            const energyStoreComponent = EnergyStoreComponentArray.getComponent(targetPricklyPear);
-            addHungerEnergy(krumblid, energyStoreComponent.energyAmount);
+            const edibleComponent = EdibleComponentArray.getComponent(targetPricklyPear);
+            addHungerEnergy(krumblid, edibleComponent.energyAmount);
             destroyEntity(targetPricklyPear);
          }
          return;

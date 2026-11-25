@@ -3,7 +3,7 @@ import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/co
 import { EntityType } from "../../../../shared/dist/entities.js";
 import { StatusEffect } from "../../../../shared/dist/status-effects.js";
 import { EntityConfig } from "../../components.js";
-import { EnergyStoreComponent } from "../../components/EnergyStoreComponent.js";
+import { EdibleComponent } from "../../components/EdibleComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { PricklyPearComponent } from "../../components/PricklyPearComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
@@ -20,7 +20,7 @@ export function createPricklyPearConfig(x: number, y: number, offsetX: number, o
    
    const healthComponent = new HealthComponent(2);
 
-   const energyStoreComponent = new EnergyStoreComponent(50);
+   const edibleComponent = new EdibleComponent(50);
 
    const pricklyPearComponent = new PricklyPearComponent();
    
@@ -30,7 +30,7 @@ export function createPricklyPearConfig(x: number, y: number, offsetX: number, o
          transformComponent,
          statusEffectComponent,
          healthComponent,
-         energyStoreComponent,
+         edibleComponent,
          pricklyPearComponent
       ],
       lights: []

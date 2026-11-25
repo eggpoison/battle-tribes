@@ -7,8 +7,8 @@ import { AIHelperComponentArray } from "./components/AIHelperComponent.js";
 import { AIPlan } from "./tribesman-ai/tribesman-ai-planning.js";
 import { AIAssignmentComponentArray } from "./components/AIAssignmentComponent.js";
 import { YetiComponentArray } from "./components/YetiComponent.js";
-import { EnergyStoreComponentArray } from "./components/EnergyStoreComponent.js";
-import { EnergyStomachComponentArray } from "./components/EnergyStomachComponent.js";
+import { EdibleComponentArray } from "./components/EdibleComponent.js";
+import { HungerComponentArray } from "./components/HungerComponent.js";
 import { OkrenComponentArray } from "./components/OkrenComponent.js";
 import { AIPathfindingComponentArray } from "./components/AIPathfindingComponent.js";
 import { EntityDebugData, LineDebugData, CircleDebugData, TileHighlightData, PathData } from "../../shared/dist/client-server-types.js";
@@ -124,14 +124,14 @@ export function createEntityDebugData(entity: Entity): EntityDebugData {
       debugEntries.push("Eggs ready: " + okrenComponent.numEggsReady);
    }
 
-   if (EnergyStoreComponentArray.hasComponent(entity)) {
-      const energyStoreComponent = EnergyStoreComponentArray.getComponent(entity);
-      debugEntries.push("Base energy: " + energyStoreComponent.energyAmount);
+   if (EdibleComponentArray.hasComponent(entity)) {
+      const edibleComponent = EdibleComponentArray.getComponent(entity);
+      debugEntries.push("Base energy: " + edibleComponent.energyAmount);
    }
 
-   if (EnergyStomachComponentArray.hasComponent(entity)) {
-      const energyStomachComponent = EnergyStomachComponentArray.getComponent(entity);
-      debugEntries.push("Stomach energy: " + energyStomachComponent.energy + "/" + energyStomachComponent.energyCapacity);
+   if (HungerComponentArray.hasComponent(entity)) {
+      const hungerComponent = HungerComponentArray.getComponent(entity);
+      debugEntries.push("Stomach energy: " + hungerComponent.energy + "/" + hungerComponent.energyCapacity);
    }
 
    return {

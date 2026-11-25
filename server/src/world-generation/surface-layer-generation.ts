@@ -3,7 +3,6 @@ import { smoothstep, lerp, randInt, Point } from "../../../shared/dist/utils.js"
 import { ServerComponentType } from "../../../shared/dist/components.js";
 import { EntityType, TreeSize } from "../../../shared/dist/entities.js";
 import { Biome } from "../../../shared/dist/biomes.js";
-import { createRectangularBox } from "../../../shared/dist/boxes.js";
 import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../../shared/dist/tiles.js";
 import { TribeType } from "../../../shared/dist/tribes.js";
 import { generateOctavePerlinNoise, generatePerlinNoise, generatePointPerlinNoise } from "../perlin-noise.js";
@@ -12,10 +11,10 @@ import { WaterTileGenerationInfo, generateRiverFeatures, generateRiverTiles } fr
 import OPTIONS from "../options.js";
 import Layer from "../Layer.js";
 import { generateCaveEntrances } from "./cave-entrance-generation.js";
-import { groupLocalBiomes, setWallInSubtiles } from "./terrain-generation-utils.js";
+import { groupLocalBiomes, setWallInSubtileDatas } from "./terrain-generation-utils.js";
 import { createRawSpawnDistribution, EntitySpawnEvent, registerNewSpawnInfo } from "../entity-spawn-info.js";
 import { getEntitiesInRange } from "../ai-shared.js";
-import { destroyEntity, getEntityType, getGameTicks, surfaceLayer } from "../world.js";
+import { getEntityType } from "../world.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";
 import { entityIsTribesman } from "../entities/tribes/tribe-member.js";
 import { entityIsStructure } from "../structure-placement.js";
@@ -52,8 +51,6 @@ import { createDustfleaConfig } from "../entities/desert/dustflea.js";
 import { createKrumblidConfig } from "../entities/mobs/krumblid.js";
 import { createOkrenConfig } from "../entities/desert/okren.js";
 import { getEntityComponentTypes } from "../entity-component-types.js";
-import SRandom from "../SRandom.js";
-import { getBoxesCollidingEntities } from "../collision-detection.js";
 
 const enum Vars {
    TRIBESMAN_SPAWN_EXCLUSION_RANGE = 1200
@@ -79,8 +76,8 @@ const tribesmanSpawnPositionIsValid = (layer: Layer, x: number, y: number): bool
    const minChunkY = Math.max(Math.min(Math.floor((y - Vars.TRIBESMAN_SPAWN_EXCLUSION_RANGE) / Settings.TILE_SIZE / Settings.CHUNK_SIZE), Settings.WORLD_SIZE_CHUNKS - 1), 0);
    const maxChunkY = Math.max(Math.min(Math.floor((y + Vars.TRIBESMAN_SPAWN_EXCLUSION_RANGE) / Settings.TILE_SIZE / Settings.CHUNK_SIZE), Settings.WORLD_SIZE_CHUNKS - 1), 0);
 
-   for (let chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-      for (let chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+   for (let chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+      for (let chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
          const chunk = layer.getChunk(chunkX, chunkY);
          for (const entity of chunk.entities) {
             const entityType = getEntityType(entity);
@@ -227,7 +224,7 @@ const getTileGenerationInfo = <T extends TileGenerationInfo>(biomeDists: Uint8Ar
             let maxWeight = 1;
 
             // @Speed @Garbage
-            currentWeight *= generatePointPerlinNoise(tileX, tileY, noise.scale, biome + "-" + noise.scale, thung, Settings.FULL_WORLD_SIZE_TILES);
+            currentWeight *= generatePointPerlinNoise(tileX, tileY, noise.scale, biome + "-" + noise.scale, thung * 0.075, Settings.FULL_WORLD_SIZE_TILES);
    
             if (noise.minWeight !== undefined) {
                minWeight *= noise.minWeight;
@@ -295,7 +292,7 @@ const getTileGenerationInfo = <T extends TileGenerationInfo>(biomeDists: Uint8Ar
 }
 
 /** Generate the tile array's tile types based on their biomes */
-const generateTileTypes = (tileBiomes: Uint8Array, biomeDists: Uint8Array, tileTypes: Uint8Array, subtileTypes: Uint8Array, heightMap: Float32Array, temperatures: Float32Array, humidities: Float32Array, thung: number): void => {
+const generateTileTypes = (tileBiomes: Uint8Array, biomeDists: Uint8Array, tileTypes: Uint8Array, subtileDatas: Uint8Array, heightMap: Float32Array, temperatures: Float32Array, humidities: Float32Array, thung: number): void => {
    for (let tileY = -Settings.EDGE_GENERATION_DISTANCE; tileY < Settings.WORLD_SIZE_TILES + Settings.EDGE_GENERATION_DISTANCE; tileY++) {
       for (let tileX = -Settings.EDGE_GENERATION_DISTANCE; tileX < Settings.WORLD_SIZE_TILES + Settings.EDGE_GENERATION_DISTANCE; tileX++) {
          const tileIndex = getTileIndexIncludingEdges(tileX, tileY);
@@ -307,16 +304,13 @@ const generateTileTypes = (tileBiomes: Uint8Array, biomeDists: Uint8Array, tileT
          const temperature = temperatures[tileIndex];
          const humidity = humidities[tileIndex];
 
-         const floorTileGenerationInfo = getTileGenerationInfo(biomeDists, biome, biomeGenerationInfo.floorTiles, tileX, tileY, height, temperature, humidity, thung);
-         if (floorTileGenerationInfo === undefined) {
-            throw new Error(`Couldn't find a valid floor tile generation info! Biome: ${biome}`);
-         }
+         const floorTileGenerationInfo = getTileGenerationInfo(biomeDists, biome, biomeGenerationInfo.floorTiles, tileX, tileY, height, temperature, humidity, thung)!;
 
          tileTypes[tileIndex] = floorTileGenerationInfo.tileType;
          
          const wallTileGenerationInfo = getTileGenerationInfo(biomeDists, biome, biomeGenerationInfo.wallTiles, tileX, tileY, height, temperature, humidity, thung);
          if (OPTIONS.generateWalls && wallTileGenerationInfo !== undefined) {
-            setWallInSubtiles(subtileTypes, tileX, tileY, wallTileGenerationInfo.subtileType)
+            setWallInSubtileDatas(subtileDatas, tileX, tileY, wallTileGenerationInfo.subtileType)
          }
          // @TEMPORARY
          // const xo = getGameTicks() / Settings.TICK_RATE * 3;
@@ -402,13 +396,10 @@ const spreadBiomeDists = (biomeDists: Uint8Array, biomes: Uint8Array, biomeBorde
 }
 
 export function generateSurfaceTerrain(depth: number): Layer {
-   // @SQUEAM
-   // SRandom.reseed();
-
    const heightMap = generateOctavePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, HEIGHT_NOISE_SCALE, 3, 1.5, 0.75);
    // const tileTemperatures = generateOctavePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, TEMPERATURE_NOISE_SCALE, 3, 1.5, 0.75);
-   const tileTemperatures = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, TEMPERATURE_NOISE_SCALE, 0);
-   const tileHumidities = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, HUMIDITY_NOISE_SCALE, 0);
+   const tileTemperatures = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, TEMPERATURE_NOISE_SCALE);
+   const tileHumidities = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, HUMIDITY_NOISE_SCALE);
 
    const surfaceLayer =  new Layer(depth, tileTemperatures, tileHumidities);
    for (let i = 0; i < surfaceLayer.ambientLightFactors.length; i++) {
@@ -426,9 +417,7 @@ export function generateSurfaceTerrain(depth: number): Layer {
       const humidity = tileHumidities[tileIndex];
       const height = heightMap[tileIndex];
       
-      // @SQUEAM
       const biome = calculateMatchingBiome(height, temperature, humidity);
-      // const biome = Biome.grasslands;
 
       surfaceLayer.tileBiomes[tileIndex] = biome;
 
@@ -820,21 +809,21 @@ export function generateSurfaceTerrain(depth: number): Layer {
       }
    });
 
-   registerNewSpawnInfo({
-      entityTypes: [EntityType.dustflea],
-      layer: surfaceLayer,
-      spawnRate: 0,
-      biome: Biome.desert,
-      tileTypes: [TileType.sand],
-      onlySpawnsInNight: false,
-      minSpawnDistance: 150,
-      spawnDistribution: createRawSpawnDistribution(4, 0.013),
-      balanceSpawnDistribution: false,
-      doStrictTileTypeCheck: true,
-      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
-         return [createDustfleaConfig(x, y, angle)];
-      }
-   });
+   // registerNewSpawnInfo({
+   //    entityTypes: [EntityType.dustflea],
+   //    layer: surfaceLayer,
+   //    spawnRate: 0,
+   //    biome: Biome.desert,
+   //    tileTypes: [TileType.sand],
+   //    onlySpawnsInNight: false,
+   //    minSpawnDistance: 150,
+   //    spawnDistribution: createRawSpawnDistribution(4, 0.013),
+   //    balanceSpawnDistribution: false,
+   //    doStrictTileTypeCheck: true,
+   //    createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+   //       return [createDustfleaConfig(x, y, angle)];
+   //    }
+   // });
    registerNewSpawnInfo({
       entityTypes: [EntityType.krumblid],
       layer: surfaceLayer,
@@ -851,21 +840,21 @@ export function generateSurfaceTerrain(depth: number): Layer {
       }
    });
    // @TEMPORARY cuz they are wandering out of the desert and messing stuff up
-   registerNewSpawnInfo({
-      entityTypes: [EntityType.okren],
-      layer: surfaceLayer,
-      spawnRate: 0,
-      biome: Biome.desert,
-      tileTypes: [TileType.sand],
-      onlySpawnsInNight: false,
-      minSpawnDistance: 150,
-      spawnDistribution: createRawSpawnDistribution(4, 0.0007),
-      balanceSpawnDistribution: false,
-      doStrictTileTypeCheck: true,
-      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
-         return [createOkrenConfig(x, y, angle, 4)];
-      }
-   });
+   // registerNewSpawnInfo({
+   //    entityTypes: [EntityType.okren],
+   //    layer: surfaceLayer,
+   //    spawnRate: 0,
+   //    biome: Biome.desert,
+   //    tileTypes: [TileType.sand],
+   //    onlySpawnsInNight: false,
+   //    minSpawnDistance: 150,
+   //    spawnDistribution: createRawSpawnDistribution(4, 0.0007),
+   //    balanceSpawnDistribution: false,
+   //    doStrictTileTypeCheck: true,
+   //    createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+   //       return [createOkrenConfig(x, y, angle, 4)];
+   //    }
+   // });
    
    registerNewSpawnInfo({
       entityTypes: [EntityType.fish],
@@ -1240,133 +1229,4 @@ export function generateSurfaceTerrain(depth: number): Layer {
    }
 
    return surfaceLayer;
-}
-
-// @SQUEAM
-export function regenerateSurfaceTerrain(): void {
-   return;
-   SRandom.reseed();
-   
-   const builtinRandomFunc = Math.random;
-   Math.random = () => SRandom.next();
-   
-   // @TEMPORARY
-   const thung = getGameTicks() / Settings.TICK_RATE * 2;
-   // const thung = getGameTicks() / Settings.TICK_RATE * 0.2;
-   
-   // Generate the noise
-   const heightMap = generateOctavePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, HEIGHT_NOISE_SCALE, 3, 1.5, 0.75, thung);
-   // const tileTemperatures = generateOctavePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, TEMPERATURE_NOISE_SCALE, 3, 1.5, 0.75, thung);
-   const tileTemperatures = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, TEMPERATURE_NOISE_SCALE, thung);
-   const tileHumidities = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, HUMIDITY_NOISE_SCALE, thung);
-
-   const tileTypes = new Uint8Array(Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES);
-   const tileBiomes = new Uint8Array(Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES);
-   const riverFlowDirections = new Float32Array(Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES);
-   // const tileMithrilRichnesses = new Float32Array(Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES);
-   const wallSubtileTypes = new Uint8Array(16 * Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES);
-
-   const biomeDists = new Uint8Array(Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES);
-
-   const biomeBorderTiles: TileIndex[] = [];
-
-   // Fill temperature and humidity arrays, calculate biomes, and mark tiles with biomeDist=1.
-   let previousBiome = 0;
-   for (let tileIndex = 0; tileIndex < Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES; tileIndex++) {
-      const temperature = tileTemperatures[tileIndex];
-      const humidity = tileHumidities[tileIndex];
-      const height = heightMap[tileIndex];
-      
-      const biome = calculateMatchingBiome(height, temperature, humidity);
-
-      tileBiomes[tileIndex] = biome;
-
-      // Left-right biome borders
-      const tileX = getTileX(tileIndex);
-      if (biome !== previousBiome && tileX > -Settings.EDGE_GENERATION_DISTANCE) {
-         biomeBorderTiles.push(tileIndex);
-         biomeBorderTiles.push(tileIndex - 1);
-         biomeDists[tileIndex] = 1;
-         biomeDists[tileIndex - 1] = 1;
-      }
-
-      previousBiome = biome;
-
-      // Top-down biome borders
-      const tileY = getTileY(tileIndex);
-      if (tileY > -Settings.EDGE_GENERATION_DISTANCE) {
-         const tileBelow = tileIndex - Settings.FULL_WORLD_SIZE_TILES;
-         const biomeBelow = tileBiomes[tileBelow];
-         if (biomeBelow !== biome) {
-            biomeBorderTiles.push(tileIndex);
-            biomeBorderTiles.push(tileBelow);
-            biomeDists[tileIndex] = 1;
-            biomeDists[tileBelow] = 1;
-         }
-      }
-   }
-
-   // Generate rivers
-   let riverTiles: readonly WaterTileGenerationInfo[];
-   if (OPTIONS.generateRivers) {
-      const riverGenerationInfo = generateRiverTiles();
-      riverTiles = riverGenerationInfo.waterTiles;
-      riverMainTiles = riverGenerationInfo.riverMainTiles;
-   } else {
-      riverTiles = [];
-      riverMainTiles = [];
-   }
-
-   spreadBiomeDists(biomeDists, tileBiomes, biomeBorderTiles);
-
-   // Generate tiles
-   generateTileTypes(tileBiomes, biomeDists, tileTypes, wallSubtileTypes, heightMap, tileTemperatures, tileHumidities, thung);
-
-   // Create flow directions array and create ice rivers
-   for (const tileInfo of riverTiles) {
-      const tileIndex = getTileIndexIncludingEdges(tileInfo.tileX, tileInfo.tileY);
-      
-      // Make ice rivers
-      if (tileBiomes[tileIndex] === Biome.tundra) {
-         tileTypes[tileIndex] = TileType.ice;
-      } else {
-         tileBiomes[tileIndex] = Biome.river;
-         tileTypes[tileIndex] = TileType.water;
-      }
-      
-      riverFlowDirections[tileIndex] = tileInfo.flowDirectionIdx;
-   }
-
-   for (let tileIndex = 0; tileIndex < Settings.FULL_WORLD_SIZE_TILES * Settings.FULL_WORLD_SIZE_TILES; tileIndex++) {
-      const type = tileTypes[tileIndex];
-      const biome = tileBiomes[tileIndex];
-
-      const prevType = surfaceLayer.getTileType(tileIndex);
-      const prevBiome = surfaceLayer.getTileBiome(tileIndex);
-      
-      if (type !== prevType || biome !== prevBiome) {
-         surfaceLayer.tileTypes[tileIndex] = type;
-         surfaceLayer.tileBiomes[tileIndex] = biome;
-         surfaceLayer.registerNewTileUpdate(tileIndex);
-
-         if (prevType === TileType.grass) {
-            const tileX = getTileX(tileIndex);
-            const tileY = getTileY(tileIndex);
-            const box = createRectangularBox((tileX + 0.5) * Settings.TILE_SIZE, (tileY + 0.5) * Settings.TILE_SIZE, 0, 0, 0, Settings.TILE_SIZE, Settings.TILE_SIZE);
-            const es = getBoxesCollidingEntities(surfaceLayer, [box]);
-            for (const e of es) {
-               if (getEntityType(e) === EntityType.grassStrand) {
-                  destroyEntity(e);
-               }
-            }
-         }
-      }
-   }
-
-   for (let subtileIndex = 0; subtileIndex < Settings.FULL_WORLD_SIZE_SUBTILES * Settings.FULL_WORLD_SIZE_SUBTILES; subtileIndex++) {
-      const subtileType = wallSubtileTypes[subtileIndex];
-      surfaceLayer.setSubtileType(subtileIndex, subtileType);
-   }
-
-   Math.random = builtinRandomFunc;
 }

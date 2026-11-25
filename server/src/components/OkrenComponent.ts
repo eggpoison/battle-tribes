@@ -21,7 +21,7 @@ import { createEntity, entityExists, getEntityAgeTicks, getEntityLayer, getEntit
 import { AIHelperComponentArray } from "./AIHelperComponent.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { HealthComponentArray, canDamageEntity, damageEntity, addLocalInvulnerabilityHash } from "./HealthComponent.js";
-import { getEntityFullness } from "./EnergyStomachComponent.js";
+import { getEntityFullness } from "./HungerComponent.js";
 import { OkrenClawGrowthStage } from "./OkrenClawComponent.js";
 import { TransformComponent, TransformComponentArray } from "./TransformComponent.js";
 import { TamingComponentArray } from "./TamingComponent.js";

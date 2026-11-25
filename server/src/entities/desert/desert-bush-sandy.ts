@@ -5,7 +5,7 @@ import { StatusEffect } from "../../../../shared/dist/status-effects.js";
 import { randInt } from "../../../../shared/dist/utils.js";
 import { EntityConfig } from "../../components.js";
 import { DesertBushSandyComponent } from "../../components/DesertBushSandyComponent.js";
-import { EnergyStoreComponent } from "../../components/EnergyStoreComponent.js";
+import { EdibleComponent } from "../../components/EdibleComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { addHitboxToTransformComponent, TransformComponent } from "../../components/TransformComponent.js";
@@ -26,7 +26,7 @@ export function createDesertBushSandyConfig(x: number, y: number, angle: number)
 
    const healthComponent = new HealthComponent(size === 0 ? 3 : 5);
       
-   const energyStoreComponent = new EnergyStoreComponent(150);
+   const edibleComponent = new EdibleComponent(150);
 
    const desertBushSandyComponent = new DesertBushSandyComponent(size);
    
@@ -36,7 +36,7 @@ export function createDesertBushSandyConfig(x: number, y: number, angle: number)
          transformComponent,
          statusEffectComponent,
          healthComponent,
-         energyStoreComponent,
+         edibleComponent,
          desertBushSandyComponent
       ],
       lights: []

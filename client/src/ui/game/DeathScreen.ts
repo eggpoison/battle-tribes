@@ -3,7 +3,7 @@ import { sendRespawnPacket } from "../../game/networking/packet-sending/packet-s
 import { addTickCallback } from "../../game/tick-callbacks";
 import { deathScreen } from "../../ui-state/death-screen-funcs";
 import { killSocket } from "../../game/networking/socket";
-import { closeGameScreen } from "../GameScreen";
+import { closeGameScreen, isCinematicMode } from "../GameScreen";
 import { openMainMenu } from "../MainMenu";
 
 const RESPAWN_TIME_SECONDS = 8;
@@ -65,7 +65,9 @@ function createDeathScreen(): void {
    
    deathScreenElem = document.createElement("div");
    deathScreenElem.id = "death-screen";
-   deathScreenElem.className = "content";
+   if (isCinematicMode) {
+      deathScreenElem.className = "hidden";
+   }
    // @Speed
    deathScreenElem.innerHTML = `
       <div class="content">

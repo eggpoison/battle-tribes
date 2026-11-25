@@ -108,7 +108,7 @@ export function createEntityCreationInfo(entity: Entity, entityComponentData: En
    const renderLayer = getEntityRenderLayer(entityType, entityComponentData);
    const renderHeight = calculateRenderDepthFromLayer(renderLayer, entityComponentData);
 
-   const renderObject = new EntityRenderObject(entity, renderLayer, renderHeight, maxNumRenderParts);
+   const renderObject = new EntityRenderObject(renderLayer, renderHeight, maxNumRenderParts);
 
    // Populate render object
    if (hasIntermediateInfo(entityType)) { // @Hacky optimization for grass pretty much
@@ -166,7 +166,7 @@ export function createEntity(spawnTicks: number, layer: Layer, creationInfo: Ent
       const renderObject = creationInfo.renderObject;
       // Immediately fill the correct render object, because that is required for adding chunk-rendered entities to the world in addEntityToWorld
       // @HACK: interp!
-      cleanEntityRenderParts(renderObject, 0, 0, []);
+      cleanEntityRenderParts(entity, renderObject, 0, 0, []);
       layer.addEntityToRendering(entity, renderObject.renderLayer, renderObject.renderHeight);
    }
    

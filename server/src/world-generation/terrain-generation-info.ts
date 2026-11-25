@@ -147,15 +147,18 @@ const BIOME_GENERATION_INFO: readonly BiomeGenerationInfo[] = [
    //          requirements: {
    //             customNoise: [
    //                {
-   //                   scale: 28,
-   //                   minWeight: 0.65,
+   //                   // scale: 28,
+   //                   scale: 11,
+   //                   // minWeight: 0.65,
+   //                   minWeight: 0.5,
    //                },
    //                {
    //                   scale: 7,
    //                   minWeight: 0.2,
    //                }
    //             ],
-   //             minDist: 12
+   //             // minDist: 12
+   //             minDist: 4
    //          }
    //       },
    //       {
@@ -184,19 +187,24 @@ const BIOME_GENERATION_INFO: readonly BiomeGenerationInfo[] = [
    //          requirements: {
    //             customNoise: [
    //                {
-   //                   scale: 28,
-   //                   minWeight: 0.75
+   //                   // scale: 28,
+   //                   scale: 11,
+   //                   // minWeight: 0.75
+   //                   minWeight: 0.6
    //                },
    //                {
    //                   scale: 7,
+   //                   // scale: 8,
    //                   minWeight: 0.35,
    //                },
    //                {
    //                   scale: 5,
    //                   minWeight: 0.6
+   //                   // minWeight: 0.35
    //                }
    //             ],
-   //             minDist: 12
+   //             // minDist: 12
+   //             minDist: 5
    //          }
    //       }
    //    ]
@@ -220,63 +228,63 @@ const BIOME_GENERATION_INFO: readonly BiomeGenerationInfo[] = [
    //    ],
    //    wallTiles: []
    // },
-   // {
-   //    biome: Biome.desert,
-   //    spawnRequirements: {
-   //       minTemperature: 0.7
-   //    },
-   //    floorTiles: [
-   //       {
-   //          tileType: TileType.sandyDirtDark,
-   //          requirements: {
-   //             customNoise: [
-   //                {
-   //                   scale: 6,
-   //                   minWeight: 0.8
-   //                }
-   //             ],
-   //             maxTemperature: 0.97
-   //          }
-   //       },
-   //       {
-   //          tileType: TileType.sandyDirt,
-   //          requirements: {
-   //             customNoise: [
-   //                {
-   //                   scale: 6,
-   //                   minWeight: 0.45
-   //                }
-   //             ],
-   //             maxTemperature: 0.95
-   //          }
-   //       },
-   //       {
-   //          tileType: TileType.sand
-   //       }
-   //    ],
-   //    wallTiles: [
-   //       {
-   //          subtileType: SubtileType.sandstoneWall,
-   //          requirements: {
-   //             customNoise: [
-   //                {
-   //                   scale: 9,
-   //                   minWeight: 0.41,
-   //                   maxWeight: 0.59
-   //                   // scale: 13,
-   //                   // minWeight: 0.59,
-   //                   // maxWeight: 0.68
-   //                },
-   //                {
-   //                   scale: 17,
-   //                   minWeight: 0.6
-   //                }
-   //             ],
-   //             minDist: 10
-   //          }
-   //       }
-   //    ]
-   // },
+   {
+      biome: Biome.desert,
+      spawnRequirements: {
+         minTemperature: 0.7
+      },
+      floorTiles: [
+         {
+            tileType: TileType.sandyDirtDark,
+            requirements: {
+               customNoise: [
+                  {
+                     scale: 6,
+                     minWeight: 0.8
+                  }
+               ],
+               maxTemperature: 0.97
+            }
+         },
+         {
+            tileType: TileType.sandyDirt,
+            requirements: {
+               customNoise: [
+                  {
+                     scale: 6,
+                     minWeight: 0.45
+                  }
+               ],
+               maxTemperature: 0.95
+            }
+         },
+         {
+            tileType: TileType.sand
+         }
+      ],
+      wallTiles: [
+         {
+            subtileType: SubtileType.sandstoneWall,
+            requirements: {
+               customNoise: [
+                  {
+                     scale: 9,
+                     minWeight: 0.41,
+                     maxWeight: 0.59
+                     // scale: 13,
+                     // minWeight: 0.59,
+                     // maxWeight: 0.68
+                  },
+                  {
+                     scale: 17,
+                     minWeight: 0.6
+                  }
+               ],
+               minDist: 10
+            }
+         }
+      ]
+   },
    // @SQUEAM: Temporarily reverted to old terrain!
    // @TEMPORARY
    // {
@@ -306,31 +314,31 @@ const BIOME_GENERATION_INFO: readonly BiomeGenerationInfo[] = [
    //    ]
    // },
    // @TEMPORARY
-   {
-      biome: Biome.mountains,
-      spawnRequirements: {
-         minHeight: 0.7
-      },
-      floorTiles: [
-         {
-            tileType: TileType.rock
-         }
-      ],
-      wallTiles: [
-         {
-            subtileType: SubtileType.rockWall,
-            requirements: {
-               customNoise: [
-                  {
-                     scale: 7,
-                     minWeight: 0.8,
-                  }
-               ],
-               minDist: 4
-            }
-         }
-      ]
-   },
+   // {
+   //    biome: Biome.mountains,
+   //    spawnRequirements: {
+   //       minHeight: 0.7
+   //    },
+   //    floorTiles: [
+   //       {
+   //          tileType: TileType.rock
+   //       }
+   //    ],
+   //    wallTiles: [
+   //       {
+   //          subtileType: SubtileType.rockWall,
+   //          requirements: {
+   //             customNoise: [
+   //                {
+   //                   scale: 7,
+   //                   minWeight: 0.8,
+   //                }
+   //             ],
+   //             minDist: 4
+   //          }
+   //       }
+   //    ]
+   // },
    // @TEMPORARY
    // {
    //    biome: Biome.swamp,

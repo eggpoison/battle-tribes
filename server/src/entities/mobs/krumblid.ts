@@ -11,14 +11,13 @@ import { KrumblidComponent } from "../../components/KrumblidComponent.js";
 import { AttackingEntitiesComponent } from "../../components/AttackingEntitiesComponent.js";
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import {createHitbox, getHitboxVelocity, setHitboxTag } from "../../hitboxes.js";
-import { EnergyStomachComponent } from "../../components/EnergyStomachComponent.js";
+import { HungerComponent } from "../../components/HungerComponent.js";
 import { accelerateEntityToPosition, turnToPosition } from "../../ai-shared.js";
 import { SandBallingAI } from "../../ai/SandBallingAI.js";
 import { VegetationConsumeAI } from "../../ai/VegetationConsumeAI.js";
 import { KrumblidCombatAI } from "../../ai/KrumblidCombatAI.js";
 import { KrumblidHibernateAI } from "../../ai/KrumblidHibernateAI.js";
 import { getEntityType } from "../../world.js";
-import { EnergyStoreComponent } from "../../components/EnergyStoreComponent.js";
 import { TamingComponent } from "../../components/TamingComponent.js";
 import { registerEntityTamingSpec } from "../../taming-specs.js";
 import { Entity, EntityType } from "../../../../shared/dist/entities.js";
@@ -31,7 +30,7 @@ import { getTamingSkill, TamingSkillID } from "../../../../shared/dist/taming.js
 import { randInt, angle, Point, getAbsAngleDiff } from "../../../../shared/dist/utils.js";
 
 registerEntityTamingSpec(EntityType.krumblid, {
-   maxTamingTier: 3,
+   maxTamingTier: 2,
    skillNodes: [
       {
          skill: getTamingSkill(TamingSkillID.follow),
@@ -42,25 +41,24 @@ registerEntityTamingSpec(EntityType.krumblid, {
       },
       {
          skill: getTamingSkill(TamingSkillID.attack),
-         x: 0,
+         x: -10,
          y: 30,
          parent: TamingSkillID.follow,
          requiredTamingTier: 2
       },
       {
          skill: getTamingSkill(TamingSkillID.imprint),
-         x: 0,
-         y: 50,
-         parent: TamingSkillID.attack,
-         requiredTamingTier: 3
+         x: 10,
+         y: 30,
+         parent: TamingSkillID.follow,
+         requiredTamingTier: 2
       }
    ],
    foodItemType: ItemType.leaf,
    tierFoodRequirements: {
       0: 0,
       1: 5,
-      2: 20,
-      3: 60
+      2: 20
    }
 });
 
@@ -143,9 +141,7 @@ export function createKrumblidConfig(x: number, y: number, angle: number): Entit
    
    const lootComponent = new LootComponent();
 
-   const energyStoreComponent = new EnergyStoreComponent(500);
-   
-   const energyStomachComponent = new EnergyStomachComponent(300, 3, 1);
+   const hungerComponent = new HungerComponent(300, 3, 1);
    
    const tamingComponent = new TamingComponent();
    
@@ -160,8 +156,7 @@ export function createKrumblidConfig(x: number, y: number, angle: number): Entit
          aiHelperComponent,
          attackingEntitiesComponent,
          lootComponent,
-         energyStoreComponent,
-         energyStomachComponent,
+         hungerComponent,
          tamingComponent,
          krumblidComponent
       ],

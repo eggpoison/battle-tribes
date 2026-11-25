@@ -11,7 +11,7 @@ import WanderAI from "../../ai/WanderAI.js";
 import { ChildConfigAttachInfo, EntityConfig, getConfigTransformComponent } from "../../components.js";
 import { AIHelperComponent, AIType } from "../../components/AIHelperComponent.js";
 import { AttackingEntitiesComponent } from "../../components/AttackingEntitiesComponent.js";
-import { EnergyStomachComponent } from "../../components/EnergyStomachComponent.js";
+import { HungerComponent } from "../../components/HungerComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import { createCarrySlot, RideableComponent } from "../../components/RideableComponent.js";
@@ -313,7 +313,7 @@ export function createTukmokConfig(x: number, y: number, angle: number): readonl
    
    const attackingEntitiesComponent = new AttackingEntitiesComponent(12 * Settings.TICK_RATE);
    
-   const energyStomachComponent = new EnergyStomachComponent(800, 4, 5);
+   const hungerComponent = new HungerComponent(800, 4, 5);
    
    const rideableComponent = new RideableComponent();
    // head carry
@@ -337,7 +337,7 @@ export function createTukmokConfig(x: number, y: number, angle: number): readonl
          statusEffectComponent,
          aiHelperComponent,
          attackingEntitiesComponent,
-         energyStomachComponent,
+         hungerComponent,
          rideableComponent,
          lootComponent,
          tamingComponent,

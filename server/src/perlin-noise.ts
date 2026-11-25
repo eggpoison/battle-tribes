@@ -1,4 +1,4 @@
-import { mod, murmurHash3, Point, randAngle, randFloat, randInt } from "../../shared/dist/utils.js";
+import { murmurHash3, Point } from "../../shared/dist/utils.js";
 
 const lerp = (start: number, end: number, amount: number): number => {
    return start * (1 - amount) + end * amount;
@@ -59,70 +59,17 @@ export function generatePerlinNoise1DContinuous(x: number, noiseOffset: number):
    return val + 0.5;
 }
 
-let mm = 0;
-export function MMM() {
-   mm = randFloat(0, 10000);
-}
-
-// @TEMPORARY: the thung
-let a = 0;
-export function generatePerlinNoise(width: number, height: number, scale: number, thung: number): Float32Array {
+export function generatePerlinNoise(width: number, height: number, scale: number): Float32Array {
    const gridWidth = Math.floor(width / scale) + 2;
    const gridHeight = Math.floor(height / scale) + 2;
    const gridSize = gridWidth * gridHeight * 2;
    
-   // const gridSeed = randFloat(0, 10000);
-   // const gridSeed = Math.random() * 1000000 + Math.random();
    const gridCoordinates = new Float32Array(gridSize);
    for (let i = 0; i < gridSize; i += 2) {
-      // @HACKE!
-      // const degrees = Math.floor(generatePerlinNoise1DContinuous(thung, veryBadHash(i + "")) * 360);
-
-      // const iSeed = murmurHash3(i) / 10000;
-      // const degrees = Math.floor(generatePerlinNoise1DContinuous(thung * thungMult, gridSeed + mm + iSeed) * 360);
-
-      // if(a===0)console.log(i, murmurHash3(i) / 10000, degrees);
-      // if (a === 0) {
-      //    const noiseOffset = murmurHash3(i);
-      //    const x = 0;
-      //    const sampleX = noiseOffset - x;
-
-      
-      //    const x0 = Math.floor(sampleX);
-      //    const x1 = x0 + 1;
-
-      //    const idx0 = murmurHash3(x0);
-      //    const gradientX0 = cosAngles[idx0 % 360];
-
-      //    const idx1 = murmurHash3(x1);
-      //    const gradientX1 = cosAngles[idx1 % 360];
-
-      //    console.log(noiseOffset, gradientX0, gradientX1);
-      //    console.log(generatePerlinNoise1DContinuous(0, murmurHash3(i)))
-
-      //    const dotProduct0 = gradientX0 * (sampleX - x0);
-      //    const dotProduct1 = gradientX1 * (sampleX - x1);
-
-      //    console.log(dotProduct0, dotProduct1);
-         
-      //    const u = fade(sampleX % 1);
-
-      //    console.log(sampleX,u)
-         
-      //    console.log("-==-=-=-- =--=-=-=")
-      // }
-      // if (a++ === 0) {
-      //    for (let i = 0; i < 10; i += 0.1) {
-      //       console.log(i.toFixed(1), murmurHash3(271) / 10000, generatePerlinNoise1DContinuous(i, murmurHash3(271) / 10000), generatePerlinNoise1DContinuous(i, Math.floor(murmurHash3(271) / 10000)));
-      //    }
-      // }
-      
-      // const degrees = Math.floor(murmurHash3(i) % 360);
-      // const degrees = Math.floor((veryBadHash(i + "") + thung) % 360);
       const degrees = Math.floor(360 * Math.random());
-      gridCoordinates[i] = cosAngles[degrees];
+      gridCoordinates[i] = Math.cos(degrees / 180 * Math.PI);
+      gridCoordinates[i + 1] = Math.sin(degrees / 180 * Math.PI);
    }
-   a++;
 
    const noise = new Float32Array(width * height);
    let i = 0;
@@ -161,7 +108,7 @@ export function generatePerlinNoise(width: number, height: number, scale: number
  * @param lacunarity Controls the decrease in scale between octaves (1+)
  * @param persistance Controls the decrease in weight between octaves (0-1)
  */
-export function generateOctavePerlinNoise(width: number, height: number, startingScale: number, octaves: number, lacunarity: number, persistance: number, thung: number = 0): Float32Array {
+export function generateOctavePerlinNoise(width: number, height: number, startingScale: number, octaves: number, lacunarity: number, persistance: number): Float32Array {
    const length = width * height;
    
    let totalNoise!: Float32Array
@@ -169,7 +116,7 @@ export function generateOctavePerlinNoise(width: number, height: number, startin
       const scale = Math.pow(lacunarity, -i) * startingScale;
       const weightMultiplier = Math.pow(persistance, i);
 
-      const noise = generatePerlinNoise(width, height, scale, thung);
+      const noise = generatePerlinNoise(width, height, scale);
       if (i === 0) {
          totalNoise = noise;
       } else {
@@ -204,20 +151,13 @@ export function resetPerlinNoiseCache(): void {
    pointPerlinNoiseGrids = {};
 }
 
-// const thungMult = 0.004;
-
 const calculatePointCornerDotProduct = (grid: Partial<Record<string, Point>>, sampleX: number, sampleY: number, cornerX: number, cornerY: number, thung: number, width: number): number => {
    const key = cornerY + "-" + cornerX; // @Speed
    let corner = grid[key];
    
    if (corner === undefined) {
-      // const gridSeed = 0;
-      // const i = cornerY * width + cornerX;
-      // const iSeed = murmurHash3(i) / 10000;
-      // const dir = Math.floor(generatePerlinNoise1DContinuous(thung * thungMult, gridSeed + mm + iSeed) * 360);
       const dir = 2 * Math.PI * Math.random();
-      
-      corner = new Point(Math.sin(dir), Math.cos(dir));
+      corner = new Point(Math.cos(dir), Math.sin(dir));
       grid[key] = corner;
    }
 

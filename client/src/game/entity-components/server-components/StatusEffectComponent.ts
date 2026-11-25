@@ -13,7 +13,7 @@ import { Light, removeLight } from "../../lights";
 import { TransformComponentArray } from "./TransformComponent";
 import ServerComponentArray from "../ServerComponentArray";
 import { EntityComponentData, getEntityRenderObject } from "../../world";
-import { ComponentTint, createComponentTint } from "../../EntityRenderObject";
+import { ComponentTint, createComponentTint, recalculateRenderObjectTint } from "../../EntityRenderObject";
 import { playerInstance } from "../../player";
 import { getHitboxVelocity } from "../../hitboxes";
 import { tickIntervalHasPassed } from "../../networking/snapshots";
@@ -315,7 +315,7 @@ function updateFromData(data: StatusEffectComponentData, entity: Entity): void {
    const newHasFreezing = hasStatusEffect(statusEffectComponent, StatusEffect.freezing);
    if (newHasFreezing !== previousHasFreezing) {
       const renderObject = getEntityRenderObject(entity);
-      renderObject.recalculateTint();
+      recalculateRenderObjectTint(entity, renderObject);
    }
 }
 

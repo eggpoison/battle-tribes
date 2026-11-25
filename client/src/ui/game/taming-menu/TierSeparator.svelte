@@ -6,13 +6,6 @@
       readonly tamingTier: TamingTier;
    }
 
-   const TAMING_TIER_Y_POSITIONS: Record<TamingTier, number> = {
-      0: 0,
-      1: 0,
-      2: 20,
-      3: 40
-   };
-
    let props: Props = $props();
 
    const y = TAMING_TIER_Y_POSITIONS[props.tamingTier];

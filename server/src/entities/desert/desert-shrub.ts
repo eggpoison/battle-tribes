@@ -4,7 +4,7 @@ import { EntityType } from "../../../../shared/dist/entities.js";
 import { StatusEffect } from "../../../../shared/dist/status-effects.js";
 import { EntityConfig } from "../../components.js";
 import { DesertShrubComponent } from "../../components/DesertShrubComponent.js";
-import { EnergyStoreComponent } from "../../components/EnergyStoreComponent.js";
+import { EdibleComponent } from "../../components/EdibleComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { addHitboxToTransformComponent, TransformComponent } from "../../components/TransformComponent.js";
@@ -21,7 +21,7 @@ export function createDesertShrubConfig(x: number, y: number, angle: number): En
 
    const healthComponent = new HealthComponent(5);
       
-   const energyStoreComponent = new EnergyStoreComponent(250);
+   const edibleComponent = new EdibleComponent(250);
    
    const desertShrubComponent = new DesertShrubComponent();
    
@@ -31,7 +31,7 @@ export function createDesertShrubConfig(x: number, y: number, angle: number): En
          transformComponent,
          statusEffectComponent,
          healthComponent,
-         energyStoreComponent,
+         edibleComponent,
          desertShrubComponent
       ],
       lights: []

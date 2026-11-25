@@ -102,8 +102,7 @@ import { TumbleweedDeadComponent } from "./components/TumbleweedDeadComponent.js
 import { PalmTreeComponent } from "./components/PalmTreeComponent.js";
 import { PricklyPearComponent } from "./components/PricklyPearComponent.js";
 import { PricklyPearFragmentProjectileComponent } from "./components/PricklyPearFragmentComponent.js";
-import { EnergyStomachComponent } from "./components/EnergyStomachComponent.js";
-import { EnergyStoreComponent } from "./components/EnergyStoreComponent.js";
+import { HungerComponent } from "./components/HungerComponent.js";
 import { DustfleaComponent } from "./components/DustfleaComponent.js";
 import { SandstoneRockComponent } from "./components/SandstoneRockComponent.js";
 import { OkrenComponent } from "./components/OkrenComponent.js";
@@ -133,6 +132,7 @@ import { HeldItemComponent } from "./components/HeldItemComponent.js";
 import { HitboxAngularTether } from "./tethers.js";
 import { ServerComponentType } from "../../shared/dist/components.js";
 import { EntityType } from "../../shared/dist/entities.js";
+import { EdibleComponent } from "./components/EdibleComponent.js";
 
 // @Cleanup @Robustness: find better way to do this
 // @Cleanup: see if you can remove the arrow functions
@@ -242,8 +242,8 @@ interface ComponentTypeMap {
    [ServerComponentType.palmTree]: PalmTreeComponent,
    [ServerComponentType.pricklyPear]: PricklyPearComponent,
    [ServerComponentType.pricklyPearFragmentProjectile]: PricklyPearFragmentProjectileComponent,
-   [ServerComponentType.energyStore]: EnergyStoreComponent,
-   [ServerComponentType.energyStomach]: EnergyStomachComponent,
+   [ServerComponentType.hunger]: HungerComponent,
+   [ServerComponentType.edible]: EdibleComponent,
    [ServerComponentType.dustflea]: DustfleaComponent,
    [ServerComponentType.sandstoneRock]: SandstoneRockComponent,
    [ServerComponentType.okren]: OkrenComponent,

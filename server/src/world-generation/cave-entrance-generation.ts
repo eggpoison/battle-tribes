@@ -1,7 +1,7 @@
 import { getEntitiesInRange } from "../ai-shared.js";
 import { createGuardianConfig } from "../entities/mobs/guardian.js";
 import { createEntity, getEntityType, surfaceLayer } from "../world.js";
-import { tileHasWallSubtile, setWallInSubtiles } from "./terrain-generation-utils.js";
+import { tileHasWallSubtile, setWallInSubtileDatas } from "./terrain-generation-utils.js";
 import Layer from "../Layer.js";
 import { Biome } from "../../../shared/dist/biomes.js";
 import { EntityType } from "../../../shared/dist/entities.js";
@@ -67,7 +67,7 @@ export function generateCaveEntrances(surfaceLayer: Layer, biomeDists: Uint8Arra
 
             const tileX = Math.floor(x / Settings.TILE_SIZE);
             const tileY = Math.floor(y / Settings.TILE_SIZE);
-            setWallInSubtiles(surfaceLayer.wallSubtileDatas, tileX, tileY, SubtileType.none);
+            setWallInSubtileDatas(surfaceLayer.wallSubtileDatas, tileX, tileY, SubtileType.none);
          }
       }
 
@@ -119,7 +119,7 @@ export function generateCaveEntrances(surfaceLayer: Layer, biomeDists: Uint8Arra
                // @Incomplete: make into rough rock
                surfaceLayer.tileTypes[tileIndex] = TileType.rock;
 
-               setWallInSubtiles(surfaceLayer.wallSubtileDatas, tileX, tileY, SubtileType.rockWall);
+               setWallInSubtileDatas(surfaceLayer.wallSubtileDatas, tileX, tileY, SubtileType.rockWall);
             }
          }
       }
@@ -152,7 +152,7 @@ export function generateCaveEntrances(surfaceLayer: Layer, biomeDists: Uint8Arra
                const tileY = Math.floor(y / Settings.TILE_SIZE);
                
                // @Incomplete: make floor into rough rock
-               setWallInSubtiles(surfaceLayer.wallSubtileDatas, tileX, tileY, SubtileType.rockWall);
+               setWallInSubtileDatas(surfaceLayer.wallSubtileDatas, tileX, tileY, SubtileType.rockWall);
             }
          }
       }

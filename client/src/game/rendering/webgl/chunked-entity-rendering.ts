@@ -199,25 +199,25 @@ export function removeChunkRenderedEntity(entity: Entity, layer: Layer, renderLa
    }
 }
 
-export function updateChunkRenderedEntity(renderObject: EntityRenderObject, renderLayer: ChunkedRenderLayer): void {
+export function updateChunkRenderedEntity(entity: Entity, renderObject: EntityRenderObject, renderLayer: ChunkedRenderLayer): void {
    // @Hack? Feels off
-   const layer = getEntityLayer(renderObject.entity);
+   const layer = getEntityLayer(entity);
    
    const chunkDatas = layer.renderLayerChunkDataRecord[renderLayer];
    const chunkIdx = getEntityChunkIndex(renderObject);
    const chunkData = chunkDatas[chunkIdx];
    assert(chunkData !== undefined);
 
-   const bufferIndex = chunkData.entityToBufferIndexRecord[renderObject.entity];
+   const bufferIndex = chunkData.entityToBufferIndexRecord[entity];
    if (bufferIndex === undefined) {
-      console.log(EntityTypeString[getEntityType(renderObject.entity)])
+      console.log(EntityTypeString[getEntityType(entity)])
       for (let i = 0; i < 99999; i++) {
          const chunkData = chunkDatas[i];
          if (chunkData === undefined) {
             continue;
          }
          
-         const bufferIndex = chunkData.entityToBufferIndexRecord[renderObject.entity];
+         const bufferIndex = chunkData.entityToBufferIndexRecord[entity];
          if (bufferIndex !== undefined) {
             console.log("YEP COCK!")
          }

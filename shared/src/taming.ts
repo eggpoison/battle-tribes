@@ -8,7 +8,9 @@ export enum TamingSkillID {
    attack,
    shatteredWill,
    dulledPainReceptors,
-   imprint
+   imprint,
+   reflexControl,
+   shed
 }
 
 export type TamingTier = 0 | 1 | 2 | 3;
@@ -137,6 +139,18 @@ export const TAMING_SKILL_RECORD: Record<TamingSkillID, TamingSkill> = {
             suffix: " seconds"
          }
       ]
+   },
+   [TamingSkillID.reflexControl]: {
+      id: TamingSkillID.reflexControl,
+      name: "Reflex Control",
+      description: "The okren can expel dustflea eggs on command, on a cooldown.",
+      requirements: []
+   },
+   [TamingSkillID.shed]: {
+      id: TamingSkillID.shed,
+      name: "Moult",
+      description: "The okren can expel dustflea eggs on command, on a cooldown.",
+      requirements: []
    }
 };
 

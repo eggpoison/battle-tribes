@@ -1,9 +1,6 @@
 import { scrollHotbarSelectedItemSlot } from "../../game/event-handling";
-import { isSpectating } from "../../game/player";
 import { onGameMouseDown, onGameMouseUp } from "../../game/player-action-handling";
-import { GameInteractState, gameUIState } from "../../ui-state/game-ui-state";
-import { playerActionState } from "../../ui-state/player-action-state";
-import { updateHeldItemPosition } from "./HeldItem";
+import { gameUIState } from "../../ui-state/game-ui-state";
 // @Incomplete
 // import AttackChargeBar from "./AttackChargeBar.svelte";
 // import CursorEntityTooltip from "./dev/CursorEntityTooltip.svelte";

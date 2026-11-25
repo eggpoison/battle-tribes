@@ -3,8 +3,8 @@ import { playerInstance } from "../game/player";
 import { createChat, destroyChat } from "./game/Chat";
 import { createFrameGraph, destroyFrameGraph } from "./game/dev/FrameGraph";
 import { closeGameInteractableLayer, openGameInteractableLayer } from "./game/GameInteractableLayer";
-import { createHealthBar, destroyHealthBar } from "./game/HealthBar";
-import { destroyHotbar, hotbarIsVisible } from "./game/inventories/Hotbar";
+import { createHealthBar, destroyHealthBar, hideHealthBar, showHealthBar } from "./game/HealthBar";
+import { destroyHotbar } from "./game/inventories/Hotbar";
 import { closeMenu, getMenu, MenuType, openMenu } from "./menus";
 
 let canvas: HTMLCanvasElement | undefined;
@@ -33,13 +33,20 @@ export function closeGameScreen(): void {
    destroyFrameGraph();
 }
 
+// @LOCATION
+export let isCinematicMode = false;
+
 export function toggleCinematicMode(): void {
-   if (hotbarIsVisible()) {
+   if (!isCinematicMode) {
       closeMenu(getMenu(MenuType.hotbar));
-      destroyHealthBar();
+      hideHealthBar();
+
+      isCinematicMode = true;
    } else if (playerInstance !== null) {
       openMenu(getMenu(MenuType.hotbar), playerInstance);
-      createHealthBar();
+      showHealthBar();
+
+      isCinematicMode = false;
    }
 }
 

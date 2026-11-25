@@ -11,6 +11,7 @@ import { TransformComponentArray } from "./TransformComponent.js";
 import { TribesmanComponentArray } from "./TribesmanComponent.js";
 import PlayerClient from "../server/PlayerClient.js";
 import { getTamingSpec } from "../taming-specs.js";
+import { registerDirtyEntity } from "../server/player-clients.js";
 
 interface TamingSkillLearning {
    readonly skill: TamingSkill;
@@ -190,5 +191,6 @@ export function incrementTamingTier(entity: Entity, playerClient: PlayerClient, 
       tamingComponent.tamingTier++;
       tamingComponent.foodEatenInTier = 0;
       tamingComponent.tameTribe = playerClient.tribe;
+      registerDirtyEntity(entity);
    }
 }

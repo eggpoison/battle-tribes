@@ -9,7 +9,7 @@ import { getRandomPositionInBox, TransformComponentArray } from "./TransformComp
 /** Interval between damage ticks */
 const DAMAGE_TICK_INTERVAL_TICKS = 2 * Settings.TICK_RATE;
 
-export class EnergyStomachComponent {
+export class HungerComponent {
    /** Units of energy that the creature can store */
    public readonly energyCapacity: number;
    /** Number of energy units expended by the creature per second */
@@ -28,8 +28,8 @@ export class EnergyStomachComponent {
    }
 }
 
-export const EnergyStomachComponentArray = new ComponentArray<EnergyStomachComponent>(ServerComponentType.energyStomach, true, getDataLength, addDataToPacket);
-EnergyStomachComponentArray.onTick = {
+export const HungerComponentArray = new ComponentArray<HungerComponent>(ServerComponentType.hunger, true, getDataLength, addDataToPacket);
+HungerComponentArray.onTick = {
    tickInterval: 1,
    func: onTick
 };
@@ -37,22 +37,22 @@ EnergyStomachComponentArray.onTick = {
 function onTick(entity: Entity): void {
    // @SQUEAM
    if(1+1===2)return;
-   const energyStomachComponent = EnergyStomachComponentArray.getComponent(entity);
-   energyStomachComponent.energy -= energyStomachComponent.metabolism * Settings.DT_S;
-   if (energyStomachComponent.energy < 0) {
-      energyStomachComponent.energy = 0;
-      if (energyStomachComponent.damageTickTimer === 0) {
-         energyStomachComponent.damageTickTimer = DAMAGE_TICK_INTERVAL_TICKS;
+   const hungerComponent = HungerComponentArray.getComponent(entity);
+   hungerComponent.energy -= hungerComponent.metabolism * Settings.DT_S;
+   if (hungerComponent.energy < 0) {
+      hungerComponent.energy = 0;
+      if (hungerComponent.damageTickTimer === 0) {
+         hungerComponent.damageTickTimer = DAMAGE_TICK_INTERVAL_TICKS;
 
          const transformComponent = TransformComponentArray.getComponent(entity);
          // @Hack
          const hitbox = transformComponent.hitboxes[0];
-         damageEntity(hitbox, null, energyStomachComponent.hungerDamage, 0, AttackEffectiveness.effective, getRandomPositionInBox(hitbox.box), 0);
+         damageEntity(hitbox, null, hungerComponent.hungerDamage, 0, AttackEffectiveness.effective, getRandomPositionInBox(hitbox.box), 0);
       } else {
-         energyStomachComponent.damageTickTimer--;
+         hungerComponent.damageTickTimer--;
       }
    } else {
-      energyStomachComponent.damageTickTimer = DAMAGE_TICK_INTERVAL_TICKS;
+      hungerComponent.damageTickTimer = DAMAGE_TICK_INTERVAL_TICKS;
    }
 }
 
@@ -64,22 +64,22 @@ function addDataToPacket(): void {}
 
 /** Returns how full an entity is as a proportion of their energy capacity */
 export function getEntityFullness(entity: Entity): number {
-   if (!EnergyStomachComponentArray.hasComponent(entity)) {
+   if (!HungerComponentArray.hasComponent(entity)) {
       throw new Error();
    }
 
-   const energyStomachComponent = EnergyStomachComponentArray.getComponent(entity);
-   return energyStomachComponent.energy / energyStomachComponent.energyCapacity;
+   const hungerComponent = HungerComponentArray.getComponent(entity);
+   return hungerComponent.energy / hungerComponent.energyCapacity;
 }
 
 export function addHungerEnergy(entity: Entity, energy: number): void {
-   if (!EnergyStomachComponentArray.hasComponent(entity)) {
+   if (!HungerComponentArray.hasComponent(entity)) {
       throw new Error();
    }
 
-   const energyStomachComponent = EnergyStomachComponentArray.getComponent(entity);
-   energyStomachComponent.energy += energy;
-   if (energyStomachComponent.energy > energyStomachComponent.energyCapacity) {
-      energyStomachComponent.energy = energyStomachComponent.energyCapacity;
+   const hungerComponent = HungerComponentArray.getComponent(entity);
+   hungerComponent.energy += energy;
+   if (hungerComponent.energy > hungerComponent.energyCapacity) {
+      hungerComponent.energy = hungerComponent.energyCapacity;
    }
 }

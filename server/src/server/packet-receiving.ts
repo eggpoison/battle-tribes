@@ -972,6 +972,7 @@ export function processAcquireTamingSkillPacket(playerClient: PlayerClient, read
    if (skillLearning !== null && skillLearningIsComplete(skillLearning)) {
       const skill = getTamingSkill(skillID);
       tamingComponent.acquiredSkills.push(skill);
+      registerDirtyEntity(entity);
    }
 }
 
@@ -991,6 +992,7 @@ export function processForceAcquireTamingSkillPacket(playerClient: PlayerClient,
    
    const tamingComponent = TamingComponentArray.getComponent(entity);
    tamingComponent.acquiredSkills.push(skill);
+   registerDirtyEntity(entity);
 }
 
 export function processSetSpectatingPositionPacket(playerClient: PlayerClient, reader: PacketReader): void {

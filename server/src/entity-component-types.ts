@@ -3,6 +3,7 @@ import { NUM_ENTITY_TYPES, EntityType } from "../../shared/dist/entities.js";
 import { assert } from "../../shared/dist/utils.js";
 
 // @ROBUSTNESS! doesn't show any compiler warnings when a new entity type is added. generally very unwieldy
+// @BUGG This is a major source of badness. I can just forget to add a new component type here and it makes tons of very pernicious bugs.s
 
 // @Speed: just assume that all entities have the transform component and handle that separately
 export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[] = [
@@ -51,7 +52,7 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    // snowball
    [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.snowball],
    // krumblid
-   [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.loot, ServerComponentType.energyStore, ServerComponentType.energyStomach, ServerComponentType.taming, ServerComponentType.krumblid],
+   [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.loot, ServerComponentType.hunger, ServerComponentType.taming, ServerComponentType.krumblid],
    // fish
    [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.loot, ServerComponentType.fish],
    // itemEntity
@@ -183,13 +184,13 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    // floorSign
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.tribe, ServerComponentType.structure, ServerComponentType.floorSign],
    // desertBushLively
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.energyStore, ServerComponentType.desertBushLively],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.edible, ServerComponentType.desertBushLively],
    // desertBushSandy
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.energyStore, ServerComponentType.desertBushSandy],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.edible, ServerComponentType.desertBushSandy],
    // desertSmallWeed
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.energyStore, ServerComponentType.desertSmallWeed],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.edible, ServerComponentType.desertSmallWeed],
    // desertShrub
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.energyStore, ServerComponentType.desertShrub],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.edible, ServerComponentType.desertShrub],
    // tumbleweedLive
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.tumbleweedLive],
    // tumbleweedDead
@@ -197,17 +198,17 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    // palmTree
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.loot, ServerComponentType.palmTree],
    // pricklyPear
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.energyStore, ServerComponentType.pricklyPear],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.edible, ServerComponentType.pricklyPear],
    // pricklyPearFragmentProjectile
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.pricklyPearFragmentProjectile],
    // dustflea
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.energyStore, ServerComponentType.energyStomach, ServerComponentType.dustflea],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.edible, ServerComponentType.hunger, ServerComponentType.dustflea],
    // sandstoneRock
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.sandstoneRock],
    // okren
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.aiHelper, ServerComponentType.energyStore, ServerComponentType.energyStomach, ServerComponentType.rideable, ServerComponentType.loot, ServerComponentType.taming, ServerComponentType.okren],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.aiHelper, ServerComponentType.hunger, ServerComponentType.rideable, ServerComponentType.loot, ServerComponentType.taming, ServerComponentType.okren],
    // okrenClaw
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.energyStore, ServerComponentType.okrenClaw],
+   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.edible, ServerComponentType.okrenClaw],
    // dustfleaMorphCocoon
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.dustfleaMorphCocoon],
    // sandBall
@@ -233,7 +234,7 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    // inguSerpent
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.health, ServerComponentType.aiHelper, ServerComponentType.taming, ServerComponentType.loot, ServerComponentType.inguSerpent],
    // tukmok
-   [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.energyStomach, ServerComponentType.rideable, ServerComponentType.loot, ServerComponentType.taming, ServerComponentType.tukmok],
+   [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.hunger, ServerComponentType.rideable, ServerComponentType.loot, ServerComponentType.taming, ServerComponentType.tukmok],
    // tukmokTrunk
    [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.tukmokTrunk],
    // tukmokTailClub

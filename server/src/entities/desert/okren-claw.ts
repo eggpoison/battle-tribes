@@ -3,7 +3,7 @@ import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/co
 import { EntityType } from "../../../../shared/dist/entities.js";
 import { Point } from "../../../../shared/dist/utils.js";
 import { EntityConfig } from "../../components.js";
-import { EnergyStoreComponent } from "../../components/EnergyStoreComponent.js";
+import { EdibleComponent } from "../../components/EdibleComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { OkrenClawComponent, OkrenClawGrowthStage } from "../../components/OkrenClawComponent.js";
 import { OkrenAgeStage } from "../../components/OkrenComponent.js";
@@ -172,7 +172,7 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    
    const healthComponent = new HealthComponent(MAX_HEALTHS[size]);
 
-   const energyStoreComponent = new EnergyStoreComponent(ENERGIES[size]);
+   const edibleComponent = new EdibleComponent(ENERGIES[size]);
    
    const okrenClawComponent = new OkrenClawComponent(size, growthStage);
 
@@ -182,7 +182,7 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
          transformComponent,
          statusEffectComponent,
          healthComponent,
-         energyStoreComponent,
+         edibleComponent,
          okrenClawComponent
       ],
       lights: []

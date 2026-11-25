@@ -281,26 +281,26 @@ const cleanServerInterpModelMatrix = (renderPart: RenderPart, serverInterp: numb
    }
 }
 
-const cleanClientInterpRenderObject = (renderObject: EntityRenderObject, clientInterp: number): void => {
+const cleanClientInterpRenderObject = (entity: Entity, renderObject: EntityRenderObject, clientInterp: number): void => {
    for (const renderPart of renderObject.rootRenderParts) {
       cleanClientInterpModelMatrix(renderPart, clientInterp);
    }
 
    if (renderLayerIsChunkRendered(renderObject.renderLayer)) {
-      updateChunkRenderedEntity(renderObject, renderObject.renderLayer);
+      updateChunkRenderedEntity(entity, renderObject, renderObject.renderLayer);
    } else {
       recalculateRenderObjectVertexData(renderObject);
    }
 }
 
-const cleanServerInterpRenderObject = (renderObject: EntityRenderObject, serverInterp: number): void => {
+const cleanServerInterpRenderObject = (entity: Entity, renderObject: EntityRenderObject, serverInterp: number): void => {
    for (const renderPart of renderObject.rootRenderParts) {
       cleanServerInterpModelMatrix(renderPart, serverInterp);
    }
 
    // Update the render data
    if (renderLayerIsChunkRendered(renderObject.renderLayer)) {
-      updateChunkRenderedEntity(renderObject, renderObject.renderLayer);
+      updateChunkRenderedEntity(entity, renderObject, renderObject.renderLayer);
    } else {
       recalculateRenderObjectVertexData(renderObject);
    }
@@ -316,27 +316,27 @@ export function getClientInterpEntities(): Entity[] {
    const rootEntity = playerHitbox.rootEntity;
 
    // @HACK!!! Until non-player entities are being client-predicted like the player, when the player rides one it too must be server interpolated.
-   if (rootEntity !== playerInstance) {
-      return [];
-   } else {
-      return [playerInstance];
-   }
-   
-   // // Find all children from the root
-   // const entities = [rootEntity];
-   // for (let i = 0; i < entities.length; i++) {
-   //    const currentEntity = entities[0];
-      
-   //    const transformComponent = TransformComponentArray.getComponent(currentEntity);
-   //    for (const hitbox of transformComponent.hitboxes) {
-   //       for (const child of hitbox.children) {
-   //          if (!entities.includes(child.entity)) {
-   //             entities.push(child.entity);
-   //          }
-   //       }
-   //    }
+   // if (rootEntity !== playerInstance) {
+   //    return [];
+   // } else {
+   //    return [playerInstance];
    // }
-   // return entities;
+   
+   // Find all children from the root
+   const entities = [rootEntity];
+   for (let i = 0; i < entities.length; i++) {
+      const currentEntity = entities[0];
+      
+      const transformComponent = TransformComponentArray.getComponent(currentEntity);
+      for (const hitbox of transformComponent.hitboxes) {
+         for (const child of hitbox.children) {
+            if (!entities.includes(child.entity)) {
+               entities.push(child.entity);
+            }
+         }
+      }
+   }
+   return entities;
 }
 
 export function updateRenderPartMatrices(clientInterp: number, serverInterp: number): void {
@@ -347,7 +347,7 @@ export function updateRenderPartMatrices(clientInterp: number, serverInterp: num
 
       const renderObject = getEntityRenderObject(entity);
       if (renderObject.isDirty) {
-         cleanClientInterpRenderObject(renderObject, clientInterp);
+         cleanClientInterpRenderObject(entity, renderObject, clientInterp);
          
          renderObject.isDirty = renderObject.isFilthy;
       }
@@ -364,7 +364,7 @@ export function updateRenderPartMatrices(clientInterp: number, serverInterp: num
             // @Speed: Would be good to not have to do this at all - and then just store the render objects instead of entities!
             const renderObject = getEntityRenderObject(entity);
             if (renderObject.isDirty) {
-               cleanServerInterpRenderObject(renderObject, serverInterp);
+               cleanServerInterpRenderObject(entity, renderObject, serverInterp);
                
                renderObject.isDirty = renderObject.isFilthy;
             }
@@ -399,8 +399,8 @@ export function getHitboxRenderPart(hitbox: Hitbox): RenderPart {
    assert(false);
 }
 
-export function cleanEntityRenderParts(renderObject: EntityRenderObject, clientInterp: number, serverInterp: number, clientInterpEntities: Entity[]): void {
-   if (clientInterpEntities.includes(renderObject.entity)) {
+export function cleanEntityRenderParts(entity: Entity, renderObject: EntityRenderObject, clientInterp: number, serverInterp: number, clientInterpEntities: Entity[]): void {
+   if (clientInterpEntities.includes(entity)) {
       for (const renderPart of renderObject.rootRenderParts) {
          cleanClientInterpModelMatrix(renderPart, clientInterp);
       }
@@ -411,10 +411,10 @@ export function cleanEntityRenderParts(renderObject: EntityRenderObject, clientI
    }
 }
 
-export function cleanEntityRenderObject(renderObject: EntityRenderObject, clientInterp: number, serverInterp: number, clientInterpEntities: Entity[]): void {
-   if (clientInterpEntities.includes(renderObject.entity)) {
-      cleanClientInterpRenderObject(renderObject, clientInterp);
+export function cleanEntityRenderObject(entity: Entity, renderObject: EntityRenderObject, clientInterp: number, serverInterp: number, clientInterpEntities: Entity[]): void {
+   if (clientInterpEntities.includes(entity)) {
+      cleanClientInterpRenderObject(entity, renderObject, clientInterp);
    } else {
-      cleanServerInterpRenderObject(renderObject, serverInterp);
+      cleanServerInterpRenderObject(entity, renderObject, serverInterp);
    }
 }

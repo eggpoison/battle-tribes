@@ -19,7 +19,7 @@ import { playerActionState } from "../../ui-state/player-action-state";
 import { registerEntityComponentTypesFromData } from "../entity-components/component-types";
 import { addMessageToChat } from "../../ui/game/Chat";
 import { RenderChunkEdgeInfo, EdgeType, addSubtileToEdgeInfosPartial, addTileToEdgeInfosPartial } from "../rendering/render-chunks";
-import { getSubtileIndex, SubtileIndex } from "../../../../shared/src/subtiles";
+import { getSubtileIndex, NUM_SUBTILE_TYPES, SubtileIndex } from "../../../../shared/src/subtiles";
 import { assert } from "../../../../shared/src/utils";
 
 export interface IntermediateInitialisationInfo {
@@ -106,6 +106,7 @@ export function processInitialGameDataPacket(reader: PacketReader): Intermediate
    const maxSubtileX = (maxTileX + 1) * 4 - 1;
    const minSubtileY = minTileY * 4;
    const maxSubtileY = (maxTileY + 1) * 4 - 1;
+   console.log(minSubtileX, maxSubtileX,minSubtileY, maxSubtileY);
 
    // @HACK! @Garbage @Speed
    const uselessRenderChunks = new Set<number>();

@@ -5,7 +5,7 @@ import { PacketReader } from "../../../../../shared/src/packets";
 import { Settings } from "../../../../../shared/src/settings";
 import { Point } from "../../../../../shared/src/utils";
 import ServerComponentArray from "../ServerComponentArray";
-import { ComponentTint, createComponentTint } from "../../EntityRenderObject";
+import { ComponentTint, createComponentTint, recalculateRenderObjectTint } from "../../EntityRenderObject";
 import { EntityComponentData, getEntityRenderObject } from "../../world";
 import { playerInstance } from "../../player";
 import { Hitbox } from "../../hitboxes";
@@ -97,7 +97,7 @@ function onTick(entity: Entity): void {
    healthComponent.secondsSinceLastHit += Settings.DT_S;
 
    const renderObject = getEntityRenderObject(entity);
-   renderObject.recalculateTint();
+   recalculateRenderObjectTint(entity, renderObject);
    markDirtyRenderObject(renderObject);
 
    if (healthComponent.secondsSinceLastHit >= Var.ATTACK_HIT_FLASH_DURATION) {

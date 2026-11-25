@@ -2,7 +2,6 @@
    --message-height: 1.3rem;
    min-width: 15rem;
    max-width: 31rem;
-   background-color: rgba(0, 0, 0, 0.4);
    position: absolute;
    left: calc(1rem * var(--zoom));
    bottom: calc(9rem * var(--zoom));

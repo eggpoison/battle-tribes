@@ -22,7 +22,7 @@ import { InventoryComponentArray, getInventory } from "./InventoryComponent";
 import { TribeComponentArray } from "./TribeComponent";
 import { playerInstance } from "../../player";
 import { getHitboxTile, getHitboxVelocity, Hitbox } from "../../hitboxes";
-import { EntityRenderObject } from "../../EntityRenderObject";
+import { EntityRenderObject, removeRenderObjectOverlayGroup } from "../../EntityRenderObject";
 import { currentSnapshot } from "../../networking/snapshots";
 import { tabSelectorState } from "../../../ui-state/tab-selector-state";
 import { getServerComponentData, getTransformComponentData } from "../component-types";
@@ -343,7 +343,7 @@ const regenerateTitleEffects = (tribeMemberComponent: TribesmanComponent, entity
    }
    for (let i = renderObject.renderPartOverlayGroups.length - 1; i >= 0; i--) {
       const overlayGroup = renderObject.renderPartOverlayGroups[i];
-      renderObject.removeOverlayGroup(overlayGroup);
+      removeRenderObjectOverlayGroup(entity, renderObject, overlayGroup);
    }
    // @Hack @Incomplete: only remove lights added by titles
    // removeAllAttachedLights(renderObject);

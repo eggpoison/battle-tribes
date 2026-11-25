@@ -9,7 +9,7 @@ import { createEntity, destroyEntity, entityExists, getEntityAgeTicks, getEntity
 import { AIHelperComponent, AIHelperComponentArray } from "./AIHelperComponent.js";
 import { AttackingEntitiesComponentArray } from "./AttackingEntitiesComponent.js";
 import { ComponentArray } from "./ComponentArray.js";
-import { addHungerEnergy, getEntityFullness } from "./EnergyStomachComponent.js";
+import { addHungerEnergy, getEntityFullness } from "./HungerComponent.js";
 import { hitEntityWithoutDamage } from "./HealthComponent.js";
 import { ItemComponentArray } from "./ItemComponent.js";
 import { getAvailableCarrySlot, mountCarrySlot, RideableComponentArray } from "./RideableComponent.js";

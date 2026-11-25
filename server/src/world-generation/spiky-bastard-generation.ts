@@ -16,7 +16,7 @@ export function generateSpikyBastards(undergroundLayer: Layer): void {
    // @Incomplete: generate in edges
 
    const numBastards = Math.ceil(Settings.WORLD_SIZE_TILES * Settings.WORLD_SIZE_TILES * Vars.GENERATION_DENSITY);
-   const noise = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, 8, 0);
+   const noise = generatePerlinNoise(Settings.FULL_WORLD_SIZE_TILES, Settings.FULL_WORLD_SIZE_TILES, 8);
    
    for (let i = 0; i < numBastards; i++) {
       const attachedSubtileX = Math.floor(Settings.WORLD_SIZE_TILES * 4 * Math.random());

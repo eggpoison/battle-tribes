@@ -34,6 +34,16 @@ export function createHealthBar(): void {
    healthCounterNode.data = (Math.round((20 + Number.EPSILON) * 100) / 100).toString();
 }
 
+export function hideHealthBar(): void {
+   assert(healthBarElem !== null);
+   healthBarElem.classList.add("hidden");
+}
+
+export function showHealthBar(): void {
+   assert(healthBarElem !== null);
+   healthBarElem.classList.remove("hidden");
+}
+
 export function destroyHealthBar(): void {
    assert(healthBarElem !== null);
 
@@ -58,7 +68,7 @@ export function HealthBar_setHealth(health: number): void {
       // @Hacky
       healthBarElem.classList.remove("animated");
       void healthBarElem.offsetWidth;
-      healthBarElem.className = "animated";
+      healthBarElem.classList.add("animated");
 
       // @Cleanup @Copynpaste: use a utils function for this
       healthCounterNode.data = (Math.round((health + Number.EPSILON) * 100) / 100).toString();

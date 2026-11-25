@@ -19,8 +19,8 @@ import { addTamingSpecToData, getTamingSpecDataLength, getTamingSpecsMap } from 
 import { addLightData, getEntityHitboxLights, getLightDataLength } from "../lights.js";
 import { getPlayerClients } from "./player-clients.js";
 import { ENTITY_COMPONENT_TYPES, getEntityComponentTypes } from "../entity-component-types.js";
-import { getSubtileIndex } from "../../../shared/dist/subtiles.js";
-import { getTileIndexIncludingEdges } from "../../../shared/dist/tiles.js";
+import { getSubtileIndex, getSubtileX, getSubtileY } from "../../../shared/dist/subtiles.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY } from "../../../shared/dist/tiles.js";
 import { WaterRockData } from "../../../shared/dist/client-server-types.js";
 
 export function getInventoryDataLength(inventory: Inventory): number {
@@ -435,34 +435,71 @@ export function createGameDataPacket(playerClient: PlayerClient, entitiesToSend:
    }
    
    // Tile updates
+   const minVisibleTileX = Math.floor(playerClient.minVisibleX / Settings.TILE_SIZE);
+   const maxVisibleTileX = Math.floor(playerClient.maxVisibleX / Settings.TILE_SIZE);
+   const minVisibleTileY = Math.floor(playerClient.minVisibleY / Settings.TILE_SIZE);
+   const maxVisibleTileY = Math.floor(playerClient.maxVisibleY / Settings.TILE_SIZE);
    for (const layer of layers) {
       const tileUpdates = layer.tileUpdateCoordinates;
 
       const layerIdx = layer.depth;
 
-      packet.writeNumber(tileUpdates.size);
+      let numUpdated = 0;
       for (const tileIndex of tileUpdates) {
-         const tileType = layer.getTileType(tileIndex);
-         
-         packet.writeNumber(layerIdx);
-         packet.writeNumber(tileIndex);
-         packet.writeNumber(tileType);
+         const tileX = getTileX(tileIndex);
+         const tileY = getTileY(tileIndex);
+
+         // @Copynpaste
+         if (tileX >= minVisibleTileX && tileX <= maxVisibleTileX && tileY >= minVisibleTileY && tileY <= maxVisibleTileY) {
+            numUpdated++;
+         }
       }
-      
-      // reset the tile update coordiantes
-      layer.tileUpdateCoordinates.clear();
+      packet.writeNumber(numUpdated);
+
+      for (const tileIndex of tileUpdates) {
+         const tileX = getTileX(tileIndex);
+         const tileY = getTileY(tileIndex);
+
+         // @Copynpaste
+         if (tileX >= minVisibleTileX && tileX <= maxVisibleTileX && tileY >= minVisibleTileY && tileY <= maxVisibleTileY) {
+            const tileType = layer.getTileType(tileIndex);
+            
+            packet.writeNumber(layerIdx);
+            packet.writeNumber(tileIndex);
+            packet.writeNumber(tileType);
+         }
+      }
    }
 
    // Wall subtile updates
+   const minVisibleSubtileX = minVisibleTileX * 4;
+   const maxVisibleSubtileX = maxVisibleTileX * 4 + 3;
+   const minVisibleSubtileY = minVisibleTileY * 4;
+   const maxVisibleSubtileY = maxVisibleTileY * 4 + 3;
    for (const layer of layers) {
       // @BUG: Isn't only ones local to the player!!
       const updates = layer.getWallSubtileUpdates();
 
-      packet.writeNumber(updates.size);
+      let numUpdates = 0;
       for (const subtileIndex of updates) {
-         const data = layer.getSubtileData(subtileIndex);
-         packet.writeNumber(subtileIndex);
-         packet.writeNumber(data);
+         const subtileX = getSubtileX(subtileIndex);
+         const subtileY = getSubtileY(subtileIndex);
+
+         if (subtileX >= minVisibleSubtileX && subtileX <= maxVisibleSubtileX && subtileY >= minVisibleSubtileY && subtileY <= maxVisibleSubtileY) {
+            numUpdates++;
+         }
+      }
+
+      packet.writeNumber(numUpdates);
+      for (const subtileIndex of updates) {
+         const subtileX = getSubtileX(subtileIndex);
+         const subtileY = getSubtileY(subtileIndex);
+
+         if (subtileX >= minVisibleSubtileX && subtileX <= maxVisibleSubtileX && subtileY >= minVisibleSubtileY && subtileY <= maxVisibleSubtileY) {
+            const data = layer.getSubtileData(subtileIndex);
+            packet.writeNumber(subtileIndex);
+            packet.writeNumber(data);
+         }
       }
    }
 

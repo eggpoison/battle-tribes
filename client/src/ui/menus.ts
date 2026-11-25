@@ -11,6 +11,7 @@ import { createBarrelInventory, destroyBarrelInventory } from "./game/inventorie
 import { createHotbar, destroyHotbar } from "./game/inventories/Hotbar";
 import { getInventoryItemSlotElem } from "./game/inventories/Inventory";
 import { closeCraftingMenu, openCraftingMenu } from "./game/menus/CraftingMenu";
+import { createTamingMenu, destroyTamingMenu } from "./game/taming-menu/TamingMenu";
 
 export enum MenuType {
    hotbar,
@@ -50,10 +51,13 @@ export type MenuInventoryElemMap = Map<InventoryName, MenuInventoryElemInfo>;
 type InventoryElemMap = Map<InventoryName, InventoryElemInfo>;
 
 interface BaseMenu {
+   /** Whether or not the menu has an inventory which is connected to an entity's inventory. */
    readonly isInventory: boolean;
    readonly closeFunction: () => void;
    readonly isBlocking: boolean;
    readonly isCloseable: boolean;
+   /** Whether or not the menu automatically closes if moused off. */
+   readonly isAutoClosing: boolean;
    onItemAdd?: (itemSlot: number, item: Item, inventoryName: InventoryName) => void;
    onItemRemove?: (itemSlot: number, item: Item, inventoryName: InventoryName) => void;
 }
@@ -65,7 +69,7 @@ interface InventoryMenu extends BaseMenu {
 
 export interface OrdinaryMenu extends BaseMenu {
    readonly isInventory: false;
-   openFunction(): void;
+   openFunction(entity: Entity): void;
 }
 
 export type Menu = InventoryMenu | OrdinaryMenu;
@@ -118,6 +122,7 @@ const MENU_RECORD = {
       closeFunction: destroyHotbar, // @Incomplete
       isBlocking: false,
       isCloseable: false,
+      isAutoClosing: false,
       onItemAdd: (itemSlot: number, item: Item, inventoryName: InventoryName): void => {// @INCOMPLETE
          if (itemSlot === getPlayerSelectedItemSlot(inventoryName)) {
             onItemSelect(item.type);
@@ -140,135 +145,154 @@ const MENU_RECORD = {
       openFunction: createHeldItemElem, // @Incomplete
       closeFunction: destroyHeldItemElem, // @Incomplete
       isBlocking: false,
-      isCloseable: false
+      isCloseable: false,
+      isAutoClosing: false
    },
    [MenuType.buildMenu]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: false,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: true
    },
    [MenuType.animalStaffOptions]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: false,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: true
    },
    [MenuType.craftingMenu]: {
       isInventory: true,
       openFunction: openCraftingMenu,
       closeFunction: closeCraftingMenu,
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
       // @Incomplete
       // updateCraftableRecipes(inventoryComponent.inventories);
    },
    [MenuType.tamingMenu]: {
       isInventory: false,
-      openFunction: undefined as unknown as () => void, // @Incomplete
-      closeFunction: undefined as unknown as () => void, // @Incomplete
+      openFunction: createTamingMenu,
+      closeFunction: destroyTamingMenu,
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.tamingRenamePrompt]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.signInscribeMenu]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.barrelInventory]: {
       isInventory: true,
       openFunction: createBarrelInventory,
       closeFunction: destroyBarrelInventory,
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.tribesmanInventory]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.campfireInventory]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.furnaceInventory]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.ammoBoxInventory]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.tombstoneEpitaph]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.itemsDevTab]: {
       isInventory: false,
       openFunction: createItemsTab,
       closeFunction: destroyItemsTab,
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.summonDevTab]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.titlesDevTab]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.tribesDevTab]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.tribePlanVisualiser]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
    [MenuType.techTree]: {
       isInventory: false,
       openFunction: undefined as unknown as () => void, // @Incomplete
       closeFunction: undefined as unknown as () => void, // @Incomplete
       isBlocking: true,
-      isCloseable: true
+      isCloseable: true,
+      isAutoClosing: false
    },
 } satisfies Record<MenuType, Menu>;
 
@@ -304,7 +328,8 @@ export function getMenuItemSlotElem(inventoryElemInfo: InventoryElemInfo, itemSl
    }
 }
 
-export function openMenu<M extends Menu>(menu: M, ...args: M extends InventoryMenu ? [Entity] : []): void {
+// export function openMenu<M extends Menu>(menu: M, ...args: M extends InventoryMenu ? [Entity] : []): void {
+export function openMenu<M extends MenuType>(menu: typeof MENU_RECORD[M], ...args: Parameters<(typeof MENU_RECORD[M])["openFunction"]>): void {
    // Make sure the menu isn't already open
    assert(!menuStack.includes(menu));
    menuStack.push(menu);
@@ -342,10 +367,12 @@ export function openMenu<M extends Menu>(menu: M, ...args: M extends InventoryMe
          }
       }
    } else {
-      assert(args[0] === undefined);
+      // @HACKKK
+      // assert(args[0] === undefined);
 
       // Open the menu
-      menu.openFunction();
+      // @HACKKK
+      menu.openFunction(args[0] as unknown as number);
    }
 }
 
@@ -495,7 +522,7 @@ export function hasOpenBlockingMenu(): boolean {
 
 export function hasOpenAutoClosingMenu(): boolean {
    for (const menu of menuStack) {
-      if (menu.isCloseable && !menu.isInventory) {
+      if (menu.isAutoClosing) {
          return true;
       }
    }

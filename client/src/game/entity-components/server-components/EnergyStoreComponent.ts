@@ -2,24 +2,24 @@ import { ServerComponentType } from "../../../../../shared/src/components";
 import ServerComponentArray from "../ServerComponentArray";
 import { registerServerComponentArray } from "../component-registry";
 
-export interface EnergyStoreComponentData {}
+export interface EdibleComponentData {}
 
-export interface EnergyStoreComponent {}
+export interface EdibleComponent {}
 
 declare module "../component-registry" {
-   interface ServerComponentRegistry extends RegisterServerComponent<ServerComponentType.energyStore, typeof EnergyStoreComponentArray> {}
+   interface ServerComponentRegistry extends RegisterServerComponent<ServerComponentType.edible, typeof EdibleComponentArray> {}
 }
 
-export const EnergyStoreComponentArray = registerServerComponentArray(
-   ServerComponentType.energyStore,
+export const EdibleComponentArray = registerServerComponentArray(
+   ServerComponentType.edible,
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
 
-function decodeData(): EnergyStoreComponentData {
+function decodeData(): EdibleComponentData {
    return {};
 }
 
-function createComponent(): EnergyStoreComponentData {
+function createComponent(): EdibleComponentData {
    return {};
 }
 

@@ -32,14 +32,14 @@ let idCounter = 0;
 
 // @Cleanup: location? should these be in the layer file as it might be used outside of terrain generation (during the game loop)?
 
-export function setWallInSubtiles(subtileTypes: Uint8Array, tileX: number, tileY: number, subtileType: SubtileType): void {
+export function setWallInSubtileDatas(subtileDatas: Uint8Array, tileX: number, tileY: number, subtileType: SubtileType): void {
    const startSubtileX = tileX * 4;
    const startSubtileY = tileY * 4;
    
    for (let subtileY = startSubtileY; subtileY < startSubtileY + 4; subtileY++) {
       for (let subtileX = startSubtileX; subtileX < startSubtileX + 4; subtileX++) {
          const idx = getSubtileIndex(subtileX, subtileY);
-         subtileTypes[idx] = subtileType << 2;
+         subtileDatas[idx] = subtileType << 2;
       }
    }
 }

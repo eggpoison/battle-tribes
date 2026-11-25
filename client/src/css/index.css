@@ -53,6 +53,9 @@ body {
    opacity: 0 !important;
    pointer-events: none;
 }
+.hidden {
+   visibility: hidden !important;
+}
 
 canvas {
    position: absolute;

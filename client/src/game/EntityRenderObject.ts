@@ -27,8 +27,6 @@ export function createComponentTint(tintR: number, tintG: number, tintB: number)
 
 /** Contains all the information required to render an entity to the screen. */
 export class EntityRenderObject {
-   // @Cleanup @Memory @Hack: this is such a hacke (Also if I remove this then i can rename this to RenderObject)
-   public readonly entity: Entity;
    public readonly renderLayer: RenderLayer;
    public readonly renderHeight: number;
 
@@ -58,8 +56,7 @@ export class EntityRenderObject {
    public readonly vertexBuffer: WebGLBuffer | null;
    public readonly vertexData: Float32Array | null;
 
-   constructor(associatedEntity: Entity, renderLayer: RenderLayer, renderHeight: number, maxRenderParts: number) {
-      this.entity = associatedEntity;
+   constructor(renderLayer: RenderLayer, renderHeight: number, maxRenderParts: number) {
       this.renderLayer = renderLayer;
       this.renderHeight = renderHeight;
       this.maxRenderParts = maxRenderParts;
@@ -122,30 +119,30 @@ export class EntityRenderObject {
       // Remove from the root array
       this.renderPartsByZIndex.splice(this.renderPartsByZIndex.indexOf(renderPart), 1);
    }
+}
 
-   public removeOverlayGroup(overlayGroup: RenderPartOverlayGroup): void {
-      const idx = this.renderPartOverlayGroups.indexOf(overlayGroup);
-      if (idx !== -1) {
-         this.renderPartOverlayGroups.splice(idx, 1);
-      }
-      
-      removeRenderable(getEntityLayer(this.entity), overlayGroup, this.renderLayer);
+export function removeRenderObjectOverlayGroup(entity: Entity, renderObject: EntityRenderObject, overlayGroup: RenderPartOverlayGroup): void {
+   const idx = renderObject.renderPartOverlayGroups.indexOf(overlayGroup);
+   if (idx !== -1) {
+      renderObject.renderPartOverlayGroups.splice(idx, 1);
    }
+   
+   removeRenderable(getEntityLayer(entity), overlayGroup, renderObject.renderLayer);
+}
 
-   public recalculateTint(): void {
-      this.tintR = 0;
-      this.tintG = 0;
-      this.tintB = 0;
+export function recalculateRenderObjectTint(entity: Entity, renderObject: EntityRenderObject): void {
+   renderObject.tintR = 0;
+   renderObject.tintG = 0;
+   renderObject.tintB = 0;
 
-      const componentArrays = getEntityComponentArrays(getEntityType(this.entity));
-      for (const componentArray of componentArrays) {
-         if (componentArray.calculateTint !== undefined) {
-            const tint = componentArray.calculateTint(this.entity);
+   const componentArrays = getEntityComponentArrays(getEntityType(entity));
+   for (const componentArray of componentArrays) {
+      if (componentArray.calculateTint !== undefined) {
+         const tint = componentArray.calculateTint(entity);
 
-            this.tintR += tint.tintR;
-            this.tintG += tint.tintG;
-            this.tintB += tint.tintB;
-         }
+         renderObject.tintR += tint.tintR;
+         renderObject.tintG += tint.tintG;
+         renderObject.tintB += tint.tintB;
       }
    }
 }

@@ -20,19 +20,18 @@ import { TribeComponentArray } from "../components/TribeComponent.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";
 import { forceMaxGrowAllIceSpikes } from "../components/IceSpikesComponent.js";
 import { sortComponentArrays } from "../components/ComponentArray.js";
-import { destroyFlaggedEntities, entityExists, getEntityLayer, pushEntityJoinBuffer, tickGameTime, tickEntities, generateLayers, preDestroyFlaggedEntities, createEntity, getGameTicks, tickIntervalHasPassed, surfaceLayer, layers, getEntityType, undergroundLayer } from "../world.js";
+import { destroyFlaggedEntities, entityExists, getEntityLayer, pushEntityJoinBuffer, tickGameTime, tickEntities, generateLayers, markNearbyDestroyedEntities, createEntity, getGameTicks, tickIntervalHasPassed, surfaceLayer, layers, getEntityType, undergroundLayer } from "../world.js";
 import { resolveEntityCollisions } from "../collision-detection.js";
 import { runCollapses } from "../collapses.js";
 import { updateTribes } from "../tribes.js";
 import { generateReeds } from "../world-generation/reed-generation.js";
-import { regenerateSurfaceTerrain, riverMainTiles } from "../world-generation/surface-layer-generation.js";
+import { riverMainTiles } from "../world-generation/surface-layer-generation.js";
 import { updateWind } from "../wind.js";
 import { applyAngularConstraints, applyAngularTethers, applyTethers } from "../tethers.js";
 import { generateGrassStrands } from "../world-generation/grass-generation.js";
 import { Hitbox } from "../hitboxes.js";
 import { generateDecorations } from "../world-generation/decoration-generation.js";
 import { createDevGameDataPacket } from "./dev-packets.js";
-import { MMM } from "../perlin-noise.js";
 import { createCowConfig } from "../entities/mobs/cow.js";
 import { TamingComponent, TamingComponentArray } from "../components/TamingComponent.js";
 import { ServerComponentType } from "../../../shared/dist/components.js";
@@ -40,6 +39,10 @@ import { getTamingSkill, TamingSkillID } from "../../../shared/dist/taming.js";
 import { getConfigComponent, getConfigTransformComponent } from "../components.js";
 import { getEntityComponentTypes } from "../entity-component-types.js";
 import { createTribeWorkerConfig } from "../entities/tribes/tribe-worker.js";
+import { createTukmokConfig } from "../entities/tundra/tukmok.js";
+import { createKrumblidConfig } from "../entities/mobs/krumblid.js";
+import { createOkrenConfig } from "../entities/desert/okren.js";
+import { OkrenAgeStage } from "../components/OkrenComponent.js";
 
 /*
 
@@ -134,7 +137,7 @@ class GameServer {
       //    SRandom.seed(40404040404);
       // } else {
          // SRandom.seed(randInt(0, Number.MAX_SAFE_INTEGER));
-         // SRandom.seed(7413558892338473);
+         SRandom.seed(6027994568880011);
       // }
 
       // SRandom.seed(2845700342);
@@ -146,7 +149,7 @@ class GameServer {
       // SRandom.seed(2763196645);
 
       // Cave:
-      SRandom.seed(2950872542);
+      // SRandom.seed(2950872542);
 
       // br river
       // SRandom.seed(9028422602);
@@ -154,12 +157,11 @@ class GameServer {
       // slime goop
       // SRandom.seed(2965725785);
 
-      // terrain shit
+      // terrain morph shit
       // SRandom.seed(2131378176);
 
       const builtinRandomFunc = Math.random;
       Math.random = () => SRandom.next();
-      MMM();
 
       // Setup
       sortComponentArrays();
@@ -201,7 +203,10 @@ class GameServer {
 
                const isSpectating = reader.readBool();
 
-               const spawnPosition = generatePlayerSpawnPosition(tribeType);
+               // const spawnPosition = generatePlayerSpawnPosition(tribeType);
+               // const spawnPosition = new Point(8775, 5067);
+               // const spawnPosition = new Point(9520, 5167);
+               const spawnPosition = new Point(8300 + 64, 5388 - 64);
    
                const tribe = new Tribe(tribeType, false, spawnPosition.copy());
                // @TEMPORARY @HACK
@@ -215,12 +220,29 @@ class GameServer {
    
                if (!isSpectating) {
                   const config = createPlayerConfig(spawnPosition.x, spawnPosition.y, 0, tribe, playerClient);
-                  // @SQUEAM
-                  if (username !== "Clementus") {
-                     const healthComponent = getConfigComponent(config.components, getEntityComponentTypes(EntityType.player), ServerComponentType.health);
-                     healthComponent.health = 10;
-                  }
-                  createEntity(config, layer, 0);
+                  const PLAY = createEntity(config, layer, 0);
+
+
+
+                  // const E = createTukmokConfig(spawnPosition.x + 100, spawnPosition.y, 0);
+                  // for (const e of E) {
+                  //    createEntity(e, layer, 0);
+                  // }
+
+                  setTimeout(() => {
+                     const playerTransformComponent = TransformComponentArray.getComponent(PLAY);
+                     const hitbox = playerTransformComponent.hitboxes[0];
+                     const x = hitbox.box.posX;
+                     const y = hitbox.box.posY;
+
+                     const okren = createOkrenConfig(x + 100, y, 0, OkrenAgeStage.juvenile);
+                     const tamingComponent = getConfigComponent(okren.components, getEntityComponentTypes(EntityType.cow), ServerComponentType.taming);
+                     tamingComponent.tamingTier = 2;
+                     tamingComponent.tameTribe = tribe;
+                     tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.follow));
+                     tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.attack));
+                     createEntity(okren, layer, 0);
+                  }, 10000);
                }
 
                // @SQUEAM
@@ -344,7 +366,7 @@ class GameServer {
    private async tick(): Promise<void> {
       // These are done before each tick to account for player packets causing entities to be removed/added between ticks.
       pushEntityJoinBuffer(false);
-      preDestroyFlaggedEntities();
+      markNearbyDestroyedEntities();
       destroyFlaggedEntities();
 
       if (SERVER.isSimulating) {
@@ -384,12 +406,12 @@ class GameServer {
          }
       }
 
-      // @TEMPORARY
-      if (getGameTicks() % 5 === 0) {
-         regenerateSurfaceTerrain();
+      // @HUH????
+      if (getGameTicks() % 2 === 0) {
+         destroyFlaggedEntities();
       }
 
-      preDestroyFlaggedEntities();
+      markNearbyDestroyedEntities();
 
       // @HACKKK @HACK only works for this specific network send rate!!
       // seems to reduce jitters, cuz there were some moments when packets were sent at server ticks with a diff 3 instead of 2.
@@ -522,6 +544,8 @@ class GameServer {
 
       // @Hack?
       for (const layer of layers) {
+         layer.tileUpdateCoordinates.clear();
+         
          const wallSubtileUpdates = layer.getWallSubtileUpdates();
          wallSubtileUpdates.clear();
       }

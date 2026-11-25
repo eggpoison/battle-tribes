@@ -17,27 +17,11 @@
    const hasSkill = $derived(tamingMenuState.acquiredSkills.includes(skillNode.skill.id));
 
    const skill = $derived(skillNode.skill);
-   
-   const getTamingSkillLearning = (): TamingSkillLearning | null => {
-      for (const skillLearning of tamingMenuState.skillLearningArray) {
-         if (skillLearning.skill.id === skill.id) {
-            return skillLearning;
-         }
-      }
-      return null;
-   }
 
    const skillLearning = $derived(getTamingSkillLearning());
    
    const description = $derived(skill.description.replace("[[CREATURE_NAME]]", CLIENT_ENTITY_INFO_RECORD[props.entityType].name.toLowerCase()));
    
-   const getRequirementProgress = (i: number): number => {
-      if (skillLearning !== null) {
-         return skillLearning.requirementProgressArray[i];
-      } else {
-         return 0;
-      }
-   }
 </script>
 
 <div id="taming-skill-tooltip" style:top="{props.y}px" style:left="{props.x}px">

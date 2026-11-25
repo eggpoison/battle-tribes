@@ -12,7 +12,7 @@ import { registerEntityTickEvent } from "../server/player-clients.js";
 import { getEntityAgeTicks, getEntityType, getGameTicks, ticksToGameHours } from "../world.js";
 import { AIHelperComponent, AIHelperComponentArray } from "./AIHelperComponent.js";
 import { ComponentArray } from "./ComponentArray.js";
-import { getEntityFullness } from "./EnergyStomachComponent.js";
+import { getEntityFullness } from "./HungerComponent.js";
 import { damageEntity } from "./HealthComponent.js";
 import { attachHitbox, detachHitbox, TransformComponentArray } from "./TransformComponent.js";
 import { TribeMemberComponentArray } from "./TribeMemberComponent.js";

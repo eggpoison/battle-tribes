@@ -63,6 +63,9 @@ const generateRiversideDecorations = (): void => {
 }
 
 export function generateDecorations(): void {
+   // @SQUEAM
+   if(1+1===2)return;
+   
    const GROUP_SPAWN_RANGE = 256;
    
    const DECORATION_GENERATION_INFO: readonly DecorationGenerationInfo[] = [

@@ -59,7 +59,7 @@ import { RenderChunkVars } from "../../../../shared/src/render-chunks";
 import { nerdVisionIsVisible } from "../../ui/game/dev/NerdVision";
 import { Entity } from "../../../../shared/src/entities";
 import { CowComponentArray } from "../entity-components/server-components/CowComponent";
-import { _point } from "../../../../shared/src/utils";
+import { assert } from "../../../../shared/src/utils";
 
 export let gameFramebuffer: WebGLFramebuffer;
 export let gameFramebufferTexture: WebGLTexture;
@@ -211,12 +211,13 @@ const renderLayer = (layer: Layer, clientInterp: number, serverInterp: number, v
       const selectedEntity = getSelectedEntity();
       if (selectedEntity !== null) {
          const renderObject = getEntityRenderObject(selectedEntity);
-         renderEntitySelection(renderObject, clientInterp, serverInterp, clientInterpEntities, true);
+         renderEntitySelection(selectedEntity, renderObject, clientInterp, serverInterp, clientInterpEntities, true);
       }
       const renderObject = getHighlightedRenderObject();
       const highlightedEntity = getHighlightedEntity();
       if (renderObject !== null && highlightedEntity !== selectedEntity) {
-         renderEntitySelection(renderObject, clientInterp, serverInterp, clientInterpEntities, false);
+         assert(highlightedEntity !== null);
+         renderEntitySelection(highlightedEntity, renderObject, clientInterp, serverInterp, clientInterpEntities, false);
       }
    }
    

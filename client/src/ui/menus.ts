@@ -13,6 +13,7 @@ import { createHotbar, destroyHotbar } from "./game/inventories/Hotbar";
 import { getInventoryItemSlotElem } from "./game/inventories/Inventory";
 import { closeCraftingMenu, openCraftingMenu } from "./game/menus/CraftingMenu";
 import { createTamingMenu, destroyTamingMenu } from "./game/taming-menu/TamingMenu";
+import { closeTechTree, openTechTree } from "./game/tech-tree/TechTree";
 
 export enum MenuType {
    hotbar,
@@ -172,8 +173,6 @@ const MENU_RECORD = {
       isBlocking: true,
       isCloseable: true,
       isAutoClosing: false
-      // @Incomplete
-      // updateCraftableRecipes(inventoryComponent.inventories);
    },
    [MenuType.tamingMenu]: {
       isInventory: false,
@@ -289,8 +288,8 @@ const MENU_RECORD = {
    },
    [MenuType.techTree]: {
       isInventory: false,
-      openFunction: undefined as unknown as () => void, // @Incomplete
-      closeFunction: undefined as unknown as () => void, // @Incomplete
+      openFunction: openTechTree,
+      closeFunction: closeTechTree,
       isBlocking: true,
       isCloseable: true,
       isAutoClosing: false

@@ -74,7 +74,7 @@ function onInitialise(config: EntityConfig): void {
    // Create inventories
    // 
 
-   addHumanoidInventories(inventoryComponent, inventoryUseComponent, config.entityType);
+   addHumanoidInventories(inventoryComponent, inventoryUseComponent, config.entityType, tribeComponent);
 }
 
 function getDataLength(entity: Entity): number {

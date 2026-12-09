@@ -13,6 +13,8 @@ import { RenderChunkVars } from "../../../shared/src/render-chunks";
 import { EntityDebugData } from "../../../shared/src/client-server-types";
 import { updateDebugInspectorTile } from "../ui/game/dev/tabs/TileInspector";
 import { updateDebugInspectorCursor } from "../ui/game/dev/DebugInspector";
+import { getSelectedEntity } from "./entity-selection";
+import { getMenu, menuIsOpen, MenuType } from "../ui/menus";
 
 let cameraSubjectHitbox: Hitbox | null = null;
 
@@ -136,6 +138,25 @@ export function getCameraSubject(): Entity | null {
    return cameraSubjectHitbox.entity;
 }
 
+const refreshSelectedEntityMenuLocation = (): void => {
+   // @Cleanup...!! @Hack!!
+
+   const selectedEntity = getSelectedEntity();
+   if (selectedEntity !== null) {
+      // @Copynpaste
+      const transformComponent = TransformComponentArray.getComponent(selectedEntity);
+      const hitbox = transformComponent.hitboxes[0];
+      const screenPos = worldToScreenPos(hitbox.box.posX, hitbox.box.posY);
+      
+      if (menuIsOpen(getMenu(MenuType.animalStaffOptions))) {
+         // @Hack @Location
+         const elem = document.getElementById("animal-staff-options")!;
+         elem.style.setProperty("--x", screenPos.x + "px");
+         elem.style.setProperty("--y", screenPos.y + "px");
+      }
+   }
+}
+
 const updateCursorWorldPos = (): void => {
    const previousX = cursorWorldPos.x;
    const previousY = cursorWorldPos.y;
@@ -177,6 +198,7 @@ export function updateCursorScreenPos(e: MouseEvent): void {
    cursorScreenPos.x = e.clientX;
    cursorScreenPos.y = e.clientY;
    updateCursorWorldPos();
+   refreshSelectedEntityMenuLocation();
 }
 
 export function refreshCameraPosition(): void {
@@ -187,6 +209,8 @@ export function refreshCameraPosition(): void {
    const subjectRenderPart = getHitboxRenderPart(cameraSubjectHitbox);
    getMatrixPosition(subjectRenderPart.modelMatrix)
    setCameraPosition(_point);
+
+   refreshSelectedEntityMenuLocation();
 }
 
 export function refreshCameraView(): void {
@@ -227,10 +251,10 @@ export function refreshCameraView(): void {
 }
 
 /** X position in the screen (0, 0) = bottom left, (windowWidth, windowHeight) = top right) */
-export function worldToScreenPos(worldPos: Point): Point {
+export function worldToScreenPos(worldX: number, worldY: number): Point {
    // Account for the player position
-   const playerRelativePositionX = worldPos.x - cameraPosition.x;
-   const playerRelativePositionY = worldPos.y - cameraPosition.y;
+   const playerRelativePositionX = worldX - cameraPosition.x;
+   const playerRelativePositionY = worldY - cameraPosition.y;
    
    // Account for zoom
    return new Point(

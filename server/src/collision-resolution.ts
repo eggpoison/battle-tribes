@@ -6,7 +6,7 @@ import { getHitboxVelocity, Hitbox, addHitboxVelocity, setHitboxVelocity, transl
 import { getEntityComponentTypes } from "./entity-component-types.js";
 import { HitboxCollisionType, createRectangularBox, getBoxCollisionResult } from "../../shared/dist/boxes.js";
 import { CollisionResult } from "../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../shared/dist/entities.js";
+import { Entity, EntityType, EntityTypeString } from "../../shared/dist/entities.js";
 import { Settings } from "../../shared/dist/settings.js";
 import { rotatePointAroundOrigin, _point, Point } from "../../shared/dist/utils.js";
 

@@ -1,5 +1,5 @@
 import { createWebGLProgram, gl } from "../../webgl";
-import { getEntityTextureAtlas } from "../../texture-atlases";
+import { getTextureAtlas } from "../../texture-atlases";
 import { bindUBOToProgram, getEntityTextureAtlasUBO, UBOBindingIndex } from "../ubos";
 import { EntityRenderObject } from "../../EntityRenderObject";
 import { VisualRenderPart, renderPartIsTextured, thingIsVisualRenderPart } from "../../render-parts/render-parts";
@@ -74,8 +74,11 @@ export function createEntityShaders(): void {
          textureSize = vec2(size, size);
          textureSlotIndex = -1.0;
       } else {
+         // Textured render parts
+         
          int idx = int(a_textureIndex);
 
+         // Unpack the texture slot indices
          uvec4 slotIndexGroup = u_textureSlotIndices[idx / 8];
          switch (idx % 8) {
             case 0:
@@ -104,6 +107,7 @@ export function createEntityShaders(): void {
                break;
          }
 
+         // Unpack the texture sizes
          uvec4 textureSizeGroup = u_textureSizes[idx / 4];
          switch (idx % 4) {
             case 0:
@@ -334,7 +338,7 @@ export function setupEntityRendering(): void {
    gl.useProgram(program);
 
    // Bind texture atlas
-   const textureAtlas = getEntityTextureAtlas();
+   const textureAtlas = getTextureAtlas();
    gl.activeTexture(gl.TEXTURE0);
    gl.bindTexture(gl.TEXTURE_2D, textureAtlas);
 }

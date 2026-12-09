@@ -8,9 +8,8 @@ import { TransformComponentArray } from "./entity-components/server-components/T
 import { sendAscendPacket, sendDismountCarrySlotPacket, sendItemDropPacket } from "./networking/packet-sending/packet-sending";
 import { playerInstance } from "./player";
 import { getHotbarSelectedItemSlot, getSelectedItemInfo, selectItemSlot } from "./player-action-handling";
-import { resetFrameGraph } from "./rendering/webgl/frame-graph-rendering";
+import { resetFPSGraph } from "./rendering/webgl/fps-graph-rendering";
 import { preventDefault } from "./utils";
-import { onWindowResize } from "./webgl";
 import { entityExists } from "./world";
 import { updateHeldItemPosition } from "../ui/game/HeldItem";
 import { updateItemTooltipPosition } from "../ui/game/inventories/ItemTooltip";
@@ -194,7 +193,7 @@ function onVisibilityChange(): void {
       
       // @Cleanup: unnecessary??
       // So that when the player returns to the game the dev frame graph doesn't show a maaassive frame
-      resetFrameGraph();
+      resetFPSGraph();
    }
 }
 
@@ -254,6 +253,7 @@ export function onKeyDown(e: KeyboardEvent): void {
       case ASCIICode.L: if (__DEV__) { onLStart(); } break;
    }
 
+   // @Cleanup @SPEED: Why is this check necessary? if the document isn't focused won't there be no key press events?
    if (gameIsFocused) {
       // eslint-disable-next-line @typescript-eslint/no-deprecated
       switch (e.keyCode) {
@@ -314,7 +314,6 @@ export function setupEvents(): void {
    document.onmousemove = onMouseMove;
    document.onvisibilitychange = onVisibilityChange;
    document.oncontextmenu = preventDefault;
-   window.onresize = onWindowResize;
    window.onblur = clearPressedKeys;
    // These two are outcasts :(
    document.addEventListener("focusin", onDocumentFocusIn);
@@ -333,7 +332,6 @@ export function cleanupEvents(): void {
    document.onmousemove = null;
    document.onvisibilitychange = null;
    document.oncontextmenu = null;
-   window.onresize = null;
    window.onblur = null;
    document.body.removeEventListener("wheel", scrollHotbarSelectedItemSlot);
    document.removeEventListener("focusin", onDocumentFocusIn);

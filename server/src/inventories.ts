@@ -1,8 +1,10 @@
 import { EntityType } from "../../shared/dist/entities.js";
 import { Inventory, InventoryName, ItemType } from "../../shared/dist/items/items.js";
 import { Settings } from "../../shared/dist/settings.js";
+import { TribeType } from "../../shared/src/tribes.js";
 import { addInventoryToInventoryComponent, InventoryComponent } from "./components/InventoryComponent.js";
 import { InventoryUseComponent } from "./components/InventoryUseComponent.js";
+import { TribeComponent } from "./components/TribeComponent.js";
 import { createItem } from "./items.js";
 
 const getTribesmanHotbarSize = (entityType: EntityType): number => {
@@ -18,7 +20,7 @@ const getTribesmanHotbarSize = (entityType: EntityType): number => {
    }
 }
 
-export function addHumanoidInventories(inventoryComponent: InventoryComponent, inventoryUseComponent: InventoryUseComponent, entityType: EntityType): void {
+export function addHumanoidInventories(inventoryComponent: InventoryComponent, inventoryUseComponent: InventoryUseComponent, entityType: EntityType, tribeComponent: TribeComponent): void {
    // Hotbar
    const hotbarInventory = new Inventory(getTribesmanHotbarSize(entityType), 1, InventoryName.hotbar);
    addInventoryToInventoryComponent(inventoryComponent, hotbarInventory, { acceptsPickedUpItems: true, isDroppedOnDeath: true });
@@ -54,7 +56,13 @@ export function addHumanoidInventories(inventoryComponent: InventoryComponent, i
          addInventoryToInventoryComponent(inventoryComponent, armourSlotInventory, { acceptsPickedUpItems: false, isDroppedOnDeath: true });
          // @SQUEAM
          if (entityType === EntityType.tribeWorker) {
-            armourSlotInventory.addItem(createItem(ItemType.leather_armour, 1, "", ""), 1);
+            let itemType: ItemType;
+            if (tribeComponent.tribe.tribeType === TribeType.frostlings) {
+               itemType = Math.random() < 0.5 ? ItemType.frostArmour : ItemType.winterskinArmour;
+            } else {
+               itemType = Math.random() < 0.5 ? ItemType.leather_armour : ItemType.crabplateArmour;
+            }
+            armourSlotInventory.addItem(createItem(itemType, 1, "", ""), 1);
          }
          
          // Backpack slot

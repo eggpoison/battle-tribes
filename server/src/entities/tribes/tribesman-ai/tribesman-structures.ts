@@ -10,7 +10,7 @@ import { TITLE_REWARD_CHANCES } from "../../../tribesman-title-generation.js";
 import { placeBlueprint } from "../tribe-member.js";
 import { TRIBESMAN_TURN_SPEED } from "./tribesman-ai.js";
 import { getBestHammerItemSlot, getTribesmanAttackRadius, getTribesmanDesiredAttackRange, getHumanoidRadius, getTribesmanSlowAcceleration } from "./tribesman-ai-utils.js";
-import { doMeleeAttack, goKillEntity } from "./tribesman-combat-ai.js";
+import { doMeleeAttack, goAttackEntity } from "./tribesman-combat-ai.js";
 import { AIHelperComponentArray } from "../../../components/AIHelperComponent.js";
 import { TransformComponentArray } from "../../../components/TransformComponent.js";
 import { createEntity, getEntityLayer, getEntityType, getGameTicks } from "../../../world.js";
@@ -92,7 +92,7 @@ export function goPlaceBuilding(tribesman: Entity, hotbarInventory: Inventory, t
                }
             }
             
-            goKillEntity(tribesman, blockingEntity, false);
+            goAttackEntity(tribesman, blockingEntity, false);
             return false;
          }
       }

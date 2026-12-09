@@ -462,18 +462,19 @@ function onTick(entity: Entity): void {
             // If finished moving limb from quiver, start charging bow
             case LimbAction.moveLimbFromQuiver: {
                const startLimbState = getCurrentLimbState(limb);
-               // @Hack
-               const itemInfo = ITEM_INFO_RECORD[ItemType.wooden_bow] as BowItemInfo;
+               
+               const otherInventoryName = i === 0 ? InventoryName.offhand : InventoryName.hotbar;
+               const otherLimb = inventoryUseComponent.getLimbInfo(otherInventoryName);
+               const otherLimbStartState = getCurrentLimbState(otherLimb);
+
+               const otherItem = getHeldItem(otherLimb)!;
+               const itemInfo = ITEM_INFO_RECORD[otherItem.type] as BowItemInfo;
                
                limb.action = LimbAction.pullBackArrow;
                limb.currentActionElapsedTicks = 0;
                limb.currentActionDurationTicks = itemInfo.shotChargeTimeTicks;
                limb.currentActionStartLimbState = startLimbState;
                limb.currentActionEndLimbState = BOW_DRAWING_CHARGE_END_LIMB_STATE;
-               
-               const otherInventoryName = i === 0 ? InventoryName.offhand : InventoryName.hotbar;
-               const otherLimb = inventoryUseComponent.getLimbInfo(otherInventoryName);
-               const otherLimbStartState = getCurrentLimbState(otherLimb);
                
                otherLimb.action = LimbAction.chargeBow;
                otherLimb.currentActionElapsedTicks = 0;
@@ -595,7 +596,7 @@ function getDataLength(entity: Entity): number {
 
    let lengthBytes = Bytes.Float32;
    for (const useInfo of inventoryUseComponent.limbInfos) {
-      lengthBytes += 3 * Bytes.Float32;
+      lengthBytes += 2 * Bytes.Float32;
       lengthBytes += Bytes.Float32;
       lengthBytes += 2 * Bytes.Float32 * Object.keys(useInfo.spearWindupCooldowns).length;
       lengthBytes += getCrossbowLoadProgressRecordLength(useInfo);
@@ -616,8 +617,6 @@ function addDataToPacket(packet: Packet, entity: Entity): void {
 
       packet.writeNumber(limb.associatedInventory.name);
       packet.writeNumber(limb.selectedItemSlot);
-      const heldItem = getHeldItem(limb);
-      packet.writeNumber(heldItem !== null ? heldItem.type : -1);
 
       // @Cleanup: Copy and paste
       const spearWindupCooldownEntries = Object.entries(limb.spearWindupCooldowns).map(([a, b]) => [Number(a), b]) as [number, number][];

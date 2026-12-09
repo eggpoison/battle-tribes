@@ -4,7 +4,7 @@ import { Packet } from "../../../shared/dist/packets.js";
 import { Bytes } from "../../../shared/dist/constants.js";
 import Tribe from "../Tribe.js";
 import { ComponentArray } from "./ComponentArray.js";
-import { TribesmanAIComponentArray, getTribesmanRelationship } from "./TribesmanAIComponent.js";
+import { TribesmanAIComponentArray } from "./TribesmanAIComponent.js";
 import { TribeMemberComponentArray } from "./TribeMemberComponent.js";
 import { GolemComponentArray } from "./GolemComponent.js";
 import { StructureComponentArray } from "./StructureComponent.js";
@@ -12,7 +12,12 @@ import { getEntityType } from "../world.js";
 import { PlantedComponentArray } from "./PlantedComponent.js";
 import { TransformComponentArray } from "./TransformComponent.js";
 import { getBoxTile } from "../hitboxes.js";
-import { PlayerComponentArray } from "./PlayerComponent.js";
+import { TamingComponentArray } from "./TamingComponent.js";
+
+const enum Var {
+   MAX_ENEMY_RELATION_THRESHOLD = -30,
+   MIN_ACQUAINTANCE_RELATION_THRESOLD = 50
+}
 
 /** Relationships a tribe member can have, in increasing order of threat */
 export const enum EntityRelationship {
@@ -47,19 +52,55 @@ function onRemove(entity: Entity): void {
    tribeComponent.tribe.deregisterEntity(entity);
 }
 
-export function getEntityRelationship(entity: Entity, comparingEntity: Entity): EntityRelationship {
-   // @SQUEAM
-   if (PlayerComponentArray.hasComponent(comparingEntity) && PlayerComponentArray.getComponent(comparingEntity).client.username === "berryboy") {
+export function getTribesmanRelationship(tribesman: Entity, comparingTribesman: Entity): EntityRelationship {
+   // If the two tribesman are of the same tribe, they are friendly
+   const tribeComponent = TribeComponentArray.getComponent(tribesman);
+   const otherTribeComponent = TribeComponentArray.getComponent(comparingTribesman);
+   if (tribeComponent.tribe === otherTribeComponent.tribe) {
+      return EntityRelationship.friendly;
+   } else {
+      // @SQUEAM!!
       return EntityRelationship.enemy;
    }
    
+   const tribesmanComponent = TribesmanAIComponentArray.getComponent(tribesman);
+   const relations = tribesmanComponent.tribesmanRelations;
+
+   if (relations[comparingTribesman] === undefined) {
+      return EntityRelationship.neutral;
+   } else {
+      const relation = relations[comparingTribesman]!;
+      if (relation <= Var.MAX_ENEMY_RELATION_THRESHOLD) {
+         return EntityRelationship.enemy;
+      } else if (relation >= Var.MIN_ACQUAINTANCE_RELATION_THRESOLD) {
+         return EntityRelationship.acquaintance;
+      } else {
+         return EntityRelationship.neutral;
+      }
+   }
+}
+
+export function getEntityRelationship(entity: Entity, comparingEntity: Entity): EntityRelationship {
+   // @CLEANUPP hardcoded bad bad
+   
+   // @Cleanup @Robustness: do this based on which components they have
+
    // More complex if the entity is an AI tribesman: take into account the personal relationship between the entities
    if (TribesmanAIComponentArray.hasComponent(entity) && TribeMemberComponentArray.hasComponent(comparingEntity)) {
       return getTribesmanRelationship(entity, comparingEntity);
    }
 
-   // @Cleanup @Robustness: do this based on which components they have
+   let isFriendlyTribe = false;
+   if (TribeComponentArray.hasComponent(entity)) {
+      const tribeComponent = TribeComponentArray.getComponent(entity);
+      const tribe = tribeComponent.tribe;
 
+      if (TribeComponentArray.tryGetComponent(comparingEntity)?.tribe === tribe ||
+          TamingComponentArray.tryGetComponent(comparingEntity)?.tameTribe === tribe) {
+         isFriendlyTribe = true;
+      }
+   }
+   
    // Structures
    if (StructureComponentArray.hasComponent(comparingEntity)) {
       const tribeComponent = TribeComponentArray.getComponent(entity);
@@ -118,8 +159,9 @@ export function getEntityRelationship(entity: Entity, comparingEntity: Entity): 
       case EntityType.zombie:
       case EntityType.pebblum:
       case EntityType.okren:
-      case EntityType.inguSerpent: {
-         return EntityRelationship.hostileMob;
+      case EntityType.inguSerpent:
+      case EntityType.tukmok: {
+         return isFriendlyTribe ? EntityRelationship.friendly : EntityRelationship.hostileMob;
       }
       // Golem (hostile mob / neutral)
       case EntityType.golem: {

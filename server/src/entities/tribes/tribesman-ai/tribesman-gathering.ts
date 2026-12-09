@@ -13,7 +13,7 @@ import { ItemComponentArray } from "../../../components/ItemComponent.js";
 import { TribesmanAIComponentArray, TribesmanPathType } from "../../../components/TribesmanAIComponent.js";
 import { PathfindFailureDefault } from "../../../pathfinding.js";
 import { AIHelperComponentArray } from "../../../components/AIHelperComponent.js";
-import { goKillEntity } from "./tribesman-combat-ai.js";
+import { goAttackEntity } from "./tribesman-combat-ai.js";
 import { TransformComponentArray } from "../../../components/TransformComponent.js";
 import { entityExists, getEntityLayer, getEntityType } from "../../../world.js";
 import { AIGatherItemPlan } from "../../../tribesman-ai/tribesman-ai-planning.js";
@@ -320,7 +320,7 @@ export function workOnGatherPlan(tribesman: Entity, gatherPlan: AIGatherItemPlan
    if (isLowOnFood(tribesman)) {
       const target = getFoodTarget(tribesman, aiHelperComponent.visibleEntities);
       if (target !== null) {
-         goKillEntity(tribesman, target, false);
+         goAttackEntity(tribesman, target, false);
          return;
       }
    }
@@ -337,7 +337,7 @@ export function workOnGatherPlan(tribesman: Entity, gatherPlan: AIGatherItemPlan
    }
 
    if (entityExists(tribesmanAIComponent.targetEntity) && entityDropsItem(tribesmanAIComponent.targetEntity, gatheredItemType)) {
-      goKillEntity(tribesman, tribesmanAIComponent.targetEntity, false);
+      goAttackEntity(tribesman, tribesmanAIComponent.targetEntity, false);
       return;
    }
 

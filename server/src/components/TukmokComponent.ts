@@ -23,7 +23,7 @@ import { Entity, EntityType } from "../../../shared/dist/entities.js";
 import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
 import { ItemType } from "../../../shared/dist/items/items.js";
 import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, secondsToTicks, distance, angle, Point, getAbsAngleDiff, customTickIntervalHasPassed, randAngle } from "../../../shared/dist/utils.js";
+import { randInt, secondsToTicks, distance, angle, Point, getAbsAngleDiff, customTickIntervalHasPassed, randAngle, polarVec2 } from "../../../shared/dist/utils.js";
 
 const enum TrunkCombatState {
    active,
@@ -112,9 +112,9 @@ const moveTrunk = (trunk: Entity, targetX: number, targetY: number, acceleration
       const isHead = i === trunkTransformComponent.hitboxes.length - 1;
       if (!onlyMoveHead || isHead) {
          const mag = accelerationMagnitude * (isHead ? 1 : 0.4);
-         const accX = mag * (targetX - hitbox.box.posX);
-         const accY = mag * (targetY - hitbox.box.posY);
-         applyAcceleration(hitbox, accX, accY);
+         // @Garbage
+         const acc = polarVec2(mag, angle(targetX - hitbox.box.posX, targetY - hitbox.box.posY));
+         applyAcceleration(hitbox, acc.x, acc.y);
       }
    }
 }
@@ -224,9 +224,13 @@ const tailHasTargetInRange = (tukmok: Entity, aiHelperComponent: AIHelperCompone
 }
 
 const isValidCombatTarget = (tukmok: Entity, entity: Entity): boolean => {
+   // @Speed @Cleanup why the f is this necessary
    if (!entityExists(entity)) {
       return false;
    }
+   
+   // @SQUEAM
+   if (getEntityType(entity) === EntityType.okren) return true;
    
    const attackingEntitiesComponent = AttackingEntitiesComponentArray.getComponent(tukmok);
    if (attackingEntitiesComponent.attackingEntities.has(entity)) {
@@ -238,6 +242,7 @@ const isValidCombatTarget = (tukmok: Entity, entity: Entity): boolean => {
       const entityTribeComponent = TribeComponentArray.getComponent(entity);
       const entityTribe = entityTribeComponent.tribe;
 
+      // If any of the people in the tribe are attacking, it is also an enemy.
       for (const pair of attackingEntitiesComponent.attackingEntities) {
          const currentEntity = pair[0];
          if (TribeComponentArray.hasComponent(currentEntity)) {

@@ -10,8 +10,9 @@ import { InventoryUseComponentArray, getLimbByInventoryName } from "./InventoryU
 import { getEntityServerComponentTypes } from "../component-types";
 import { getServerComponentData } from "../component-types";
 import { registerServerComponentArray } from "../component-registry";
-import { getMenuInventoryElemInfo, getMenuItemSlotElem } from "../../../ui/menus";
+import { getMenu, getMenuInventoryElemInfo, getMenuItemSlotElem, menuIsOpen, MenuType } from "../../../ui/menus";
 import { addItemToItemSlot, removeItemFromItemSlot, updateItemSlot } from "../../../ui/game/inventories/ItemSlot";
+import { updateCraftableRecipes } from "../../../ui/game/menus/CraftingMenu";
 
 export interface InventoryComponentData {
    readonly inventories: readonly Inventory[];
@@ -136,11 +137,12 @@ export function updatePlayerHeldItem(inventoryName: InventoryName, heldItemSlot:
    const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
    
    const heldItem = inventory.getItem(heldItemSlot);
-   if (heldItem === null) {
-      limb.heldItemType = null;
-   } else {
-      limb.heldItemType = heldItem.type;
-   }
+   // @INCOMPLETE
+   // if (heldItem === null) {
+   //    limb.heldItemType = null;
+   // } else {
+   //    limb.heldItemType = heldItem.type;
+   // }
 }
 
 export function getInventory(inventoryComponent: InventoryComponent, inventoryName: InventoryName): Inventory | null {
@@ -200,6 +202,12 @@ function updateFromData(data: InventoryComponentData, entity: Entity, isSelected
 function updatePlayerFromData(data: InventoryComponentData): void {
    const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);
    updateInventories(inventoryComponent, data, playerInstance!, true);
+   console.log("updatin'");
+   updateCraftableRecipes(inventoryComponent.inventories);
+
+   if (menuIsOpen(getMenu(MenuType.craftingMenu))) {
+      
+   }
 }
 
 export function createInventoryComponentData(inventories: readonly Inventory[]): InventoryComponentData {

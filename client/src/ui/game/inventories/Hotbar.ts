@@ -19,17 +19,18 @@ let hotbarElem: HTMLElement | null = null;
 let hotbarInventoryElem: HTMLElement | null = null;
 
 export function Hotbar_updateSelectedItemSlot(itemSlot: number): void {
-   assert(hotbarInventoryElem !== null);
-
-   // Remove previous selection
-   const previousSelectedItemSlotElem = hotbarInventoryElem.querySelector(".selected");
-   if (previousSelectedItemSlotElem) {
-      removeItemSlotElemSelection(previousSelectedItemSlotElem as HTMLElement);
+   // @SPEED: Is this check really only used in devmode...? cuz that's the only time when the hotbar could be removed
+   if (hotbarInventoryElem !== null) {
+      // Remove previous selection
+      const previousSelectedItemSlotElem = hotbarInventoryElem.querySelector(".selected");
+      if (previousSelectedItemSlotElem) {
+         removeItemSlotElemSelection(previousSelectedItemSlotElem as HTMLElement);
+      }
+      
+      // Select new
+      const itemSlotElem = getInventoryItemSlotElem(hotbarInventoryElem, itemSlot);
+      addItemSlotElemSelection(itemSlotElem);
    }
-
-   // Select new
-   const itemSlotElem = getInventoryItemSlotElem(hotbarInventoryElem, itemSlot);
-   addItemSlotElemSelection(itemSlotElem);
 }
 
 export function createHotbar(playerInstance: Entity): MenuInventoryElemMap {

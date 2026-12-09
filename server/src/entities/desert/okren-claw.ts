@@ -122,7 +122,7 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    const bigArmSegmentSize = getOkrenClawBigArmSegmentSize(size, growthStage);
    const bigArmSegmentOffset = getOkrenClawBigArmSegmentOffset(size, growthStage);
    
-   const bigArmSegmentHitbox = createHitbox(transformComponent, null, createRectangularBox(x + bigArmSegmentOffset.x, y + bigArmSegmentOffset.y, bigArmSegmentOffset.x, bigArmSegmentOffset.y, Math.PI * 0.3, bigArmSegmentSize.x, bigArmSegmentSize.y), 2, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
+   const bigArmSegmentHitbox = createHitbox(transformComponent, null, createRectangularBox(x + bigArmSegmentOffset.x, y + bigArmSegmentOffset.y, bigArmSegmentOffset.x, bigArmSegmentOffset.y, Math.PI * 0.3, bigArmSegmentSize.x, bigArmSegmentSize.y), 2 * 2, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(bigArmSegmentHitbox, HitboxTag.okrenBigArmSegment);
    setHitboxFlipX(bigArmSegmentHitbox, sideIsFlipped);
    bigArmSegmentHitbox.box.pivotX = -2;
@@ -132,7 +132,7 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    const mediumArmSegmentSize = getOkrenClawMediumArmSegmentSize(size, growthStage);
    const mediumArmSegmentOffset = getOkrenClawMediumArmSegmentOffset(size, growthStage);
 
-   const mediumArmSegmentHitbox = createHitbox(transformComponent, bigArmSegmentHitbox, createRectangularBox(bigArmSegmentHitbox.box.posX + mediumArmSegmentOffset.x, bigArmSegmentHitbox.box.posY + mediumArmSegmentOffset.y, mediumArmSegmentOffset.x, mediumArmSegmentOffset.y, -Math.PI * 0.3, mediumArmSegmentSize.x, mediumArmSegmentSize.y), 1.5, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
+   const mediumArmSegmentHitbox = createHitbox(transformComponent, bigArmSegmentHitbox, createRectangularBox(bigArmSegmentHitbox.box.posX + mediumArmSegmentOffset.x, bigArmSegmentHitbox.box.posY + mediumArmSegmentOffset.y, mediumArmSegmentOffset.x, mediumArmSegmentOffset.y, -Math.PI * 0.3, mediumArmSegmentSize.x, mediumArmSegmentSize.y), 1.5 * 2, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(mediumArmSegmentHitbox, HitboxTag.okrenMediumArmSegment);
    // @Temporary?? see if this absolute stuff works right
    // let mediumArmPivotY: number;
@@ -151,7 +151,7 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    const slashingArmSegmentSize = getOkrenClawSlashingArmSegmentSize(size, growthStage);
    const slashingArmSegmentOffset = getOkrenClawSlashingArmSegmentOffset(size, growthStage);;
 
-   const slashingArmSegmentHitbox = createHitbox(transformComponent, mediumArmSegmentHitbox, createRectangularBox(mediumArmSegmentHitbox.box.posX + slashingArmSegmentOffset.x, mediumArmSegmentHitbox.box.posY + slashingArmSegmentOffset.y, slashingArmSegmentOffset.x, slashingArmSegmentOffset.y, -Math.PI * 0.3, slashingArmSegmentSize.x, slashingArmSegmentSize.y), 0.8, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
+   const slashingArmSegmentHitbox = createHitbox(transformComponent, mediumArmSegmentHitbox, createRectangularBox(mediumArmSegmentHitbox.box.posX + slashingArmSegmentOffset.x, mediumArmSegmentHitbox.box.posY + slashingArmSegmentOffset.y, slashingArmSegmentOffset.x, slashingArmSegmentOffset.y, -Math.PI * 0.3, slashingArmSegmentSize.x, slashingArmSegmentSize.y), 0.8 * 2, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(slashingArmSegmentHitbox, HitboxTag.okrenArmSegmentOfSlashingAndDestruction);
    // @Temporary?
    // let smallArmPivotPoint: PivotPoint;
@@ -170,7 +170,8 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
 
    const statusEffectComponent = new StatusEffectComponent(0);
    
-   const healthComponent = new HealthComponent(MAX_HEALTHS[size]);
+   // @SQUEAM
+   const healthComponent = new HealthComponent(MAX_HEALTHS[size] * 10);
 
    const edibleComponent = new EdibleComponent(ENERGIES[size]);
    

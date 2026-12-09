@@ -89,7 +89,7 @@ function deselectRecipe(): void {
 }
 
 const clickRecipeSlot = (e: MouseEvent) => {
-   const itemSlotIdx = getClickedItemSlotIdx(e, Var.RECIPE_BROWSER_WIDTH, getRecipeBrowserHeight());
+   const itemSlotIdx = getClickedItemSlotIdx(e, Var.RECIPE_BROWSER_WIDTH);
    if (itemSlotIdx < availableRecipes.length) {
       selectRecipe(itemSlotIdx);
    } else {
@@ -300,6 +300,10 @@ export function closeCraftingMenu(): void {
    assert(craftingMenuElem !== null);
    craftingMenuElem.remove();
    craftingMenuElem = null;
+}
+
+export function updateCraftingMenu(): void {
+   
 }
 
 // @INCOMPLETE!!!

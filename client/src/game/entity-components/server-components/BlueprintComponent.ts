@@ -4,7 +4,7 @@ import { PacketReader } from "../../../../../shared/src/packets";
 import { randFloat, randAngle, rotatePointAroundOrigin, _point, assertUnreachable } from "../../../../../shared/src/utils";
 import { playSoundOnHitbox } from "../../sound";
 import { createDustCloud, createLightWoodSpeckParticle, createRockParticle, createRockSpeckParticle, createSawdustCloud, createWoodShardParticle } from "../../particles";
-import { getEntityTextureAtlasInfo } from "../../texture-atlases";
+import { getTextureAtlasInfo } from "../../texture-atlases";
 import { ParticleRenderLayer } from "../../rendering/webgl/particle-rendering";
 import TexturedRenderPart from "../../render-parts/TexturedRenderPart";
 import { TransformComponentArray } from "./TransformComponent";
@@ -614,7 +614,7 @@ function updateFromData(data: BlueprintComponentData, entity: Entity): void {
       const progressTexture = getCurrentBlueprintProgressTexture(blueprintComponent.blueprintType, blueprintProgress);
       
       // @Cleanup
-      const textureAtlas = getEntityTextureAtlasInfo();
+      const textureAtlas = getTextureAtlasInfo();
       const textureIndex = progressTexture.completedTextureIndex;
       const xShift = textureAtlas.textureWidths[textureIndex] * 4 * 0.5 * randFloat(-0.75, 0.75);
       const yShift = textureAtlas.textureHeights[textureIndex] * 4 * 0.5 * randFloat(-0.75, 0.75);

@@ -1,7 +1,6 @@
 import { assert } from "../../../shared/src/utils";
 import { playerInstance } from "../game/player";
 import { createChat, destroyChat } from "./game/Chat";
-import { createFrameGraph, destroyFrameGraph } from "./game/dev/FrameGraph";
 import { closeGameInteractableLayer, openGameInteractableLayer } from "./game/GameInteractableLayer";
 import { createHealthBar, destroyHealthBar, hideHealthBar, showHealthBar } from "./game/HealthBar";
 import { destroyHotbar } from "./game/inventories/Hotbar";
@@ -19,10 +18,6 @@ export function openGameScreen(): void {
    }
    openGameInteractableLayer();
    createChat();
-   
-   if (__DEV__) {
-      createFrameGraph();
-   }
 }
 
 export function closeGameScreen(): void {
@@ -30,7 +25,6 @@ export function closeGameScreen(): void {
    destroyHealthBar();
    closeGameInteractableLayer();
    destroyChat();
-   destroyFrameGraph();
 }
 
 // @LOCATION

@@ -3,11 +3,12 @@ import { techTreeState } from "../../../ui-state/tech-tree-state";
 import { Settings } from "../../../../../shared/src/settings";
 import { _point, Point, polarVec2, randAngle, randFloat, randSign, rotatePointAroundPoint } from "../../../../../shared/src/utils";
 import { Bytes } from "../../../../../shared/src/constants";
-import { createWebGLProgram, halfWindowHeight, halfWindowWidth } from "../../webgl";
-import { getEntityTextureAtlasInfo, getTechTreeEntityTextureAtlas } from "../../texture-atlases";
+import { createWebGLProgram, gl, halfWindowHeight, halfWindowWidth } from "../../webgl";
+import { getTextureAtlasInfo, getTextureAtlas } from "../../texture-atlases";
 import CLIENT_ITEM_INFO_RECORD from "../../client-item-info";
-import { getTechTreeGL } from "./tech-tree-rendering";
-import { UBOBindingIndex, bindUBOToProgram } from "../ubos";
+import { UBOBindingIndex, bindUBOToProgram, getEntityTextureAtlasUBO } from "../ubos";
+
+// @COPYNPASTE a LOT from entity-rendering
 
 interface TechTreeItem {
    readonly itemType: ItemType;
@@ -40,9 +41,6 @@ export function createTechTreeItem(itemType: ItemType, position: Point): void {
 }
 
 export function createTechTreeItemShaders(): void {
-   const textureAtlas = getEntityTextureAtlasInfo();
-   const numTextures = textureAtlas.numTextures;
-   
    const vertexShaderText = `#version 300 es
    precision highp float;
    
@@ -51,25 +49,84 @@ export function createTechTreeItemShaders(): void {
       uniform vec2 u_halfWindowSize;
       uniform float u_zoom;
    };
+
+   ${getEntityTextureAtlasUBO()}
    
    layout(location = 0) in vec2 a_position;
    layout(location = 1) in vec2 a_texCoord;
-   layout(location = 2) in float a_textureArrayIndex;
+   layout(location = 2) in float a_textureIndex;
    layout(location = 3) in float a_opacity;
    
    out vec2 v_texCoord;
-   out float v_textureArrayIndex;
+   out float v_textureSlotIndex;
+   out vec2 v_textureSize;
    out float v_opacity;
+   out float v_atlasSize;
+   out float v_atlasSlotSize;
     
    void main() {
+      float textureSlotIndex;
+      vec2 textureSize;
+
+      int idx = int(a_textureIndex);
+
+      // Unpack the texture slot indices
+      uvec4 slotIndexGroup = u_textureSlotIndices[idx / 8];
+      switch (idx % 8) {
+         case 0:
+            textureSlotIndex = float(slotIndexGroup.x & 0xFFFFu);
+            break;
+         case 1:
+            textureSlotIndex = float(slotIndexGroup.x >> 16u);
+            break;
+         case 2:
+            textureSlotIndex = float(slotIndexGroup.y & 0xFFFFu);
+            break;
+         case 3:
+            textureSlotIndex = float(slotIndexGroup.y >> 16u);
+            break;
+         case 4:
+            textureSlotIndex = float(slotIndexGroup.z & 0xFFFFu);
+            break;
+         case 5:
+            textureSlotIndex = float(slotIndexGroup.z >> 16u);
+            break;
+         case 6:
+            textureSlotIndex = float(slotIndexGroup.w & 0xFFFFu);
+            break;
+         default:
+            textureSlotIndex = float(slotIndexGroup.w >> 16u);
+            break;
+      }
+
+      // Unpack the texture sizes
+      uvec4 textureSizeGroup = u_textureSizes[idx / 4];
+      switch (idx % 4) {
+         case 0:
+            textureSize = vec2(textureSizeGroup.x & 0xFFFFu, textureSizeGroup.x >> 16u);
+            break;
+         case 1:
+            textureSize = vec2(textureSizeGroup.y & 0xFFFFu, textureSizeGroup.y >> 16u);
+            break;
+         case 2:
+            textureSize = vec2(textureSizeGroup.z & 0xFFFFu, textureSizeGroup.z >> 16u);
+            break;
+         default:
+            textureSize = vec2(textureSizeGroup.w & 0xFFFFu, textureSizeGroup.w >> 16u);
+            break;
+      }
+
       // vec2 screenPos = (a_position - u_playerPos) * u_zoom + u_halfWindowSize;
       // vec2 clipSpacePos = screenPos / u_halfWindowSize - 1.0;
       // gl_Position = vec4(clipSpacePos, 0.0, 1.0);
       gl_Position = vec4(a_position, 0.0, 1.0);
    
       v_texCoord = a_texCoord;
-      v_textureArrayIndex = a_textureArrayIndex;
+      v_textureSlotIndex = textureSlotIndex;
+      v_textureSize = textureSize;
       v_opacity = a_opacity;
+      v_atlasSize = float(u_atlasSize); // @HACK
+      v_atlasSlotSize = ATLAS_SLOT_SIZE; // @HACK
    }
    `;
    
@@ -77,66 +134,45 @@ export function createTechTreeItemShaders(): void {
    precision highp float;
 
    uniform sampler2D u_textureAtlas;
-   uniform float u_atlasPixelSize;
-   uniform float u_atlasSlotSize;
-   uniform float u_textureSlotIndexes[${numTextures}];
-   uniform vec2 u_textureSizes[${numTextures}];
    
    in vec2 v_texCoord;
-   in float v_textureArrayIndex;
+   in float v_textureSlotIndex;
+   in vec2 v_textureSize;
    in float v_opacity;
+   in float v_atlasSize;
+   in float v_atlasSlotSize;
    
    out vec4 outputColour;
    
    void main() {
-      int textureArrayIndex = int(v_textureArrayIndex);
-      float textureIndex = u_textureSlotIndexes[textureArrayIndex];
-      vec2 textureSize = u_textureSizes[textureArrayIndex];
-      
+      float atlasPixelSize = v_atlasSize * 16.0;
+
       // Calculate the coordinates of the top left corner of the texture
-      float textureX = mod(textureIndex * u_atlasSlotSize, u_atlasPixelSize);
-      float textureY = floor(textureIndex * u_atlasSlotSize / u_atlasPixelSize) * u_atlasSlotSize;
+      float textureXOffset = mod(v_textureSlotIndex, v_atlasSize) * 16.0;
+      float textureYOffset = floor(v_textureSlotIndex / v_atlasSize) * 16.0;
+
+      float textureX = clamp(floor(v_texCoord.x * v_textureSize.x), 0.0, v_textureSize.x - 1.0);
+      float textureY = clamp(floor(v_texCoord.y * v_textureSize.y), 0.0, v_textureSize.y - 1.0);
       
-      // @Incomplete: This is very hacky, the - 0.2 and + 0.1 shenanigans are to prevent texture bleeding but it causes tiny bits of the edge of the textures to get cut off.
-      float u = (textureX + v_texCoord.x * (textureSize.x - 0.2) + 0.1) / u_atlasPixelSize;
-      float v = 1.0 - ((textureY + (1.0 - v_texCoord.y) * (textureSize.y - 0.2) + 0.1) / u_atlasPixelSize);
+      float x = textureXOffset + textureX;
+      float y = textureYOffset + textureY;
+      float u = (x + 0.5) / atlasPixelSize;
+      float v = (y + 0.5) / atlasPixelSize;
+
       outputColour = texture(u_textureAtlas, vec2(u, v));
-      
+   
       outputColour.a *= v_opacity;
    }
    `;
 
-   // @TEMPORARY: if this runs it crashes cuz too many uniforms or something
-   if(1+1===2)return;
-
-   const gl = getTechTreeGL();
-
    program = createWebGLProgram(gl, vertexShaderText, fragmentShaderText);
    bindUBOToProgram(gl, program, UBOBindingIndex.CAMERA);
+   bindUBOToProgram(gl, program, UBOBindingIndex.ENTITY_TEXTURE_ATLAS);
 
    const textureUniformLocation = gl.getUniformLocation(program, "u_textureAtlas")!;
-   const atlasPixelSizeUniformLocation = gl.getUniformLocation(program, "u_atlasPixelSize")!;
-   const atlasSlotSizeUniformLocation = gl.getUniformLocation(program, "u_atlasSlotSize")!;
-   const textureSlotIndexesUniformLocation = gl.getUniformLocation(program, "u_textureSlotIndexes")!;
-   const textureSizesUniformLocation = gl.getUniformLocation(program, "u_textureSizes")!;
-
-   const textureSlotIndexes = new Float32Array(numTextures);
-   for (let textureArrayIndex = 0; textureArrayIndex < numTextures; textureArrayIndex++) {
-      textureSlotIndexes[textureArrayIndex] = textureAtlas.textureSlotIndexes[textureArrayIndex];
-   }
-
-   const textureSizes = new Float32Array(numTextures * 2);
-   for (let textureArrayIndex = 0; textureArrayIndex < numTextures; textureArrayIndex++) {
-      textureSizes[textureArrayIndex * 2] = textureAtlas.textureWidths[textureArrayIndex];
-      textureSizes[textureArrayIndex * 2 + 1] = textureAtlas.textureHeights[textureArrayIndex];
-   }
 
    gl.useProgram(program);
    gl.uniform1i(textureUniformLocation, 0);
-   gl.uniform1f(atlasPixelSizeUniformLocation, textureAtlas.atlasSize * textureAtlas.atlasSlotSize);
-   gl.uniform1f(atlasSlotSizeUniformLocation, textureAtlas.atlasSlotSize);
-   gl.uniform1fv(textureSlotIndexesUniformLocation, textureSlotIndexes);
-   gl.uniform2fv(textureSizesUniformLocation, textureSizes);
 
    // 
    // Create VAO
@@ -213,8 +249,7 @@ export function renderTechTreeItems(): void {
 
    const a = 16; // @Cleanup @Hack: what is this?
 
-   const textureAtlas = getEntityTextureAtlasInfo();
-   const gl = getTechTreeGL();
+   const textureAtlas = getTextureAtlasInfo();
    
    const vertexData = new Float32Array(items.length * 4 * 6);
    const indicesData = new Uint16Array(items.length * 6);
@@ -305,7 +340,7 @@ export function renderTechTreeItems(): void {
 
    // Bind texture atlas
    gl.activeTexture(gl.TEXTURE0);
-   gl.bindTexture(gl.TEXTURE_2D, getTechTreeEntityTextureAtlas());
+   gl.bindTexture(gl.TEXTURE_2D, getTextureAtlas());
 
    gl.bindVertexArray(vao);
 

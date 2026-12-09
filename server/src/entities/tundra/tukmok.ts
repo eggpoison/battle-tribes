@@ -140,7 +140,7 @@ export function createTukmokConfig(x: number, y: number, angle: number): readonl
 
    const headOffset = new Point(0, idealHeadDist);
    const headOffsetRotated = rotatePoint(headOffset, angle);
-   const headHitbox = createHitbox(transformComponent, null, createCircularBox(x + headOffsetRotated.x, y + headOffsetRotated.y, headOffset.x, headOffset.y, 0, 40), 3.5, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
+   const headHitbox = createHitbox(transformComponent, null, createCircularBox(x + headOffsetRotated.x, y + headOffsetRotated.y, headOffset.x, headOffset.y, angle, 40), 3.5, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(headHitbox, HitboxTag.tukmokHead);
    headHitbox.box.pivotY = -20;
    addHitboxToTransformComponent(transformComponent, headHitbox);
@@ -308,7 +308,8 @@ export function createTukmokConfig(x: number, y: number, angle: number): readonl
    
    const statusEffectComponent = new StatusEffectComponent(0);
 
-   const aiHelperComponent = new AIHelperComponent(headHitbox, 666, moveFunc, turnFunc);
+   // @SQUEAM * 1.5
+   const aiHelperComponent = new AIHelperComponent(headHitbox, 666 * 1.5, moveFunc, turnFunc);
    aiHelperComponent.ais[AIType.wander] = new WanderAI(400, 1 * Math.PI, 1, 0.35, wanderPositionIsValid);
    
    const attackingEntitiesComponent = new AttackingEntitiesComponent(12 * Settings.TICK_RATE);

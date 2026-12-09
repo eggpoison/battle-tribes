@@ -1,5 +1,4 @@
 import { Point, polarVec2 } from "../../../shared/src/utils";
-import { getTechTreeGL } from "./rendering/webgl/tech-tree-rendering";
 import { getTextureImage, TextureInfoCollection } from "./textures";
 import { setGameScreenCanvas } from "../ui/GameScreen";
 
@@ -28,15 +27,9 @@ export function onWindowResize(): void {
    halfWindowWidth = windowWidth / 2;
    halfWindowHeight = windowHeight / 2;
 
-   const canvas = document.getElementById("game-canvas") as HTMLCanvasElement | null;
+   const canvas = document.getElementById("canvas") as HTMLCanvasElement | null;
    if (canvas !== null) {
       resizeCanvas(canvas, gl);
-   }
-
-   // @SPEED only do with the tech tree is open!!! setting canvas .width and .height is expensive AF
-   const techTreeCanvas = document.getElementById("tech-tree-canvas") as HTMLCanvasElement | null;
-   if (techTreeCanvas !== null) {
-      resizeCanvas(techTreeCanvas, getTechTreeGL());
    }
 
    const textCanvas = document.getElementById("text-canvas") as HTMLCanvasElement | null;
@@ -44,16 +37,6 @@ export function onWindowResize(): void {
       textCanvas.width = windowWidth;
       textCanvas.height = windowHeight;
    } 
-}
-
-export function createWebGLCanvas(canvasID: string, isScreenwide: boolean): HTMLCanvasElement {
-   const canvas = document.createElement("canvas");
-   if (isScreenwide) {
-      canvas.hidden = true;
-   }
-   canvas.id = canvasID;
-   document.body.appendChild(canvas);
-   return canvas;
 }
 
 export function createWebGLRenderingContext(canvas: HTMLCanvasElement, isScreenwide: boolean): WebGL2RenderingContext {
@@ -75,13 +58,26 @@ export function createWebGLRenderingContext(canvas: HTMLCanvasElement, isScreenw
    return gl;
 }
 
-export function setupWebGL(): void {
-   const gameCanvas = createWebGLCanvas("game-canvas", true);
-   gl = createWebGLRenderingContext(gameCanvas, true);
-   setGameScreenCanvas(gameCanvas);
+export function createWebGLContext(): void {
+   // Create the canvas
+   const canvas = document.createElement("canvas");
+   canvas.hidden = true;
+   canvas.id = "canvas";
+   document.body.appendChild(canvas);
 
-   const techTreeCanvas = createWebGLCanvas("tech-tree-canvas", true);
-   createWebGLRenderingContext(techTreeCanvas, true);
+   gl = canvas.getContext("webgl2", { alpha: false })!;
+   if ((gl as WebGL2RenderingContext | null) === null) {
+      alert("Your browser does not support WebGL.");
+      throw new Error("Your browser does not support WebGL.");
+   }
+
+   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+   // Set initial sizing
+   resizeCanvas(canvas, gl);
+
+   gl = createWebGLRenderingContext(canvas, true);
+   setGameScreenCanvas(canvas);
 
    // Get WebGL parameters
    MAX_ACTIVE_TEXTURE_UNITS = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) as number;

@@ -1,9 +1,10 @@
 import { TECHS, Tech, getTechByID, TechID } from "../../../../../shared/src/techs";
 import { angle } from "../../../../../shared/src/utils";
 import { Bytes } from "../../../../../shared/src/constants";
-import { createWebGLProgram, halfWindowHeight, halfWindowWidth, windowHeight, windowWidth } from "../../webgl";
+import { createWebGLProgram, gl, halfWindowHeight, halfWindowWidth, windowHeight, windowWidth } from "../../webgl";
 import { playerTribe } from "../../tribes";
 import { techTreeState } from "../../../ui-state/tech-tree-state";
+import { getHoveredTech } from "../../../ui/game/tech-tree/TechTree";
 
 const ConnectorType = {
    unlocked: 0,
@@ -14,28 +15,8 @@ const ConnectorType = {
 const CONFLICTING_CONNECTOR_WIDTH = 10;
 const CONNECTOR_WIDTH = 15;
 
-let gl: WebGL2RenderingContext;
-
 let backgroundProgram: WebGLProgram;
 let connectorProgram: WebGLProgram;
-
-export function getTechTreeGL(): WebGL2RenderingContext {
-   return gl;
-}
-
-// @Cleanup: Copy and paste
-export function createTechTreeGLContext(): void {
-   const canvas = document.getElementById("tech-tree-canvas") as HTMLCanvasElement;
-   const glAttempt = canvas.getContext("webgl2", { alpha: false });
-
-   if (glAttempt === null) {
-      alert("Your browser does not support WebGL.");
-      throw new Error("Your browser does not support WebGL.");
-   }
-   gl = glAttempt;
-
-   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-}
 
 const createBackgroundShaders = (): void => {
    const vertexShaderText = `#version 300 es
@@ -333,7 +314,7 @@ const addConnectorVertices = (vertices: number[], startTech: Tech, endTech: Tech
    if (type === ConnectorType.conflicting) {
       connectorWidth = CONFLICTING_CONNECTOR_WIDTH;
    } else {
-      const hoveredTech = techTreeState.hoveredTech;
+      const hoveredTech = getHoveredTech();
       if (hoveredTech === startTech.id || hoveredTech === endTech.id) {
          connectorWidth = CONNECTOR_WIDTH * 1.3;
       } else {

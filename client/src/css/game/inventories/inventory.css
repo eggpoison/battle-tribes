@@ -84,6 +84,8 @@
 .flex-container.column {
    flex-direction: column;
 }
+/* @INCOMPLETE: */
+/* An 80 unit wide div (for example) will let you get a mouse event with x coord 80, so this has to subtract 1. */
 
 .inventory {
    display: grid;
@@ -102,8 +104,11 @@
    background-image: url("../../../images/miscellaneous/item-slot.png");
    background-size: 100%;
    image-rendering: pixelated;
+}
+.item-slot * {
+   /* So that the click event can happen properly */
    user-select: none;
-   pointer-events: none; /* Necessary otherwise the img will capture layerX/layerY */
+   pointer-events: none;  
 }
 
 .item-slot.selected {

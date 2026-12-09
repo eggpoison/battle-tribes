@@ -57,7 +57,7 @@ function createComponent(): CampfireComponent {
 }
 
 function getMaxRenderParts(): number {
-   return 0;
+   return 1;
 }
 
 function onTick(entity: Entity): void {

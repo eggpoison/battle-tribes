@@ -97,10 +97,10 @@
 #crafting-menu .recipe-browser .item-slot:not(.craftable) img {
    opacity: 0.5;
 }
-#crafting-menu .recipe-browser .item-slot:not(.empty):not(.selected):not(.craftable):hover:not(:active) img {
+#crafting-menu .recipe-browser .item-slot:not(.selected):not(.craftable):hover:not(:active) img {
    opacity: 0.8;
 }
-#crafting-menu .recipe-browser .item-slot:not(.empty):not(.selected) {
+#crafting-menu .recipe-browser .item-slot:has(*):not(.selected) {
    cursor: pointer;
 }
 
@@ -250,10 +250,10 @@
    white-space: pre;
 }
 
-#crafting-menu .crafting-area .crafting-output:not(.empty) {
+#crafting-menu .crafting-area .crafting-output:has(*) {
    cursor: pointer;
 }
 
-#crafting-menu .crafting-area .crafting-output:not(.empty):hover img {
+#crafting-menu .crafting-area .crafting-output:hover img {
    filter: brightness(1.1);
 }

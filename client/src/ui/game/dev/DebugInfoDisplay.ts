@@ -128,7 +128,7 @@ export function openDebugInfoDisplay(parent: HTMLElement): void {
 
    const clearSpectateButton = document.createElement("button");
    clearSpectateButton.textContent = "Clear Spectate";
-   clearSpectateButton.onclick = () => { sendSpectateEntityPacket(0); };
+   clearSpectateButton.onclick = () => sendSpectateEntityPacket(0);
    rootElem.appendChild(clearSpectateButton);
 
    const checkboxOptionsElem = document.createElement("ul");

@@ -11,7 +11,7 @@ import { attemptToRepairBuildings } from "./tribesman-structures.js";
 import { TransformComponentArray } from "../../../components/TransformComponent.js";
 import { getEntityAgeTicks, getEntityLayer, getEntityType, getGameTicks } from "../../../world.js";
 import { beginSwing } from "../limb-use.js";
-import { applyAccelerationFromGround, turnHitboxToAngle } from "../../../hitboxes.js";
+import { turnHitboxToAngle } from "../../../hitboxes.js";
 import { clearPathfinding, pathfindTribesman, pathToEntityExists } from "../../../components/AIPathfindingComponent.js";
 import { AIHelperComponent, AIHelperComponentArray } from "../../../components/AIHelperComponent.js";
 import { LimbState, copyLimbState, RESTING_LIMB_STATES, QUIVER_PULL_LIMB_STATE, SHIELD_BLOCKING_LIMB_STATE, BLOCKING_LIMB_STATE } from "../../../../../shared/dist/attack-patterns.js";
@@ -21,7 +21,7 @@ import { calculateAttackEffectiveness } from "../../../../../shared/dist/entity-
 import { InventoryName, Item, getItemAttackInfo, ITEM_TYPE_RECORD, ItemType, ITEM_INFO_RECORD, itemInfoIsBow, RETURN_FROM_BOW_USE_TIME_TICKS, QUIVER_ACCESS_TIME_TICKS, QUIVER_PULL_TIME_TICKS, ARROW_RELEASE_WAIT_TIME_TICKS } from "../../../../../shared/dist/items/items.js";
 import { Settings, PathfindingSettings } from "../../../../../shared/dist/settings.js";
 import { TribeType } from "../../../../../shared/dist/tribes.js";
-import { secondsToTicks, Point, distance, angleToPoint, angle, polarVec2, assert, getAngleDiff } from "../../../../../shared/dist/utils.js";
+import { secondsToTicks, Point, distance, angleToPoint, angle, assert, getAngleDiff } from "../../../../../shared/dist/utils.js";
 
 const enum Var {
    BOW_LINE_OF_SIGHT_WAIT_TIME = 0.5 * Settings.TICK_RATE,
@@ -62,20 +62,6 @@ const getItemAttackExecuteTimeSeconds = (item: Item): number => {
    const attackInfo = getItemAttackInfo(item.type);
    const timings = attackInfo.attackTimings;
    return (timings.windupTimeTicks + timings.swingTimeTicks + timings.returnTimeTicks) * Settings.DT_S;
-}
-
-export function entityHasWeapon(tribesman: Entity): boolean {
-   const inventoryComponent = InventoryComponentArray.getComponent(tribesman);
-   const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
-
-   for (const item of hotbarInventory.items) {
-      const itemCategory = ITEM_TYPE_RECORD[item.type];
-      if (itemCategory === "sword" || itemCategory === "spear") {
-         return true;
-      }
-   }
-
-   return false;
 }
 
 const getMostDamagingItemSlot = (tribesman: Entity, huntedEntity: Entity): number => {
@@ -122,7 +108,7 @@ const getBestBowItemSlot = (tribesman: Entity): number | null => {
    }
 
    let bestItemSlot: number | null = null;
-   let mostDamage = 0;
+   let mostDamage = -1; // starts at -1 so that non-damaging but status-effect-inflicting bows can work
    for (let itemSlot = 1; itemSlot <= hotbarInventory.width * hotbarInventory.height; itemSlot++) {
       const item = hotbarInventory.itemSlots[itemSlot];
       if (item === undefined) {
@@ -247,7 +233,7 @@ const adjustMoveDirectionForFriendlyProximity = (tribesman: Entity, rawMoveDirec
    return moveDirection;
 }
 
-export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressive: boolean): void {
+export function goAttackEntity(tribesman: Entity, huntedEntity: Entity, isAggressive: boolean): void {
    // @Cleanup: Refactor to not be so big
    
    // @Incomplete: Only accounts for hotbar
@@ -256,6 +242,7 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
    const tribesmanHitbox = transformComponent.hitboxes[0];
    
    const inventoryComponent = InventoryComponentArray.getComponent(tribesman);
+   const aiHelperComponent = AIHelperComponentArray.getComponent(tribesman);
 
    const huntedEntityTransformComponent = TransformComponentArray.getComponent(huntedEntity);
    const huntedHitbox = huntedEntityTransformComponent.hitboxes[0];
@@ -292,11 +279,13 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
          if (distance > 250) {
             // Move closer
             const acceleration = getTribesmanSlowAcceleration(tribesman);
-            applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, targetDir));
+            // @HACK!!! Not x and y, this move func is acc and dir!!
+            aiHelperComponent.moveFunc(tribesman, acceleration, targetDir, 0);
          } else if (distance <= 150) {
             // Backpedal away from the entity if too close
             const acceleration = getTribesmanSlowAcceleration(tribesman);
-            applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, targetDir + Math.PI));
+            // @HACK!!! Not x and y, this move func is acc and dir!!
+            aiHelperComponent.moveFunc(tribesman, acceleration, targetDir + Math.PI, 0);
          }
 
          if (hotbarLimb.action !== LimbAction.chargeSpear) {
@@ -352,7 +341,8 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
                const moveDir = adjustMoveDirectionForFriendlyProximity(tribesman, usePointDirection);
                
                const acceleration = getTribesmanSlowAcceleration(tribesman);
-               applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, moveDir));
+               // @HACK!!! Not x and y, this move func is acc and dir!!
+               aiHelperComponent.moveFunc(tribesman, acceleration, moveDir, 0);
             // @SQUEAM
             } else if (willStopAtDesiredDistance(tribesmanHitbox, muchTooCloseDistance, distance) && 1+1===1) {
                // much too close, stop charging bow all-together and just run back
@@ -361,7 +351,8 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
                const moveDir = adjustMoveDirectionForFriendlyProximity(tribesman, awayDirection);
                
                const acceleration = getTribesmanAcceleration(tribesman);
-               applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, moveDir));
+               // @HACK!!! Not x and y, this move func is acc and dir!!
+               aiHelperComponent.moveFunc(tribesman, acceleration, moveDir, 0);
 
                isMuchTooClose = true;
             // @SQUEAM
@@ -371,7 +362,8 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
                
                // If the tribesman will stop too close to the target, move back a bit
                const acceleration = getTribesmanSlowAcceleration(tribesman);
-               applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, moveDir));
+               // @HACK!!! Not x and y, this move func is acc and dir!!
+               aiHelperComponent.moveFunc(tribesman, acceleration, moveDir, 0);
             } else {
                const forwardDirection = tribesmanHitbox.box.angle;
                const moveDir = adjustMoveDirectionForFriendlyProximity(tribesman, forwardDirection);
@@ -380,7 +372,8 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
                // @SQUEAM
                // const acceleration = getTribesmanSlowAcceleration(tribesman);
                const acceleration = getTribesmanAcceleration(tribesman);
-               applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, moveDir));
+               // @HACK!!! Not x and y, this move func is acc and dir!!
+               aiHelperComponent.moveFunc(tribesman, acceleration, moveDir, 0);
             }
 
             const targetAngle = angle(huntedHitbox.box.posX - tribesmanHitbox.box.posX, huntedHitbox.box.posY - tribesmanHitbox.box.posY);
@@ -474,12 +467,14 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
             if (distance > Var.BATTLEAXE_IDEAL_USE_RANGE + 10) {
                // Move closer
                const acceleration = getTribesmanSlowAcceleration(tribesman);
-               applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, targetDir));
+               // @HACK!!! Not x and y, this move func is acc and dir!!
+               aiHelperComponent.moveFunc(tribesman, acceleration, targetDir, 0);
             } else if (distance < Var.BATTLEAXE_IDEAL_USE_RANGE - 10) {
                // Move futher away
                const acceleration = getTribesmanSlowAcceleration(tribesman);
                const moveDir = targetDir + Math.PI;
-               applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, moveDir));
+               // @HACK!!! Not x and y, this move func is acc and dir!!
+               aiHelperComponent.moveFunc(tribesman, acceleration, moveDir, 0);
             }
 
             const ticksSinceLastAction = getGameTicks() - hotbarLimb.lastBattleaxeChargeTicks;
@@ -511,7 +506,8 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
                const moveDir = adjustMoveDirectionForFriendlyProximity(tribesman, backDirection);
                
                const acceleration = getTribesmanSlowAcceleration(tribesman);
-               applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, moveDir));
+               // @HACK!!! Not x and y, this move func is acc and dir!!
+               aiHelperComponent.moveFunc(tribesman, acceleration, moveDir, 0);
             }
 
             const targetDir = angle(huntedHitbox.box.posX - tribesmanHitbox.box.posX, huntedHitbox.box.posY - tribesmanHitbox.box.posY);
@@ -585,7 +581,8 @@ export function goKillEntity(tribesman: Entity, huntedEntity: Entity, isAggressi
       // If the tribesman will stop too close to the target, move back a bit
       if (dist < desiredAttackRange - 10) {
          const acceleration = getTribesmanSlowAcceleration(tribesman);
-         applyAccelerationFromGround(tribesmanHitbox, polarVec2(acceleration, tribesmanHitbox.box.angle + Math.PI));
+         // @HACK!!! Not x and y, this move func is acc and dir!!
+         aiHelperComponent.moveFunc(tribesman, acceleration, tribesmanHitbox.box.angle + Math.PI, 0);
       }
 
       const targetAngle = angle(huntedHitbox.box.posX - tribesmanHitbox.box.posX, huntedHitbox.box.posY - tribesmanHitbox.box.posY);

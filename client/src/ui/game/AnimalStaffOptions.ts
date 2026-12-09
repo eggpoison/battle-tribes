@@ -3,13 +3,14 @@ import { entityExists } from "../../game/world";
 import { hasTamingSkill, TamingComponentArray } from "../../game/entity-components/server-components/TamingComponent";
 import { RideableComponentArray } from "../../game/entity-components/server-components/RideableComponent";
 import { AnimalStaffCommandType, createControlCommandParticles } from "../../game/particles";
-import { entitySelectionState } from "../../ui-state/entity-selection-state";
 import { GameInteractState, gameUIState } from "../../ui-state/game-ui-state";
 import { setShittyCarrier } from "../../game/player-action-handling";
 import { Entity } from "../../../../shared/src/entities";
 import { TamingSkillID } from "../../../../shared/src/taming";
 import { preventDefault } from "../../game/utils";
 import { setSelectedEntity } from "../../game/entity-selection";
+import { TransformComponentArray } from "../../game/entity-components/server-components/TransformComponent";
+import { worldToScreenPos } from "../../game/camera";
 
 const pressFollowOption = (entity: Entity): void => {
    sendAnimalStaffFollowCommandPacket(entity);
@@ -92,18 +93,23 @@ const COMMAND_SKILL_INFOS: readonly CommandInfo[] = [
 
 export function createAnimalStaffOptions(entity: Entity): void {
    const tamingComponent = TamingComponentArray.getComponent(entity);
+
+   // @Copynpaste
+   const transformComponent = TransformComponentArray.getComponent(entity);
+   const hitbox = transformComponent.hitboxes[0];
+   const screenPos = worldToScreenPos(hitbox.box.posX, hitbox.box.posY);
    
    const rootElem = document.createElement("div");
    rootElem.id = "animal-staff-options";
-   rootElem.style.setProperty("--x", entitySelectionState.selectedEntityScreenPosX + "px");
-   rootElem.style.setProperty("--y", entitySelectionState.selectedEntityScreenPosY + "px");
+   rootElem.style.setProperty("--x", screenPos.x + "px");
+   rootElem.style.setProperty("--y", screenPos.y + "px");
    rootElem.oncontextmenu = preventDefault;
 
    for (const skillInfo of COMMAND_SKILL_INFOS) {
       if (hasTamingSkill(tamingComponent, skillInfo.skillID)) {
          const commandOptionElem = document.createElement("div");
          commandOptionElem.className = "option " + skillInfo.className;
-         commandOptionElem.onclick = () => { skillInfo.onClick(entity); };
+         commandOptionElem.onclick = () => skillInfo.onClick(entity);
          rootElem.appendChild(commandOptionElem);
 
          switch (skillInfo.skillID) {

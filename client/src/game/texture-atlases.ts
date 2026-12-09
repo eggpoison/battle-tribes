@@ -15,9 +15,7 @@ export interface TextureAtlasMetadata {
 }
 
 let textureAtlasInfo: TextureAtlasMetadata;
-
-let entityTextureAtlasTexture: WebGLTexture;
-let techTreeEntityTextureAtlasTexture: WebGLTexture;
+let textureAtlasTexture: WebGLTexture;
 
 export async function loadTextureAtlas(): Promise<void> {
    const [atlasMetadata, atlasImage] = await Promise.all([
@@ -39,8 +37,8 @@ export async function loadTextureAtlas(): Promise<void> {
    canvas.width = atlasImage.width;
    canvas.height = atlasImage.height;
 
-   entityTextureAtlasTexture = gl.createTexture();
-   gl.bindTexture(gl.TEXTURE_2D, entityTextureAtlasTexture);
+   textureAtlasTexture = gl.createTexture();
+   gl.bindTexture(gl.TEXTURE_2D, textureAtlasTexture);
    // Set parameters
    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -50,14 +48,10 @@ export async function loadTextureAtlas(): Promise<void> {
    gl.bindTexture(gl.TEXTURE_2D, null);
 }
 
-export function getEntityTextureAtlasInfo(): TextureAtlasMetadata {
+export function getTextureAtlasInfo(): TextureAtlasMetadata {
    return textureAtlasInfo;
 }
 
-export function getEntityTextureAtlas(): WebGLTexture {
-   return entityTextureAtlasTexture;
-}
-
-export function getTechTreeEntityTextureAtlas(): WebGLTexture {
-   return techTreeEntityTextureAtlasTexture;
+export function getTextureAtlas(): WebGLTexture {
+   return textureAtlasTexture;
 }

@@ -8,7 +8,7 @@ import { beginLoadingSounds } from "../sound";
 import { createTextCanvasContext, renderText } from "../text-canvas";
 import { loadTextureAtlas } from "../texture-atlases";
 import { loadTextures, TextureInfoCollection } from "../textures";
-import { gl, windowWidth, windowHeight, createTexture, setupWebGL } from "../webgl";
+import { gl, windowWidth, windowHeight, createTexture, createWebGLContext } from "../webgl";
 import { layers, getCurrentLayer, entityExists, getEntityRenderObject } from "../world";
 import { renderLightLevelsText } from "./light-levels-text-rendering";
 import { clearRenderChunks, createLayerRenderChunks } from "./render-chunks";
@@ -24,7 +24,7 @@ import { createDebugImageShaders, renderDebugImages } from "./webgl/debug-image-
 import { renderGhostEntities } from "./webgl/entity-ghost-rendering";
 import { createEntityShaders } from "./webgl/entity-rendering";
 import { createStructureHighlightShaders, renderEntitySelection } from "./webgl/entity-selection-rendering";
-import { setupFrameGraph } from "./webgl/frame-graph-rendering";
+import { setupFPSGraph } from "./webgl/fps-graph-rendering";
 import { createGrassBlockerShaders, renderGrassBlockers } from "./webgl/grass-blocker-rendering";
 import { createHealingBeamShaders, renderHealingBeams } from "./webgl/healing-beam-rendering";
 import { createDarkeningShaders, renderLayerDarkening } from "./webgl/layer-darkening-rendering";
@@ -43,7 +43,7 @@ import { createSlimeTrailShaders, renderSlimeTrails } from "./webgl/slime-trail-
 import { createSolidTileShaders, renderSolidTiles } from "./webgl/solid-tile-rendering";
 import { createSubtileSupportShaders, renderSubtileSupports } from "./webgl/subtile-support-rendering";
 import { createTechTreeItemShaders, renderTechTreeItems } from "./webgl/tech-tree-item-rendering";
-import { createTechTreeGLContext, createTechTreeShaders, renderTechTree } from "./webgl/tech-tree-rendering";
+import { createTechTreeShaders, renderTechTree } from "./webgl/tech-tree-rendering";
 import { createTileBreakProgressShaders, renderTileBreakProgress } from "./webgl/tile-break-progress-rendering";
 import { createTileShadowShaders, renderTileShadows, TileShadowType } from "./webgl/tile-shadow-rendering";
 import { createTurretRangeShaders, renderTurretRange } from "./webgl/turret-range-rendering";
@@ -73,8 +73,7 @@ export let hasSetupRendering = false;
 // LOCATION: shouldn't be render.ts
 export async function initialiseGame(intermediateInitialisationInfo: IntermediateInitialisationInfo): Promise<void> {
    if (!hasSetupRendering) {
-      setupWebGL();
-      createTechTreeGLContext();
+      createWebGLContext();
       createTextCanvasContext();
 
       for (let i = 0; i < layers.length; i++) {
@@ -141,7 +140,7 @@ export async function createShaders(textureInfoCollection: TextureInfoCollection
       createDebugDataShaders();
       createDebugImageShaders(textureInfoCollection);
       createLightDebugShaders();
-      setupFrameGraph();
+      setupFPSGraph();
    }
 }
 

@@ -13,7 +13,7 @@ import { AIHelperComponentArray } from "../../../components/AIHelperComponent.js
 import { EntityRelationship, TribeComponentArray, getEntityRelationship } from "../../../components/TribeComponent.js";
 import { PathfindFailureDefault } from "../../../pathfinding.js";
 import Tribe from "../../../Tribe.js";
-import { doMeleeAttack, goKillEntity } from "./tribesman-combat-ai.js";
+import { doMeleeAttack, goAttackEntity } from "./tribesman-combat-ai.js";
 import { HutComponentArray } from "../../../components/HutComponent.js";
 import { PlayerComponentArray } from "../../../components/PlayerComponent.js";
 import { goResearchTech } from "./tribesman-researching.js";
@@ -482,7 +482,7 @@ export function tickTribesman(tribesman: Entity): void {
    // Attack enemies
    if (visibleEnemies.length > 0) {
       const target = getClosestAccessibleEntity(tribesman, visibleEnemies);
-      goKillEntity(tribesman, target, true);
+      goAttackEntity(tribesman, target, true);
       
       if (ageTicks % MESSAGE_INTERVAL_TICKS === 0) {
          const communcationTargets = getCommunicationTargets(tribesman);
@@ -494,7 +494,7 @@ export function tickTribesman(tribesman: Entity): void {
    // Attack hostile mobs
    if (visibleHostileMobs.length > 0) {
       const target = getClosestAccessibleEntity(tribesman, visibleHostileMobs);
-      goKillEntity(tribesman, target, true);
+      goAttackEntity(tribesman, target, true);
 
       // @Cleanup: Copy and paste from hunting enemies section
       if (ageTicks % MESSAGE_INTERVAL_TICKS === 0) {

@@ -1,5 +1,5 @@
 import { CircularBox } from "../../../../shared/dist/boxes.js";
-import { Point } from "../../../../shared/dist/utils.js";
+import { Point, randFloat } from "../../../../shared/dist/utils.js";
 import { EntityConfig, getConfigTransformComponent } from "../../components.js";
 import { createGlurbHeadSegmentConfig } from "./glurb-head-segment.js";
 import { createGlurbBodySegmentConfig } from "./glurb-body-segment.js";
@@ -22,7 +22,7 @@ export function createGlurbConfig(x: number, y: number, angle: number, numSegmen
    let lastHitbox = getConfigTransformComponent(headConfig.components).hitboxes[0];
    let currentPos = new Point(x, y);
    for (let i = 0; i < numSegments - 1; i++) {
-      const newPos = currentPos.offset(30, angle + Math.PI);
+      const newPos = currentPos.offset(30, angle + Math.PI + randFloat(-0.3, 0.3));
       currentPos.x = newPos.x;
       currentPos.y = newPos.y;
       

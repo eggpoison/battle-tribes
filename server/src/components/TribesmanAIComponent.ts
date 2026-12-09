@@ -17,8 +17,6 @@ import { TribesmanComponentArray } from "./TribesmanComponent.js";
 // @Incomplete: only keep track of tribesman relations
 
 const enum Vars {
-   MAX_ENEMY_RELATION_THRESHOLD = -30,
-   MIN_ACQUAINTANCE_RELATION_THRESOLD = 50,
    ITEM_THROW_COOLDOWN_TICKS = (0.2 * Settings.TICK_RATE) | 0
 }
 
@@ -271,31 +269,6 @@ export function adjustTribesmanRelationsAfterKill(tribesman: Entity, attackingTr
 export function adjustTribesmanRelationsAfterGift(tribesman: Entity, giftingTribesman: Entity, giftItemType: ItemType, giftItemAmount: number): void {
    const adjustment = GIFT_APPRECIATION_WEIGHTS[giftItemType] * giftItemAmount;
    adjustTribesmanRelations(tribesman, giftingTribesman, adjustment);
-}
-
-export function getTribesmanRelationship(tribesman: Entity, comparingTribesman: Entity): EntityRelationship {
-   // If the two tribesman are of the same tribe, they are friendly
-   const tribeComponent = TribeComponentArray.getComponent(tribesman);
-   const otherTribeComponent = TribeComponentArray.getComponent(comparingTribesman);
-   if (tribeComponent.tribe === otherTribeComponent.tribe) {
-      return EntityRelationship.friendly;
-   } 
-   
-   const tribesmanComponent = TribesmanAIComponentArray.getComponent(tribesman);
-   const relations = tribesmanComponent.tribesmanRelations;
-
-   if (relations[comparingTribesman] === undefined) {
-      return EntityRelationship.neutral;
-   } else {
-      const relation = relations[comparingTribesman]!;
-      if (relation <= Vars.MAX_ENEMY_RELATION_THRESHOLD) {
-         return EntityRelationship.enemy;
-      } else if (relation >= Vars.MIN_ACQUAINTANCE_RELATION_THRESOLD) {
-         return EntityRelationship.acquaintance;
-      } else {
-         return EntityRelationship.neutral;
-      }
-   }
 }
 
 export function getItemGiftAppreciation(itemType: ItemType): number {

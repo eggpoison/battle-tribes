@@ -824,21 +824,21 @@ export function generateSurfaceTerrain(depth: number): Layer {
    //       return [createDustfleaConfig(x, y, angle)];
    //    }
    // });
-   registerNewSpawnInfo({
-      entityTypes: [EntityType.krumblid],
-      layer: surfaceLayer,
-      spawnRate: 0,
-      biome: Biome.desert,
-      tileTypes: [TileType.sand],
-      onlySpawnsInNight: false,
-      minSpawnDistance: 150,
-      spawnDistribution: createRawSpawnDistribution(4, 0.003),
-      balanceSpawnDistribution: false,
-      doStrictTileTypeCheck: true,
-      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
-         return [createKrumblidConfig(x, y, angle)];
-      }
-   });
+   // registerNewSpawnInfo({
+   //    entityTypes: [EntityType.krumblid],
+   //    layer: surfaceLayer,
+   //    spawnRate: 0,
+   //    biome: Biome.desert,
+   //    tileTypes: [TileType.sand],
+   //    onlySpawnsInNight: false,
+   //    minSpawnDistance: 150,
+   //    spawnDistribution: createRawSpawnDistribution(4, 0.003),
+   //    balanceSpawnDistribution: false,
+   //    doStrictTileTypeCheck: true,
+   //    createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+   //       return [createKrumblidConfig(x, y, angle)];
+   //    }
+   // });
    // registerNewSpawnInfo({
    //    entityTypes: [EntityType.okren],
    //    layer: surfaceLayer,
@@ -936,21 +936,21 @@ export function generateSurfaceTerrain(depth: number): Layer {
          return [createCactusConfig(x, y, angle)];
       }
    });
-   registerNewSpawnInfo({
-      entityTypes: [EntityType.desertBushLively],
-      layer: surfaceLayer,
-      spawnRate: 0.002,
-      biome: Biome.desert,
-      tileTypes: [TileType.sandyDirt, TileType.sandyDirtDark],
-      onlySpawnsInNight: false,
-      minSpawnDistance: 40,
-      spawnDistribution: createRawSpawnDistribution(8, 0.05),
-      balanceSpawnDistribution: true,
-      doStrictTileTypeCheck: true,
-      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
-         return [createDesertBushLivelyConfig(x, y, angle)];
-      }
-   });
+   // registerNewSpawnInfo({
+   //    entityTypes: [EntityType.desertBushLively],
+   //    layer: surfaceLayer,
+   //    spawnRate: 0.002,
+   //    biome: Biome.desert,
+   //    tileTypes: [TileType.sandyDirt, TileType.sandyDirtDark],
+   //    onlySpawnsInNight: false,
+   //    minSpawnDistance: 40,
+   //    spawnDistribution: createRawSpawnDistribution(8, 0.05),
+   //    balanceSpawnDistribution: true,
+   //    doStrictTileTypeCheck: true,
+   //    createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+   //       return [createDesertBushLivelyConfig(x, y, angle)];
+   //    }
+   // });
    registerNewSpawnInfo({
       entityTypes: [EntityType.desertShrub],
       layer: surfaceLayer,
@@ -1038,7 +1038,7 @@ export function generateSurfaceTerrain(depth: number): Layer {
       tileTypes: [TileType.sand],
       onlySpawnsInNight: false,
       minSpawnDistance: 30,
-      spawnDistribution: createRawSpawnDistribution(16, 0.029),
+      spawnDistribution: createRawSpawnDistribution(16, 0.029 * 0.5),
       balanceSpawnDistribution: true,
       doStrictTileTypeCheck: false,
       doStrictCollisionCheck: true,

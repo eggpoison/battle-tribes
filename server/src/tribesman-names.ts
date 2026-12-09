@@ -100,7 +100,9 @@ const FROSTLING_NAMES: readonly string[] = [
    "Fraazgakk",
    "Fruzeek",
    "Grivve",
-   "Frum"
+   "Frum",
+   "Flingel",
+   "Brrvle"
 ];
 
 const GOBLIN_NAMES: readonly string[] = [

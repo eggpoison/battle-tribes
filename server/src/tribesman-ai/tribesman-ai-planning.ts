@@ -1,13 +1,12 @@
 import { BlueprintType } from "../../../shared/dist/components.js";
 import { Entity, EntityType } from "../../../shared/dist/entities.js";
 import { CraftingRecipe, getItemRecipe } from "../../../shared/dist/items/crafting-recipes.js";
-import { ItemType, ToolType, NUM_ITEM_TYPES, ITEM_INFO_RECORD, PlaceableItemInfo, InventoryName } from "../../../shared/dist/items/items.js";
+import { ItemType, ToolType, NUM_ITEM_TYPES, ITEM_INFO_RECORD, PlaceableItemInfo, InventoryName, ITEM_TYPE_RECORD } from "../../../shared/dist/items/items.js";
 import { StructureType } from "../../../shared/dist/structures.js";
 import { AIPlanType, Point } from "../../../shared/dist/utils.js";
 import { AIAssignmentComponentArray, clearAssignment } from "../components/AIAssignmentComponent.js";
 import { getInventory, InventoryComponentArray, inventoryHasItemType } from "../components/InventoryComponent.js";
 import { TribeComponentArray } from "../components/TribeComponent.js";
-import { entityHasWeapon } from "../entities/tribes/tribesman-ai/tribesman-combat-ai.js";
 import { getLightIntensityAtPos } from "../lights.js";
 import Tribe from "../Tribe.js";
 import { getEntityType } from "../world.js";
@@ -462,6 +461,20 @@ export function planToPlaceStructure(tribe: Tribe, entityType: StructureType, vi
 const getNumDesiredBarrels = (tribe: Tribe): number => {
    // Want a barrel every 20 buildings
    return Math.floor(tribe.virtualStructures.length / 20);
+}
+
+const entityHasWeapon = (tribesman: Entity): boolean => {
+   const inventoryComponent = InventoryComponentArray.getComponent(tribesman);
+   const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
+
+   for (const item of hotbarInventory.items) {
+      const itemCategory = ITEM_TYPE_RECORD[item.type];
+      if (itemCategory === "sword" || itemCategory === "spear") {
+         return true;
+      }
+   }
+
+   return false;
 }
 
 const planIsValid = (tribe: Tribe, plan: AIPlan): boolean => {

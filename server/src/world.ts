@@ -20,8 +20,7 @@ import { getEntityComponentTypes } from "./entity-component-types.js";
 import { removeEntityFromSpawnDistributions, SPAWN_INFOS } from "./entity-spawn-info.js";
 
 const enum Vars {
-   // START_TIME = 8
-   START_TIME = 19
+   START_TIME = 8
 }
 
 interface EntityJoinInfo {

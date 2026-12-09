@@ -24,7 +24,7 @@ import { HealthComponentArray, canDamageEntity, damageEntity, addLocalInvulnerab
 import { getEntityFullness } from "./HungerComponent.js";
 import { OkrenClawGrowthStage } from "./OkrenClawComponent.js";
 import { TransformComponent, TransformComponentArray } from "./TransformComponent.js";
-import { TamingComponentArray } from "./TamingComponent.js";
+import { getRiderTargetPosition, TamingComponentArray } from "./TamingComponent.js";
 import { CollisionVars, entitiesAreColliding } from "../collision-detection.js";
 import { getAvailableCarrySlot, mountCarrySlot, RideableComponentArray } from "./RideableComponent.js";
 
@@ -394,6 +394,25 @@ function onTick(okren: Entity): void {
    const aiHelperComponent = AIHelperComponentArray.getComponent(okren);
 
    const combatAI = aiHelperComponent.getOkrenCombatAI();
+
+   // @COPYNPASTE from cow AND TUKMOKD!!
+   // - Copying the carried entities' acceleration is actually inaccurate in some cases if the carried
+   //   entity isn't exactly on the thing being accelerated.
+   // When something is riding the cow, that entity controls the cow's movement
+   const rideableComponent = RideableComponentArray.getComponent(okren);
+   // Find the first rider
+   for (const carrySlot of rideableComponent.carrySlots) {
+      const rider = carrySlot.occupiedEntity;
+      if (entityExists(rider)) {
+         const targetPosition = getRiderTargetPosition(rider);
+         if (targetPosition !== null) {
+            const combatAI = aiHelperComponent.getOkrenCombatAI();
+            aiHelperComponent.moveFunc(okren, targetPosition.x, targetPosition.y, combatAI.acceleration);
+            aiHelperComponent.turnFunc(okren, targetPosition.x, targetPosition.y, combatAI.turnSpeed, combatAI.turnDamping);
+            return;
+         }
+      }
+   }
    
    // If the okren is being directed to attack something, attack it
    const tamingComponent = TamingComponentArray.getComponent(okren);

@@ -14,6 +14,7 @@ export interface HeldItemComponentData {
 }
 
 export interface HeldItemComponent {
+   readonly itemType: ItemType;
    hasBlocked: boolean;
 }
 
@@ -41,6 +42,7 @@ function createComponent(entityComponentData: EntityComponentData): HeldItemComp
    const heldItemComponentData = getServerComponentData(entityComponentData.serverComponentData, serverComponentTypes, ServerComponentType.heldItem);
    
    return {
+      itemType: heldItemComponentData.itemType,
       hasBlocked: heldItemComponentData.hasBlocked
    };
 }

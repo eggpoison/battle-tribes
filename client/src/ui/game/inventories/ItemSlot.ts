@@ -152,12 +152,12 @@ export function makeItemSlotInteractable(itemSlotElem: HTMLElement, entity: Enti
 
 export function makeInventoryInteractable(inventoryElem: HTMLElement, entity: Entity, inventory: Inventory): void {
    inventoryElem.onmousedown = e => {
-      const itemSlotIdx = getClickedItemSlotIdx(e, inventory.width, inventory.height);
+      const itemSlotIdx = getClickedItemSlotIdx(e, inventory.width);
       onItemSlotMouseDown(e, entity, inventory, itemSlotIdx + 1);
    };
    // Note: This is on mouse MOVE, instead of mouse over.
    inventoryElem.onmousemove = e => {
-      const itemSlotIdx = getClickedItemSlotIdx(e, inventory.width, inventory.height);
+      const itemSlotIdx = getClickedItemSlotIdx(e, inventory.width);
       
       const item = inventory.itemSlots[itemSlotIdx + 1];
       if (item !== undefined) {

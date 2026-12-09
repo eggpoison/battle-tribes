@@ -19,9 +19,8 @@ const getTags = (renderPart: RenderPart): string[] | undefined => {
 
 export function getRenderThingByTag(renderObject: EntityRenderObject, tag: string): RenderPart {
    for (const renderThing of renderObject.renderPartsByZIndex) {
-      const tags = getTags(renderThing);
-      assert(tags !== undefined);
-      if (tags.includes(tag)) {
+      const tags = tagMap.get(renderThing);
+      if (tags?.includes(tag)) {
          return renderThing;
       }
    }

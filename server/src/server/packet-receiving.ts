@@ -85,13 +85,16 @@ export function processPlayerDataPacket(playerClient: PlayerClient, reader: Pack
 
       const playerHitbox = transformComponent.hitboxes[0];
 
-      playerHitbox.previousPosX = previousX;
-      playerHitbox.previousPosY = previousY;
-
       // Cuz i've got a thing going on where if a hitbox is carried, then it can't have any acceleration. and if it does then the game will crash when it tries to detach from its parent.
       if (playerHitbox.parent === null) {
          playerHitbox.accelX = accelerationX;
          playerHitbox.accelY = accelerationY;
+
+         playerHitbox.previousPosX = previousX;
+         playerHitbox.previousPosY = previousY;
+   
+         playerHitbox.box.posX = x;
+         playerHitbox.box.posY = y;
       }
       
       tribesmanComponent.moveIntention = moveIntention !== -999 ? moveIntention : null;
@@ -99,9 +102,6 @@ export function processPlayerDataPacket(playerClient: PlayerClient, reader: Pack
       playerHitbox.angularAcceleration = angularAcceleration;
 
       const hotbarLimbInfo = inventoryUseComponent.getLimbInfo(InventoryName.hotbar);
-   
-      playerHitbox.box.posX = x;
-      playerHitbox.box.posY = y;
       
       setHitboxAngle(playerHitbox, angle);
       

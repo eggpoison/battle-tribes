@@ -18,7 +18,8 @@ import { LightLevelVar } from "../../../shared/dist/light-levels.js";
 import { Settings } from "../../../shared/dist/settings.js";
 import { getSubtileIndex, SubtileType } from "../../../shared/dist/subtiles.js";
 import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, TileType } from "../../../shared/dist/tiles.js";
-import { distance, smoothstep, assert, clampToBoardDimensions, lerp, randFloat, randInt } from "../../../shared/dist/utils.js";
+import { distance, smoothstep, assert, clampToBoardDimensions, lerp, randFloat, randInt, Point } from "../../../shared/dist/utils.js";
+import { createGlurbConfig } from "../entities/mobs/glurb.js";
 
 const enum Vars {
    DROPDOWN_TILE_WEIGHT_REDUCTION_RANGE = 9,
@@ -429,21 +430,21 @@ export function generateUndergroundTerrain(depth: number, surfaceLayer: Layer): 
    //       return [createBoulderConfig(pos, angle)];
    //    }
    // });
-   // registerNewSpawnInfo({
-   //    entityTypes: [EntityType.glurbHeadSegment, EntityType.glurbBodySegment, EntityType.glurbTailSegment],
-   //    layer: undergroundLayer,
-   //    spawnRate: 0.0025,
-   //    biome: Biome.caves,
-   //    tileTypes: [TileType.stone],
-   //    onlySpawnsInNight: false,
-   //    minSpawnDistance: 100,
-   //    spawnDistribution: createRawSpawnDistribution(32, 0.004),
-   //    balanceSpawnDistribution: true,
-   //    doStrictTileTypeCheck: true,
-   //    createEntity: (pos: Point, angle: number): readonly EntityConfig[] | null => {
-   //       return createGlurbConfig(pos, angle);
-   //    }
-   // });
+   registerNewSpawnInfo({
+      entityTypes: [EntityType.glurbHeadSegment, EntityType.glurbBodySegment, EntityType.glurbTailSegment],
+      layer: undergroundLayer,
+      spawnRate: 0.0025,
+      biome: Biome.caves,
+      tileTypes: [TileType.stone],
+      onlySpawnsInNight: false,
+      minSpawnDistance: 100,
+      spawnDistribution: createRawSpawnDistribution(32, 0.004),
+      balanceSpawnDistribution: true,
+      doStrictTileTypeCheck: true,
+      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+         return createGlurbConfig(x, y, angle, 4);
+      }
+   });
    // @HACK: Just so that mithril ore nodes get registered so tribesman know how to gather them
    registerNewSpawnInfo({
       entityTypes: [EntityType.mithrilOreNode],

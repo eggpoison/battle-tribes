@@ -1,13 +1,15 @@
 import { lerp } from "../../../../../shared/src/utils";
 import { Bytes } from "../../../../../shared/src/constants";
-import { createWebGLProgram, createWebGLRenderingContext } from "../../webgl";
-import { frameGraph } from "../../../ui-state/frame-graph-funcs";
-import { createFrameGraphCanvas } from "../../../ui/game/dev/FrameGraph";
+import { createWebGLProgram, gl, windowHeight, windowWidth } from "../../webgl";
+import { ctx } from "../../text-canvas";
 
 export interface FrameInfo {
    readonly startTime: number;
    readonly endTime: number;
 }
+
+const WIDTH = 300;
+const HEIGHT = 150;
 
 const TARGET_FRAME_RENDER_TIME = 16 / 1000; // 16 milliseconds
 const MAX_FRAME_RENDER_TIME = 24 / 1000; // 24 milliseconds
@@ -18,8 +20,6 @@ const TARGET_RENDER_LINE_THICKNESS = 0.02;
 /** Time that frames are recorded for */
 export const FRAME_GRAPH_RECORD_TIME = 1;
 
-let gl: WebGL2RenderingContext;
-
 let program: WebGLProgram;
 let buffer: WebGLBuffer;
 
@@ -28,7 +28,13 @@ const frames: FrameInfo[] = [];
 
 let rectIdx = 0;
 
-export function resetFrameGraph(): void {
+let fps = 0;
+let average = 0;
+let min = 0;
+let max = 0;
+
+
+export function resetFPSGraph(): void {
    frames.length = 0;
 }
 
@@ -60,8 +66,8 @@ export function updateFrameMetrics(frameStartTime: number, frameEndTime: number)
    
    if (frames.length > 0) {
       let totalDuration = 0;
-      let min = Infinity;
-      let max = -Infinity;
+      min = Infinity;
+      max = -Infinity;
 
       for (const frame of frames) {
          const duration = frame.endTime - frame.startTime;
@@ -75,18 +81,14 @@ export function updateFrameMetrics(frameStartTime: number, frameEndTime: number)
          }
       }
 
-      const average = totalDuration / frames.length;
-      frameGraph.setMetrics(frames.length / FRAME_GRAPH_RECORD_TIME, average, min, max);
+      fps = frames.length / FRAME_GRAPH_RECORD_TIME;
+      average = totalDuration / frames.length;
    } else {
-      frameGraph.setMetrics(0, 0, 0, 0);
+      fps = 0;
+      average = 0;
+      min = 0;
+      max = 0;
    }
-
-   renderFrameGraph(frameEndTime);
-}
-
-const createGLContext = (): void => {
-   const canvas = createFrameGraphCanvas();
-   gl = createWebGLRenderingContext(canvas, false);
 }
 
 const createShaders = (): void => {
@@ -126,51 +128,58 @@ const createShaders = (): void => {
    buffer = gl.createBuffer();
 }
 
-export function setupFrameGraph(): void {
-   createGLContext();
+export function setupFPSGraph(): void {
    createShaders();
 }
+
+const convertX = (x: number) => x * WIDTH / windowWidth;
+const convertY = (y: number) => y * HEIGHT / windowHeight;
 
 const addRectData = (vertexData: Float32Array, x1: number, y1: number, x2: number, y2: number, r: number, g: number, b: number, a: number): void => {
    const dataOffset = rectIdx * 6 * 6;
 
-   vertexData[dataOffset] = x1;
-   vertexData[dataOffset + 1] = y1;
+   const _x1 = convertX(x1 + 1) - 1;
+   const _x2 = convertX(x2 + 1) - 1;
+   const _y1 = convertY(y1 + 1) - 1;
+   const _y2 = convertY(y2 + 1) - 1;
+
+   vertexData[dataOffset] = _x1;
+   vertexData[dataOffset + 1] = _y1;
    vertexData[dataOffset + 2] = r;
    vertexData[dataOffset + 3] = g;
    vertexData[dataOffset + 4] = b;
    vertexData[dataOffset + 5] = a;
 
-   vertexData[dataOffset + 6] = x2;
-   vertexData[dataOffset + 7] = y1;
+   vertexData[dataOffset + 6] = _x2;
+   vertexData[dataOffset + 7] = _y1;
    vertexData[dataOffset + 8] = r;
    vertexData[dataOffset + 9] = g;
    vertexData[dataOffset + 10] = b;
    vertexData[dataOffset + 11] = a;
 
-   vertexData[dataOffset + 12] = x1;
-   vertexData[dataOffset + 13] = y2;
+   vertexData[dataOffset + 12] = _x1;
+   vertexData[dataOffset + 13] = _y2;
    vertexData[dataOffset + 14] = r;
    vertexData[dataOffset + 15] = g;
    vertexData[dataOffset + 16] = b;
    vertexData[dataOffset + 17] = a;
 
-   vertexData[dataOffset + 18] = x1;
-   vertexData[dataOffset + 19] = y2;
+   vertexData[dataOffset + 18] = _x1;
+   vertexData[dataOffset + 19] = _y2;
    vertexData[dataOffset + 20] = r;
    vertexData[dataOffset + 21] = g;
    vertexData[dataOffset + 22] = b;
    vertexData[dataOffset + 23] = a;
 
-   vertexData[dataOffset + 24] = x2;
-   vertexData[dataOffset + 25] = y1;
+   vertexData[dataOffset + 24] = _x2;
+   vertexData[dataOffset + 25] = _y1;
    vertexData[dataOffset + 26] = r;
    vertexData[dataOffset + 27] = g;
    vertexData[dataOffset + 28] = b;
    vertexData[dataOffset + 29] = a;
 
-   vertexData[dataOffset + 30] = x2;
-   vertexData[dataOffset + 31] = y2;
+   vertexData[dataOffset + 30] = _x2;
+   vertexData[dataOffset + 31] = _y2;
    vertexData[dataOffset + 32] = r;
    vertexData[dataOffset + 33] = g;
    vertexData[dataOffset + 34] = b;
@@ -179,7 +188,7 @@ const addRectData = (vertexData: Float32Array, x1: number, y1: number, x2: numbe
    rectIdx++;
 }
 
-function renderFrameGraph(renderTime: number): void {
+function renderFPSGraphVisuals(renderTime: number): void {
    if (frames.length === 0) {
       return;
    }
@@ -245,4 +254,32 @@ function renderFrameGraph(renderTime: number): void {
 
    const numTrigs = numRects * 6;
    gl.drawArrays(gl.TRIANGLES, 0, numTrigs);
+}
+
+function renderFPSGraphText(fps: number, average: number, min: number, max: number): void {
+   const text = `fps=${fps} average_ms=${average.toFixed(2)} min_ms=${min.toFixed(2)} max_ms=${max.toFixed(2)}`;
+   
+   ctx.lineWidth = 0;
+   ctx.globalAlpha = 1;
+
+   const cameraX = 0;
+   const cameraY = windowHeight - HEIGHT;
+
+   ctx.font = "bold 16px sans-serif";
+   ctx.lineJoin = "round";
+   ctx.miterLimit = 2;
+
+   // Draw text outline
+   const SHADOW_OFFSET = 3;
+   ctx.fillStyle = "#000";
+   ctx.fillText(text, cameraX + SHADOW_OFFSET, cameraY + SHADOW_OFFSET);
+   
+   // Draw text
+   ctx.fillStyle = "#fff";
+   ctx.fillText(text, cameraX, cameraY);
+}
+
+export function renderFPSGraph(frameEndTime: number): void {
+   renderFPSGraphVisuals(frameEndTime);
+   renderFPSGraphText(fps, average, min, max);
 }

@@ -313,6 +313,7 @@ export interface EntityConfig {
    childConfigs?: readonly ChildConfigAttachInfo[];
 }
 
+// @CLEANUP: AWFUL that all these parameters don't share proof
 export function getConfigComponent<T extends ServerComponentType>(components: EntityComponents, componentTypes: readonly ServerComponentType[], componentType: T): Component<T> {
    for (let i = 0; i < componentTypes.length; i++) {
       const currentComponentType = componentTypes[i];

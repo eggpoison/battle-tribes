@@ -43,6 +43,9 @@ export const MIN_TONGUE_COOLDOWN_TICKS = 4 * Settings.TICK_RATE;
 export const MAX_TONGUE_COOLDOWN_TICKS = 5 * Settings.TICK_RATE;
 
 const entityIsThreatToDesert = (okren: Entity, entity: Entity): boolean => {
+   // @SQUEAM
+   if (getEntityType(entity) === EntityType.tukmok) return true;
+   
    // @Hack
    if (TribeComponentArray.hasComponent(entity)) {
       const entityTribeComponent = TribeComponentArray.getComponent(entity);
@@ -171,7 +174,6 @@ export function runOkrenCombatAI(okren: Entity, aiHelperComponent: AIHelperCompo
          // @HACK
          applyAccelerationFromGround(okrenHitbox, polarVec2(combatAI.acceleration, targetDir));
          turnHitboxToAngle(okrenHitbox, idealAngle, combatAI.turnSpeed * 1.5, 1.5 / 1.5, false);
-
          isLeaning = true;
          break;
       }

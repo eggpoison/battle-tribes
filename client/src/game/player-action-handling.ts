@@ -20,7 +20,7 @@ import { createFireTorchComponentData } from "./entity-components/server-compone
 import { createFurnaceComponentData } from "./entity-components/server-components/FurnaceComponent";
 import { HealthComponentArray, createHealthComponentData } from "./entity-components/server-components/HealthComponent";
 import { InventoryComponentArray, getInventory, updatePlayerHeldItem, createInventoryComponentData } from "./entity-components/server-components/InventoryComponent";
-import { InventoryUseComponentArray, getLimbByInventoryName, LimbInfo, getLimbConfiguration, getCurrentLimbState, getPlayerLimbHitbox } from "./entity-components/server-components/InventoryUseComponent";
+import { InventoryUseComponentArray, getLimbByInventoryName, LimbInfo, getLimbConfiguration, getCurrentLimbState, getPlayerLimbHitbox, getHeldItemType } from "./entity-components/server-components/InventoryUseComponent";
 import { createResearchBenchComponentData } from "./entity-components/server-components/ResearchBenchComponent";
 import { createSlurbTorchComponentData } from "./entity-components/server-components/SlurbTorchComponent";
 import { createSpikesComponentData } from "./entity-components/server-components/SpikesComponent";
@@ -157,14 +157,13 @@ export function playerIsHoldingPlaceableItem(): boolean {
 
    const inventoryUseComponent = InventoryUseComponentArray.getComponent(playerInstance);
 
-   const hotbarLimb = getLimbByInventoryName(inventoryUseComponent, InventoryName.hotbar);
-   if (hotbarLimb.heldItemType !== null && ITEM_TYPE_RECORD[hotbarLimb.heldItemType] === "placeable") {
-      return true;
-   }
-
-   const offhandLimb = getLimbByInventoryName(inventoryUseComponent, InventoryName.hotbar);
-   if (offhandLimb.heldItemType !== null && ITEM_TYPE_RECORD[offhandLimb.heldItemType] === "placeable") {
-      return true;
+   // @Garbage!!
+   for (const inventoryName of [InventoryName.hotbar, InventoryName.offhand]) {
+      const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
+      const heldItemType = getHeldItemType(playerInstance, limb);
+      if (heldItemType !== null && ITEM_TYPE_RECORD[heldItemType] === "placeable") {
+         return true;
+      }
    }
 
    return false;
@@ -183,11 +182,12 @@ const itemIsResting = (inventoryName: InventoryName): boolean => {
 }
 
 export function cancelAttack(limb: LimbInfo, limbConfiguration: LimbConfiguration): void {
-   const attackInfo = getItemAttackInfo(limb.heldItemType);
+   const heldItemType = getHeldItemType(playerInstance!, limb);
+   const attackInfo = getItemAttackInfo(heldItemType);
 
    limb.action = LimbAction.returnAttackToRest;
    limb.currentActionElapsedTicks = 0;
-   limb.currentActionDurationTicks = attackInfo.attackTimings.returnTimeTicks * getAttackTimeMultiplier(limb.heldItemType);
+   limb.currentActionDurationTicks = attackInfo.attackTimings.returnTimeTicks * getAttackTimeMultiplier(heldItemType);
 
    limb.currentActionStartLimbState = limb.currentActionEndLimbState;
    // @Speed: Garbage collection
@@ -233,6 +233,7 @@ export function tickPlayerItems(): void {
       const selectedItemSlot = i === 0 ? hotbarSelectedItemSlot : 1;
       
       const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
+      const heldItemType = getHeldItemType(playerInstance, limb);
 
       if (limb.currentActionPauseTicksRemaining > 0) {
          limb.currentActionPauseTicksRemaining--;
@@ -242,7 +243,7 @@ export function tickPlayerItems(): void {
 
       // If the item is resting, the player isn't able to use it
       if (limb.action === LimbAction.block && itemIsResting(inventoryName)) {
-         const attackInfo = getItemAttackInfo(limb.heldItemType);
+         const attackInfo = getItemAttackInfo(heldItemType);
          
          // @Copynpaste
 
@@ -262,13 +263,13 @@ export function tickPlayerItems(): void {
       
       // If finished winding attack, switch to doing attack
       if (limb.action === LimbAction.windAttack && limb.currentActionElapsedTicks >= limb.currentActionDurationTicks) {
-         const attackInfo = getItemAttackInfo(limb.heldItemType);
+         const attackInfo = getItemAttackInfo(heldItemType);
 
          const attackPattern = attackInfo.attackPatterns![getLimbConfiguration(inventoryUseComponent)];
          
          limb.action = LimbAction.attack;
          limb.currentActionElapsedTicks = 0;
-         limb.currentActionDurationTicks = attackInfo.attackTimings.swingTimeTicks * getAttackTimeMultiplier(limb.heldItemType);
+         limb.currentActionDurationTicks = attackInfo.attackTimings.swingTimeTicks * getAttackTimeMultiplier(heldItemType);
 
          // @Speed: Garbage collection
          limb.currentActionStartLimbState = copyLimbState(attackPattern.windedBack);
@@ -365,7 +366,7 @@ export function tickPlayerItems(): void {
          const initialLimbState = getCurrentLimbState(limb);
          const limbConfiguration = getLimbConfiguration(inventoryUseComponent);
          
-         const attackInfo = getItemAttackInfo(limb.heldItemType);
+         const attackInfo = getItemAttackInfo(heldItemType);
          
          limb.action = LimbAction.none;
          limb.currentActionElapsedTicks = 0;
@@ -401,7 +402,7 @@ export function tickPlayerItems(): void {
 
          const initialLimbState = getCurrentLimbState(limb);
 
-         const attackInfo = getItemAttackInfo(limb.heldItemType);
+         const attackInfo = getItemAttackInfo(heldItemType);
          limb.action = LimbAction.returnBlockToRest;
          limb.currentActionElapsedTicks = 0;
          // @Temporary? Perhaps use separate blockReturnTimeTicks.
@@ -460,8 +461,8 @@ export function tickPlayerItems(): void {
                break;
             }
             case BufferedInputType.block: {
-               if (limb.action === LimbAction.none && limb.heldItemType !== null) {
-                  onItemStartUse(limb.heldItemType, inventoryName, selectedItemSlot);
+               if (limb.action === LimbAction.none && heldItemType !== null) {
+                  onItemStartUse(heldItemType, inventoryName, selectedItemSlot);
                }
                break;
             }
@@ -477,7 +478,7 @@ export function tickPlayerItems(): void {
       let attackElapsedTicks = -1;
       let attackDuration = -1;
       if (limb.action === LimbAction.windAttack || limb.action === LimbAction.attack || limb.action === LimbAction.returnAttackToRest || (limb.action === LimbAction.none && limb.currentActionDurationTicks > 0)) {
-         const attackInfo = getItemAttackInfo(limb.heldItemType);
+         const attackInfo = getItemAttackInfo(heldItemType);
 
          switch (limb.action) {
             case LimbAction.windAttack: {
@@ -485,20 +486,20 @@ export function tickPlayerItems(): void {
                break;
             }
             case LimbAction.attack: {
-               attackElapsedTicks = attackInfo.attackTimings.windupTimeTicks * getAttackTimeMultiplier(limb.heldItemType) + limb.currentActionElapsedTicks;
+               attackElapsedTicks = attackInfo.attackTimings.windupTimeTicks * getAttackTimeMultiplier(heldItemType) + limb.currentActionElapsedTicks;
                break;
             }
             case LimbAction.returnAttackToRest: {
-               attackElapsedTicks = (attackInfo.attackTimings.windupTimeTicks + attackInfo.attackTimings.swingTimeTicks) * getAttackTimeMultiplier(limb.heldItemType) + limb.currentActionElapsedTicks;
+               attackElapsedTicks = (attackInfo.attackTimings.windupTimeTicks + attackInfo.attackTimings.swingTimeTicks) * getAttackTimeMultiplier(heldItemType) + limb.currentActionElapsedTicks;
                break;
             }
             case LimbAction.none: {
-               attackElapsedTicks = (attackInfo.attackTimings.windupTimeTicks + attackInfo.attackTimings.swingTimeTicks + attackInfo.attackTimings.returnTimeTicks) * getAttackTimeMultiplier(limb.heldItemType) + limb.currentActionElapsedTicks;
+               attackElapsedTicks = (attackInfo.attackTimings.windupTimeTicks + attackInfo.attackTimings.swingTimeTicks + attackInfo.attackTimings.returnTimeTicks) * getAttackTimeMultiplier(heldItemType) + limb.currentActionElapsedTicks;
                break;
             }
          }
 
-         attackDuration = (attackInfo.attackTimings.windupTimeTicks + attackInfo.attackTimings.swingTimeTicks + attackInfo.attackTimings.returnTimeTicks) * getAttackTimeMultiplier(limb.heldItemType) + attackInfo.attackTimings.restTimeTicks;
+         attackDuration = (attackInfo.attackTimings.windupTimeTicks + attackInfo.attackTimings.swingTimeTicks + attackInfo.attackTimings.returnTimeTicks) * getAttackTimeMultiplier(heldItemType) + attackInfo.attackTimings.restTimeTicks;
       } else {
          attackElapsedTicks = -1;
          attackDuration = -1;
@@ -518,8 +519,8 @@ export function tickPlayerItems(): void {
       }
    
       // Tick held item
-      if (limb.heldItemType !== null) {
-         tickItem(limb.heldItemType);
+      if (heldItemType !== null) {
+         tickItem(heldItemType);
       }
 
       updateHandHitboxToLimbInfo(limb);
@@ -536,7 +537,8 @@ const tryToSwing = (inventoryName: InventoryName): boolean => {
    const inventoryUseComponent = InventoryUseComponentArray.getComponent(playerInstance);
 
    const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
-   const attackInfo = getItemAttackInfo(limb.heldItemType);
+   const heldItemType = getHeldItemType(playerInstance, limb);
+   const attackInfo = getItemAttackInfo(heldItemType);
 
    // Shield-bash
    if (attackInfo.attackPatterns === null) {
@@ -567,7 +569,7 @@ const tryToSwing = (inventoryName: InventoryName): boolean => {
 
    limb.action = LimbAction.windAttack;
    limb.currentActionElapsedTicks = 0;
-   limb.currentActionDurationTicks = attackInfo.attackTimings.windupTimeTicks * getAttackTimeMultiplier(limb.heldItemType);
+   limb.currentActionDurationTicks = attackInfo.attackTimings.windupTimeTicks * getAttackTimeMultiplier(heldItemType);
    limb.currentActionRate = 1;
 
    // @Speed: Garbage collection
@@ -978,6 +980,7 @@ const onItemStartUse = (itemType: ItemType, itemInventoryName: InventoryName, it
       if (limb.action === LimbAction.none) {
          if (!itemIsResting(itemInventoryName)) {
             const initialLimbState = getCurrentLimbState(limb);
+            const heldItemType = getHeldItemType(playerInstance, limb);
             
             limb.action = LimbAction.engageBlock;
             limb.currentActionElapsedTicks = 0;
@@ -985,7 +988,7 @@ const onItemStartUse = (itemType: ItemType, itemInventoryName: InventoryName, it
             limb.currentActionRate = 1;
             // @Speed: why are we copying?
             limb.currentActionStartLimbState = copyLimbState(initialLimbState);
-            limb.currentActionEndLimbState = limb.heldItemType !== null && ITEM_TYPE_RECORD[limb.heldItemType] === "shield" ? SHIELD_BLOCKING_LIMB_STATE : BLOCKING_LIMB_STATE;
+            limb.currentActionEndLimbState = heldItemType !== null && ITEM_TYPE_RECORD[heldItemType] === "shield" ? SHIELD_BLOCKING_LIMB_STATE : BLOCKING_LIMB_STATE;
             
             sendStartItemUsePacket(hotbarSelectedItemSlot);
          }

@@ -79,9 +79,8 @@ export function createItemCatalogue(slotClickCallback: (e: MouseEvent, itemType:
    // The items
 
    const inventoryContainerElem = createInventoryContainer(false, Var.WIDTH);
-   const height = getHeight(itemTypes);
-   inventoryContainerElem.onmousedown = (e): void => {
-      const idx = getClickedItemSlotIdx(e, Var.WIDTH, height);
+   inventoryContainerElem.onmousedown = e => {
+      const idx = getClickedItemSlotIdx(e, Var.WIDTH);
       if (idx < itemTypes.length) {
          const itemType = itemTypes[idx];
          slotClickCallback(e, itemType);

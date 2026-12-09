@@ -1,7 +1,7 @@
 import { InventoryName, ITEM_INFO_RECORD, ITEM_TYPE_RECORD, itemInfoIsTool, ItemType } from "../../../../../shared/src/items/items";
 import { Entity, EntityType, LimbAction } from "../../../../../shared/src/entities";
 import { copyLimbState, createZeroedLimbState, interpolateLimbState, LimbConfiguration, LimbState, RESTING_LIMB_STATES, SHIELD_BASH_PUSHED_LIMB_STATE, SHIELD_BASH_WIND_UP_LIMB_STATE, SHIELD_BLOCKING_LIMB_STATE, SPEAR_CHARGED_LIMB_STATE } from "../../../../../shared/src/attack-patterns";
-import { _point, lerp, Point, randAngle, randFloat, randItem } from "../../../../../shared/src/utils";
+import { _point, assert, lerp, Point, randAngle, randFloat, randItem } from "../../../../../shared/src/utils";
 import { BlockType, ServerComponentType } from "../../../../../shared/src/components";
 import { Settings } from "../../../../../shared/src/settings";
 import { PacketReader } from "../../../../../shared/src/packets";
@@ -13,7 +13,7 @@ import { createBlockParticle, createDeepFrostHeartBloodParticles, createEmberPar
 import { VisualRenderPart, RenderPart } from "../../render-parts/render-parts";
 import TexturedRenderPart from "../../render-parts/TexturedRenderPart";
 import RenderAttachPoint from "../../render-parts/RenderAttachPoint";
-import { EntityComponentData, getEntityRenderObject } from "../../world";
+import { EntityComponentData, getEntityRenderObject, getEntityType } from "../../world";
 import { TransformComponentArray } from "./TransformComponent";
 import ServerComponentArray from "../ServerComponentArray";
 import { Light, removeLight } from "../../lights";
@@ -31,10 +31,11 @@ import { setRenderPartShakeAmount } from "../../render-parts/render-part-shake-a
 import { currentSnapshot } from "../../networking/snapshots";
 import { registerServerComponentArray } from "../component-registry";
 import { TextureIndex } from "../../../texture-index";
+import { TribesmanAIComponentArray } from "./TribesmanAIComponent";
+import { HeldItemComponentArray } from "./HeldItemComponent";
 
 export interface LimbInfo {
    selectedItemSlot: number;
-   heldItemType: ItemType | null;
    readonly inventoryName: InventoryName;
    spearWindupCooldowns: Partial<Record<number, number>>;
    crossbowLoadProgressRecord: Partial<Record<number, number>>;
@@ -297,9 +298,6 @@ const BOW_CHARGE_NON_DOMINANT_LIMB_STATE: LimbState = {
    extraOffsetY: 40
 };
 
-// @Cleanup: unused?
-type InventoryUseEntityType = EntityType.player | EntityType.tribeWorker | EntityType.tribeWarrior | EntityType.zombie;
-
 const getSecondsSinceTickTimestamp = (ticks: number): number => {
    const ticksSince = currentSnapshot.tick - ticks;
    const secondsSince = ticksSince * Settings.DT_S;
@@ -326,10 +324,31 @@ export function getPlayerLimbHitbox(limb: LimbInfo): Hitbox {
    }
 }
 
+const getHeldItemEntity = (entity: Entity, limb: LimbInfo): Entity | null => {
+   const transformComponent = TransformComponentArray.getComponent(entity);
+   // @Hack
+   const limbHitbox = transformComponent.hitboxes[limb.inventoryName === InventoryName.hotbar ? 1 : 2];
+   for (const child of limbHitbox.children) {
+      if (getEntityType(child.entity) === EntityType.heldItem) {
+         return child.entity;
+      }
+   }
+
+   return null;
+}
+
+export function getHeldItemType(entity: Entity, limb: LimbInfo): ItemType | null {
+   const heldItemEntity = getHeldItemEntity(entity, limb);
+   if (heldItemEntity === null) {
+      return null;
+   }
+   const heldItemComponent = HeldItemComponentArray.getComponent(heldItemEntity);
+   return heldItemComponent.itemType;
+}
+
 const createZeroedLimbInfo = (inventoryName: InventoryName): LimbInfo => {
    return {
       selectedItemSlot: 0,
-      heldItemType: null,
       inventoryName: inventoryName,
       spearWindupCooldowns: {},
       crossbowLoadProgressRecord: {},
@@ -664,7 +683,9 @@ function onTick(entity: Entity): void {
    // @Cleanup: move to separate function
    for (let limbIdx = 0; limbIdx < inventoryUseComponent.limbInfos.length; limbIdx++) {
       const limbInfo = inventoryUseComponent.limbInfos[limbIdx];
-      if (limbInfo.heldItemType === null) {
+
+      const heldItemType = getHeldItemType(entity, limbInfo);
+      if (heldItemType === null) {
          continue;
       }
 
@@ -673,7 +694,7 @@ function onTick(entity: Entity): void {
       getHitboxVelocity(hitbox);
       const velocity = _point;
 
-      switch (limbInfo.heldItemType) {
+      switch (heldItemType) {
          case ItemType.deepfrost_heart: {
             // Make the deep frost heart item spew blue blood particles
             const activeItemRenderPart = inventoryUseComponent.activeItemRenderParts[limbIdx]!;
@@ -744,7 +765,7 @@ function onTick(entity: Entity): void {
       }
 
       // @Incomplete: If eating multiple foods at once, shouldn't be on the same tick interval
-      if (tickIntervalHasPassed(0.25 * Settings.TICK_RATE) && limbInfo.action === LimbAction.eat && ITEM_TYPE_RECORD[limbInfo.heldItemType] === "healing") {
+      if (tickIntervalHasPassed(0.25 * Settings.TICK_RATE) && limbInfo.action === LimbAction.eat && ITEM_TYPE_RECORD[heldItemType] === "healing") {
          // Create food eating particles
          for (let i = 0; i < 3; i++) {
             let spawnPositionX = hitbox.box.posX + 37 * Math.sin(hitbox.box.angle);
@@ -768,7 +789,7 @@ function onTick(entity: Entity): void {
                return 1 - Math.pow(particle.age / lifetime, 3);
             }
 
-            const colour = randItem(FOOD_EATING_COLOURS[limbInfo.heldItemType as keyof typeof FOOD_EATING_COLOURS]);
+            const colour = randItem(FOOD_EATING_COLOURS[heldItemType as keyof typeof FOOD_EATING_COLOURS]);
 
             // @Cleanup @Incomplete: move to particles file
             addMonocolourParticleToBufferContainer(
@@ -1070,6 +1091,27 @@ export function updateLimb_TEMP(limbRenderPart: RenderPart, attachPoint: RenderA
    resetThing(limbRenderPart);
 }
 
+const getArrowTextureIndex = (itemType: ItemType): TextureIndex => {
+   switch (itemType) {
+      case ItemType.wooden_bow: return TextureIndex.projectiles_woodenArrow;
+      case ItemType.reinforced_bow: return TextureIndex.projectiles_woodenArrow;
+      case ItemType.ice_bow: return TextureIndex.projectiles_iceArrow;
+      case ItemType.crossbow: return TextureIndex.projectiles_woodenArrow;
+   }
+   assert(false);
+}
+
+const getArrowTextureIndexArray = (itemType: ItemType): readonly TextureIndex[] => {
+   console.log(itemType === ItemType.wooden_bow, itemType === ItemType.ice_bow);
+   switch (itemType) {
+      case ItemType.wooden_bow: return BOW_CHARGE_TEXTURE_SOURCES;
+      case ItemType.reinforced_bow: return REINFORCED_BOW_CHARGE_TEXTURE_SOURCES;
+      case ItemType.ice_bow: return ICE_BOW_CHARGE_TEXTURE_SOURCES;
+      case ItemType.crossbow: return CROSSBOW_CHARGE_TEXTURE_SOURCES;
+   }
+   assert(false);
+}
+
 const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity: Entity, limbIdx: number, limb: LimbInfo): void => {
    // @Bug: The itemSize variable will be one tick too slow as it gets the size of the item before it has been updated
    
@@ -1078,7 +1120,7 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
    
    setRenderPartShakeAmount(attachPoint, 0);
 
-   const heldItemType = limb.heldItemType;
+   const heldItemType = getHeldItemType(entity, limb);
    const itemSize = heldItemType !== null && itemInfoIsTool(heldItemType, ITEM_INFO_RECORD[heldItemType]) ? 8 * 4 : 4 * 4;
    
    const heldItemRenderPart = inventoryUseComponent.activeItemRenderParts[limbIdx]!;
@@ -1294,41 +1336,12 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
          }
 
          if (limb.action === LimbAction.moveLimbFromQuiver) {
-            // @Cleanup @Hack @Robustness
-            let arrowTextureIndex: TextureIndex;
-            // @Hack @Incomplete
-            arrowTextureIndex = TextureIndex.projectiles_woodenArrow;
-            // switch (heldItemType) {
-            //    case ItemType.wooden_bow: {
-            //       textureSourceArray = BOW_CHARGE_TEXTURE_SOURCES;
-            //       arrowTextureSource = "projectiles/wooden-arrow.png";
-            //       break;
-            //    }
-            //    case ItemType.reinforced_bow: {
-            //       textureSourceArray = REINFORCED_BOW_CHARGE_TEXTURE_SOURCES;
-            //       arrowTextureSource = "projectiles/wooden-arrow.png";
-            //       break;
-            //    }
-            //    case ItemType.ice_bow: {
-            //       textureSourceArray = ICE_BOW_CHARGE_TEXTURE_SOURCES;
-            //       arrowTextureSource = "projectiles/ice-arrow.png";
-            //       break;
-            //    }
-            //    case ItemType.crossbow: {
-            //       textureSourceArray = CROSSBOW_CHARGE_TEXTURE_SOURCES;
-            //       arrowTextureSource = "projectiles/wooden-arrow.png";
-            //       break;
-            //    }
-            //    default: {
-            //       const tribesmanComponent = TribesmanAIComponentArray.getComponent(entity);
-            //       console.log(tribesmanComponent.aiType);
-            //       console.log(limbIdx);
-            //       console.log(heldItemType);
-            //       throw new Error("Not bow");
-            //    }
-            // }
-
             if (inventoryUseComponent.arrowRenderParts[limbIdx] === undefined) {
+               // Get the arrow texture from the hotbar hand
+               const hotbarLimbInfo = getLimbByInventoryName(inventoryUseComponent, InventoryName.hotbar);
+               const heldItemType = getHeldItemType(entity, hotbarLimbInfo);
+               const arrowTextureIndex = getArrowTextureIndex(heldItemType!);
+               
                inventoryUseComponent.arrowRenderParts[limbIdx] = new TexturedRenderPart(
                   attachPoint,
                   attachPoint.zIndex + 0.15,
@@ -1341,10 +1354,7 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
                renderObject.attachRenderPart(inventoryUseComponent.arrowRenderParts[limbIdx]);
             }
          } else if (limb.action === LimbAction.chargeBow) {
-            // @Cleanup @Hack @Robustness
-            let textureIndexArray: readonly TextureIndex[];
-            // @Hack @Incomplete
-            textureIndexArray = BOW_CHARGE_TEXTURE_SOURCES;
+            const textureIndexArray = getArrowTextureIndexArray(heldItemType!);
 
             let textureIdx = Math.floor(progress * textureIndexArray.length);
             if (textureIdx >= textureIndexArray.length) {
@@ -1355,10 +1365,7 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
                inventoryUseComponent.activeItemRenderParts[limbIdx].switchTextureSource(textureIndexArray[textureIdx]);
             }
          } else if (limb.action === LimbAction.mainArrowReleased) {
-            // @Cleanup @Hack @Robustness
-            let textureIndexArray: readonly TextureIndex[];
-            // @Hack @Incomplete
-            textureIndexArray = BOW_CHARGE_TEXTURE_SOURCES;
+            const textureIndexArray = getArrowTextureIndexArray(heldItemType!);
             inventoryUseComponent.activeItemRenderParts[limbIdx]!.switchTextureSource(textureIndexArray[0]);
          } else if (limb.action === LimbAction.arrowReleased) {
             removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
@@ -1557,7 +1564,6 @@ const playBlockEffects = (x: number, y: number, blockType: BlockType, entity: En
 
 const updateLimbInfoFromData = (limbInfo: LimbInfo, reader: PacketReader): void => {
    const selectedItemSlot = reader.readNumber();
-   const heldItemType = reader.readNumber();
 
    const spearWindupCooldowns: Partial<Record<number, number>> = {};
    const numSpearWindupCooldowns = reader.readNumber();
@@ -1595,7 +1601,6 @@ const updateLimbInfoFromData = (limbInfo: LimbInfo, reader: PacketReader): void 
    updateLimbStateFromPacket(reader, limbInfo.currentActionEndLimbState);
 
    limbInfo.selectedItemSlot = selectedItemSlot;
-   limbInfo.heldItemType = heldItemType !== -1 ? heldItemType : null;
    limbInfo.spearWindupCooldowns = spearWindupCooldowns;
    limbInfo.crossbowLoadProgressRecord = crossbowLoadProgressRecord;
    limbInfo.foodEatingTimer = foodEatingTimer;

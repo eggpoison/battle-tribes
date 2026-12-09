@@ -13,7 +13,7 @@ import { AMMO_INFO_RECORD } from "../../../../shared/dist/components.js";
 import { Entity, EntityType, DamageSource } from "../../../../shared/dist/entities.js";
 import { AttackEffectiveness } from "../../../../shared/dist/entity-damage-types.js";
 import { ItemType } from "../../../../shared/dist/items/items.js";
-import { Point, angle, polarVec2 } from "../../../../shared/dist/utils.js";
+import { Point, angle, angleToPoint, polarVec2 } from "../../../../shared/dist/utils.js";
 
 export function createWoodenArrowConfig(x: number, y: number, angle: number, tribe: Tribe, owner: Entity): EntityConfig {
    const transformComponent = new TransformComponent();
@@ -106,9 +106,8 @@ export function onWoodenArrowHitboxCollision(arrow: Entity, collidingEntity: Ent
 
    // When the hitbox is pushed to the point that it is no longer travelling in the direction it is facing, attach it to the colliding hitbox
    // Lodge the arrow in the entity when it's slow enough
-   // @HACK commented out the if check so that it just always attaches so a shot is easier to get
-   // const arrowVelocity = getHitboxVelocity(affectedHitbox);
-   // if (arrowVelocity.magnitude() < 50 || arrowVelocity.calculateDotProduct(angleToPoint(affectedHitbox.box.angle)) < 0) {
+   const arrowVelocity = getHitboxVelocity(affectedHitbox);
+   if (arrowVelocity.magnitude() < 50 || arrowVelocity.calculateDotProduct(angleToPoint(affectedHitbox.box.angle)) < 0) {
       attachHitbox(affectedHitbox, collidingHitbox, false);
-   // }
+   }
 }

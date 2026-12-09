@@ -6,6 +6,7 @@ import { ComponentArray } from "./ComponentArray.js";
 import { destroyEntity, getEntityAgeTicks, getEntityType } from "../world.js";
 import { onWoodenArrowHitboxCollision } from "../entities/projectiles/wooden-arrow.js";
 import { Hitbox } from "../hitboxes.js";
+import { onIceArrowHitboxCollision } from "../entities/projectiles/ice-arrow.js";
 
 const ARROW_WIDTH = 12;
 const ARROW_HEIGHT = 64;
@@ -61,6 +62,10 @@ function onHitboxCollision(hitbox: Hitbox, collidingHitbox: Hitbox, collisionPoi
    switch (getEntityType(hitbox.entity)) {
       case EntityType.woodenArrow: {
          onWoodenArrowHitboxCollision(hitbox.entity, collidingHitbox.entity, hitbox, collidingHitbox, collisionPoint);
+         break;
+      }
+      case EntityType.iceArrow: {
+         onIceArrowHitboxCollision(hitbox.entity, collidingHitbox.entity, hitbox, collidingHitbox);
          break;
       }
    }

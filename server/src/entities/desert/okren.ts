@@ -147,7 +147,7 @@ export function createOkrenConfig(x: number, y: number, angle: number, size: Okr
       case OkrenAgeStage.elder:    bodyRadius = 72; break;
       case OkrenAgeStage.ancient:  bodyRadius = 80; break;
    }
-   const bodyHitbox = createHitbox(transformComponent, null, createCircularBox(x, y, 0, 0, angle, bodyRadius), 5, HitboxCollisionType.hard, CollisionBit.default, DEFAULT_COLLISION_MASK);
+   const bodyHitbox = createHitbox(transformComponent, null, createCircularBox(x, y, 0, 0, angle, bodyRadius), 12, HitboxCollisionType.hard, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(bodyHitbox, HitboxTag.okrenBody);
    addHitboxToTransformComponent(transformComponent, bodyHitbox);
 
@@ -207,7 +207,8 @@ export function createOkrenConfig(x: number, y: number, angle: number, size: Okr
 
    const healthComponent = new HealthComponent(HEALTHS[size]);
 
-   const aiHelperComponent = new AIHelperComponent(bodyHitbox, VISION_RANGES[size], moveFunc, turnFunc);
+   // @SQUEAM * 1.5
+   const aiHelperComponent = new AIHelperComponent(bodyHitbox, VISION_RANGES[size] * 1.5, moveFunc, turnFunc);
    aiHelperComponent.ais[AIType.wander] = new WanderAI(400, 5 * Math.PI, 0.6, 0.35, wanderPositionIsValid);
    aiHelperComponent.ais[AIType.okrenCombat] = new OkrenCombatAI(350, Math.PI * 1.6, 0.6);
    aiHelperComponent.ais[AIType.sandBalling] = new SandBallingAI(0, 0, 4);

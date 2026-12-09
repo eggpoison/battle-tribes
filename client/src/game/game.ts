@@ -12,7 +12,7 @@ import { updateDebugEntity } from "./entity-debugging";
 import { playerInstance } from "./player";
 import { resolveCollisions } from "./collision";
 import { renderGame } from "./rendering/render";
-import { updateFrameMetrics } from "./rendering/webgl/frame-graph-rendering";
+import { renderFPSGraph, updateFrameMetrics } from "./rendering/webgl/fps-graph-rendering";
 import { updatePlayerMovement } from "./player-action-handling";
 import { sendPlayerDataPacket } from "./networking/packet-sending/player-data-packet";
 import { updateParticles } from "./rendering/webgl/particle-rendering";
@@ -24,6 +24,7 @@ import { updateTickCallbacks } from "./tick-callbacks";
 import { COMPONENT_ARRAYS } from "./entity-components/component-registry";
 import { openGameScreen } from "../ui/GameScreen";
 import { closeLoadingScreen } from "../ui/LoadingScreen";
+import { nerdVisionIsVisible } from "../ui/game/dev/NerdVision";
 
 let lastFrameTime = 0;
 
@@ -127,6 +128,9 @@ function frameLoop(frameStartTime: number): void {
    if (__DEV__) {
       const frameEndTime = performance.now();
       updateFrameMetrics(frameStartTime, frameEndTime);
+      if (nerdVisionIsVisible()) {
+         renderFPSGraph(frameEndTime);
+      }
    }
 
    runFrameHandle = requestAnimationFrame(frameLoop);

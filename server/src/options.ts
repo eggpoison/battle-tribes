@@ -14,7 +14,7 @@ const OPTIONS: Options = {
    spawnTribesmen: false,
    // generateRivers: true,
    generateRivers: false,
-   generateWalls: true,
+   generateWalls: false,
    generateCaves: true,
    inBenchmarkMode: false,
    warp: false

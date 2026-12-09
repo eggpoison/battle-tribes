@@ -722,17 +722,6 @@ function updatePlayerFromData(data: TransformComponentData, isInitialData: boole
    gameUIState.setCanAscendLayer(canAscendLayer);
 }
 
-// public updateSelectedEntityState(entity: Entity): void {
-//    const transformComponent = TransformComponentArray.getComponent(entity);
-//    const hitbox = transformComponent.hitboxes[0];
-
-//    // @Incomplete @SQUEAM: do this camera logic with the entity-selection-funcs
-
-//    // const screenPos = worldToScreenPos(hitbox.box.position);
-//    // entitySelectionState.setSelectedEntityScreenPosX(screenPos.x);
-//    // entitySelectionState.setSelectedEntityScreenPosY(screenPos.y);
-// }
-
 const countHitboxesIncludingChildren = (hitbox: Hitbox): number => {
    let numHitboxes = 1;
    for (const childHitbox of hitbox.children) {

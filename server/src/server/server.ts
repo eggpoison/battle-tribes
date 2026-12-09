@@ -3,7 +3,7 @@ import { CowSpecies, Entity, EntityType } from "../../../shared/dist/entities.js
 import { PacketReader, ClientPacketType } from "../../../shared/dist/packets.js";
 import { Settings } from "../../../shared/dist/settings.js";
 import { TribeType } from "../../../shared/dist/tribes.js";
-import { Point, randInt } from "../../../shared/dist/utils.js";
+import { _point, Point, randInt, rotatePointAroundOrigin } from "../../../shared/dist/utils.js";
 import WebSocket, { WebSocketServer } from "ws";
 import { runSpawnAttempt, spawnInitialEntities } from "../entity-spawning.js";
 import Tribe from "../Tribe.js";
@@ -36,7 +36,7 @@ import { createCowConfig } from "../entities/mobs/cow.js";
 import { TamingComponent, TamingComponentArray } from "../components/TamingComponent.js";
 import { ServerComponentType } from "../../../shared/dist/components.js";
 import { getTamingSkill, TamingSkillID } from "../../../shared/dist/taming.js";
-import { getConfigComponent, getConfigTransformComponent } from "../components.js";
+import { ChildConfigAttachInfo, getConfigComponent, getConfigTransformComponent } from "../components.js";
 import { getEntityComponentTypes } from "../entity-component-types.js";
 import { createTribeWorkerConfig } from "../entities/tribes/tribe-worker.js";
 import { createTukmokConfig } from "../entities/tundra/tukmok.js";
@@ -137,13 +137,13 @@ class GameServer {
       //    SRandom.seed(40404040404);
       // } else {
          // SRandom.seed(randInt(0, Number.MAX_SAFE_INTEGER));
-         SRandom.seed(6027994568880011);
+         // SRandom.seed(6027994568880011);
       // }
 
       // SRandom.seed(2845700342);
 
       // Desert:
-      // SRandom.seed(2767843904);
+      SRandom.seed(2767843904);
 
       // Tundra:
       // SRandom.seed(2763196645);
@@ -206,8 +206,8 @@ class GameServer {
                // const spawnPosition = generatePlayerSpawnPosition(tribeType);
                // const spawnPosition = new Point(8775, 5067);
                // const spawnPosition = new Point(9520, 5167);
-               const spawnPosition = new Point(6254 - 200, 7975 - 200);
-   
+               const spawnPosition = new Point(1525, 7200);
+
                const tribe = new Tribe(tribeType, false, spawnPosition.copy());
                // @TEMPORARY @HACK
                // const layer = isSpectating ? undergroundLayer : surfaceLayer;
@@ -217,79 +217,11 @@ class GameServer {
                const isDev = true;
 
                playerClient = new PlayerClient(socket, tribe, layer, deviceAspectRatio, spawnPosition, 0, username, isSpectating, isDev);
-   
+
                if (!isSpectating) {
                   const config = createPlayerConfig(spawnPosition.x, spawnPosition.y, 0, tribe, playerClient);
-                  const PLAY = createEntity(config, layer, 0);
-
-                  let currX = spawnPosition.x;
-                  let currY = spawnPosition.y;
-
-
-
-                  // const E = createTukmokConfig(spawnPosition.x + 100, spawnPosition.y, 0);
-                  // for (const e of E) {
-                  //    createEntity(e, layer, 0);
-                  // }
-
-                  setTimeout(() => {
-                     for (let i = 0; i < 4; i++) {
-                        switch (i) {
-                           case 0: {
-                              currX -= 300;
-                              currY -= 60;
-                              break;
-                           }
-                           default: {
-                              currX -= 150;
-                              currY -= 60;
-                           }
-                        }
-
-                        const okren = createOkrenConfig(currX, currY, 0, OkrenAgeStage.adult);
-                        const tamingComponent = getConfigComponent(okren.components, getEntityComponentTypes(EntityType.cow), ServerComponentType.taming);
-                        tamingComponent.tamingTier = 2;
-                        tamingComponent.tameTribe = tribe;
-                        tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.follow));
-                        tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.attack));
-                        createEntity(okren, layer, 0);
-                     }
-                  }, 3000);
+                  createEntity(config, layer, 0);
                }
-
-               // @SQUEAM
-               setTimeout(() => {
-                  if (username === "Clementus") {
-                     const config = createCowConfig(spawnPosition.x + 200, spawnPosition.y, 0, CowSpecies.brown);
-                     const tamingComponent = getConfigComponent(config.components, getEntityComponentTypes(EntityType.cow), ServerComponentType.taming);
-                     tamingComponent.tameTribe = tribe;
-                     tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.riding));
-                     createEntity(config, layer, 0);
-
-                     for (let i = 0; i < 2; i++) {
-                        const layer = undergroundLayer;
-                        
-                        const x = i === 0 ? 8814 : 8748;
-                        const y = i === 0 ? 7530 : 7177;
-                        const angle = i === 0 ? Math.PI * 1.25 : Math.PI * 1.7;
-                        const tribesman = createTribeWorkerConfig(x, y, 0, tribe);
-                        const tribesmanTransformComponent = getConfigTransformComponent(tribesman.components);
-                        
-                        const cow = createCowConfig(x, y, angle, CowSpecies.brown);
-                        const transformComponent = getConfigTransformComponent(cow.components);
-                        const tamingComponent = getConfigComponent(cow.components, getEntityComponentTypes(EntityType.cow), ServerComponentType.taming);
-                        tamingComponent.tameTribe = tribe;
-                        tamingComponent.acquiredSkills.push(getTamingSkill(TamingSkillID.riding));
-                        cow.childConfigs = [{
-                           entityConfig: tribesman,
-                           attachedHitbox: tribesmanTransformComponent.hitboxes[0],
-                           isPartOfParent: false,
-                           parentHitbox: transformComponent.hitboxes[0]
-                        }];
-                        createEntity(cow, layer, 0);
-                     }
-                  }
-               }, 1000);
                
                addPlayerClient(playerClient, surfaceLayer, spawnPosition.x, spawnPosition.y);
 

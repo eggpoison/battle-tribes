@@ -1,6 +1,5 @@
-import { getEntityTextureAtlasInfo } from "../texture-atlases";
+import { getTextureAtlasInfo } from "../texture-atlases";
 import { gl, halfWindowHeight, halfWindowWidth } from "../webgl";
-import { getTechTreeGL } from "./webgl/tech-tree-rendering";
 import { cameraPosition, cameraZoom } from "../camera";
 
 export const enum UBOBindingIndex {
@@ -17,7 +16,7 @@ export const UBO_NAME_RECORD: Record<UBOBindingIndex, string> = {
 
 // This is in a function so that the ENTITY_TEXTURE_ATLAS_LENGTH value can wait until all the files register their texture sources
 export function getEntityTextureAtlasUBO(): string {
-   const textureAtlas = getEntityTextureAtlasInfo();
+   const textureAtlas = getTextureAtlasInfo();
    const numTextures = textureAtlas.textureWidths.length;
    
    return `
@@ -61,7 +60,6 @@ export function createUBOs(): void {
 
    // Camera uniform buffer (for the tech tree)
    {
-      const gl = getTechTreeGL();
       cameraBufferTechTree = gl.createBuffer(); // @speed? @garbage?
       gl.bindBufferBase(gl.UNIFORM_BUFFER, UBOBindingIndex.CAMERA, cameraBufferTechTree);
       gl.bufferData(gl.UNIFORM_BUFFER, cameraDataTechTree.byteLength, gl.DYNAMIC_DRAW);
@@ -73,7 +71,7 @@ export function createUBOs(): void {
 
    // @Memory: Could pack even tighter if I fit into one 32-bit uint instead of effectively 48 bits of data per. 9 bits for width, 9 bits for height, 14 for slot index. That would also be far faster to fill with the initial data
 
-   const textureAtlas = getEntityTextureAtlasInfo();
+   const textureAtlas = getTextureAtlasInfo();
    const numTextures = textureAtlas.numTextures;
 
    // @HACK
@@ -138,9 +136,8 @@ export function updateUBOs(): void {
       cameraDataTechTree[3] = halfWindowHeight;
       cameraDataTechTree[4] = cameraZoom;
 
-      const techTreeGL = getTechTreeGL();
-      techTreeGL.bindBuffer(techTreeGL.UNIFORM_BUFFER, cameraBufferTechTree);
-      techTreeGL.bufferSubData(techTreeGL.UNIFORM_BUFFER, 0, cameraDataTechTree);
+      gl.bindBuffer(gl.UNIFORM_BUFFER, cameraBufferTechTree);
+      gl.bufferSubData(gl.UNIFORM_BUFFER, 0, cameraDataTechTree);
    }
 
    // Update the time buffer

@@ -205,6 +205,15 @@ export class ComponentArray<Component extends object = object, T extends ServerC
       return this.components[this.entityToIndexMap[entity]!];
    }
 
+   public tryGetComponent(entity: Entity): Component | undefined {
+      const idx = this.entityToIndexMap[entity];
+      if (idx === undefined) {
+         return undefined;
+      }
+      
+      return this.components[idx];
+   }
+
    public removeComponent(entity: Entity): void {
 		// Copy element at end into deleted element's place to maintain density
       const indexOfRemovedEntity = this.entityToIndexMap[entity]!;

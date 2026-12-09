@@ -52,7 +52,7 @@ const damageColourThresholds: readonly number[] = [0, 3, 5, 7];
 const researchNumbers: ResearchNumber[] = [];
 const healNumbers: HealNumber[] = [];
 
-let ctx: CanvasRenderingContext2D;
+export let ctx: CanvasRenderingContext2D;
 
 let damageNumberWidth = 0;
 let accumulatedDamage = 0;

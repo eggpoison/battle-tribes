@@ -1,7 +1,6 @@
 import { assert } from "../../../../../shared/src/utils";
 import { openDebugInfoDisplay } from "./DebugInfoDisplay";
 import { createDebugInspector } from "./DebugInspector";
-import { hideFrameGraph, showFrameGraph } from "./FrameGraph";
 import { createTabSelector, destroyTabSelector } from "./TabSelector";
 
 let nerdVisionElem: HTMLElement | null = null;
@@ -18,8 +17,6 @@ const createNerdVision = (): void => {
 
    createDebugInspector(rootElem);
    
-   showFrameGraph();
-
    nerdVisionElem = rootElem;
 };
 
@@ -29,8 +26,6 @@ function destroyNerdVision(): void {
    nerdVisionElem = null;
 
    destroyTabSelector();
-   
-   hideFrameGraph();
 };
 
 export function openNerdVision(): void {

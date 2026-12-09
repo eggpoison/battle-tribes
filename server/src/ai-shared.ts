@@ -667,6 +667,9 @@ const hitboxOrChildrenIntersectLineOfSight = (hitbox: Hitbox, rayStartX: number,
 }
 
 export function entityIsInLineOfSight(rayStartX: number, rayStartY: number, targetEntity: Entity, ignoredEntity: Entity, ignoredPathfindingGroupID?: number): boolean {
+   // @SQUEAM!!!
+   return true;
+   
    // @Bug @Hack
    const targetEntityTransformComponent = TransformComponentArray.getComponent(targetEntity);
    const targetEntityHitbox = targetEntityTransformComponent.hitboxes[0];
@@ -695,8 +698,8 @@ export function entityIsInLineOfSight(rayStartX: number, rayStartY: number, targ
    const minChunkY = clamp(Math.floor(minY / Settings.CHUNK_UNITS), 0, Settings.WORLD_SIZE_CHUNKS - 1);
    const maxChunkY = clamp(Math.floor(maxY / Settings.CHUNK_UNITS), 0, Settings.WORLD_SIZE_CHUNKS - 1);
 
-   for (let chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-      for (let chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+   for (let chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+      for (let chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
          const chunk = layer.getChunk(chunkX, chunkY);
 
          for (let i = 0; i < chunk.entities.length; i++) {
@@ -710,6 +713,11 @@ export function entityIsInLineOfSight(rayStartX: number, rayStartY: number, targ
             // @Hack: all of this
             const firstHitbox = transformComponent.hitboxes[0];
             if (firstHitbox.rootEntity === ignoredEntityHitbox.rootEntity) {
+               continue;
+            }
+
+            // @SQUEAM
+            if (getEntityType(entity) === EntityType.woodenArrow || getEntityType(entity) === EntityType.iceArrow) {
                continue;
             }
 

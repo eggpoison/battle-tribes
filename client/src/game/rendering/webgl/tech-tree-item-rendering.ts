@@ -1,5 +1,4 @@
 import { ItemType } from "../../../../../shared/src/items/items";
-import { techTreeState } from "../../../ui-state/tech-tree-state";
 import { Settings } from "../../../../../shared/src/settings";
 import { _point, Point, polarVec2, randAngle, randFloat, randSign, rotatePointAroundPoint } from "../../../../../shared/src/utils";
 import { Bytes } from "../../../../../shared/src/constants";
@@ -7,6 +6,7 @@ import { createWebGLProgram, gl, halfWindowHeight, halfWindowWidth } from "../..
 import { getTextureAtlasInfo, getTextureAtlas } from "../../texture-atlases";
 import CLIENT_ITEM_INFO_RECORD from "../../client-item-info";
 import { UBOBindingIndex, bindUBOToProgram, getEntityTextureAtlasUBO } from "../ubos";
+import { getTechTreePosX, getTechTreePosY, getTechTreeZoom } from "../../../ui/game/tech-tree/TechTree";
 
 // @COPYNPASTE a LOT from entity-rendering
 
@@ -225,9 +225,9 @@ export function updateTechTreeItems(): void {
 /** X position in the screen (0 = left, windowWidth = right) */
 const calculateXScreenPos = (x: number): number => {
    // Account for the player position
-   let position = x + techTreeState.x;
+   let position = x + getTechTreePosX();
    // Account for zoom
-   position = position * techTreeState.zoom + halfWindowWidth;
+   position = position * getTechTreeZoom() + halfWindowWidth;
    position = position / halfWindowWidth - 1;
    return position;
 }
@@ -235,9 +235,9 @@ const calculateXScreenPos = (x: number): number => {
 /** Y position in the screen (0 = bottom, windowHeight = top) */
 const calculateYScreenPos = (y: number): number => {
    // Account for the player position
-   let position = y - techTreeState.y;
+   let position = y - getTechTreePosY();
    // Account for zoom
-   position = position * techTreeState.zoom + halfWindowHeight;
+   position = position * getTechTreeZoom() + halfWindowHeight;
    position = position / halfWindowHeight - 1;
    return position;
 }

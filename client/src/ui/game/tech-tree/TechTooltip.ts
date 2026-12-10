@@ -6,7 +6,6 @@ import { countItemTypesInInventory } from "../../../game/inventory-manipulation"
 import ResearchStar from "../../../images/ui/research-star.png";
 import { InventoryName } from "../../../../../shared/src/items/items";
 import { Tech, getTechByID, getTechRequiredForItem } from "../../../../../shared/src/techs";
-import { techTreeIcons } from "../../../ui-state/tech-tree-state";
 
 export function createTechTooltip(tech: Tech, x: number, y: number, zoom: number): HTMLElement {
    const isUnlocked = playerTribe.unlockedTechs.includes(tech);
@@ -135,7 +134,7 @@ export function createTechTooltip(tech: Tech, x: number, y: number, zoom: number
 
       const progressElem = document.createElement("p");
       progressElem.className = "research-progress";
-      progressElem.textContent = studyProgress + "/" + techTreeIcons.researchStudyRequirements;
+      progressElem.textContent = studyProgress + "/" + tech.researchStudyRequirements;
       progressBarBG.appendChild(progressElem);
 
       const barElem = document.createElement("div");

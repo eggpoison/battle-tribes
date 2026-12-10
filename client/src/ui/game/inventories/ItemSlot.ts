@@ -188,7 +188,21 @@ export function addItemToItemSlot(itemSlotElem: HTMLElement, itemType: ItemType,
    }
 }
 
-export function updateItemSlot(itemSlotElem: HTMLElement, item: Item): void {
+export function updateItemSlot(itemSlotElem: HTMLElement, item: Item | null): void {
+   if (item === null) {
+      if (itemSlotElem.children.length > 0) {
+         removeItemFromItemSlot(itemSlotElem);
+      }
+      return;
+   }
+
+   // If there is no item, create it
+   if (itemSlotElem.children.length === 0) {
+      addItemToItemSlot(itemSlotElem, item.type, item.count);
+      return;
+   }
+   
+   // Otherwise update the existing one
    const itemCountElem = itemSlotElem.children[1] as HTMLElement | undefined;
    if (item.count !== 1) {
       if (itemCountElem === undefined) {
@@ -197,8 +211,9 @@ export function updateItemSlot(itemSlotElem: HTMLElement, item: Item): void {
          (itemCountElem.firstChild as Text).data = item.count.toString();
       }
    } else {
-      assert(itemCountElem !== undefined);
-      itemCountElem.remove();
+      if (itemCountElem !== undefined) {
+         itemCountElem.remove();
+      }
    }
 }
 

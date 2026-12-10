@@ -1,4 +1,5 @@
 import { Settings } from "../../../../../shared/src/settings";
+import { tileIsInWorldIncludingEdges } from "../../../../../shared/src/tiles";
 import { cursorWorldPos } from "../../../game/camera";
 import { getCurrentLayer } from "../../../game/world";
 import { populateTileInspector } from "./tabs/TileInspector";
@@ -35,8 +36,9 @@ export function createDebugInspector(parent: HTMLElement): void {
    const tileX = Math.floor(cursorWorldPos.x / Settings.TILE_SIZE);
    const tileY = Math.floor(cursorWorldPos.y / Settings.TILE_SIZE);
    const tile = layer.getTileXY(tileX, tileY);
-
-   populateTileInspector(rootElem, layer, tile, tileX, tileY);
+   if (tileIsInWorldIncludingEdges(tileX, tileY)) {
+      populateTileInspector(rootElem, layer, tile, tileX, tileY);
+   }
    
    parent.appendChild(rootElem);
 }

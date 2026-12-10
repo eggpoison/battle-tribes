@@ -3,8 +3,7 @@ import { angle } from "../../../../../shared/src/utils";
 import { Bytes } from "../../../../../shared/src/constants";
 import { createWebGLProgram, gl, halfWindowHeight, halfWindowWidth, windowHeight, windowWidth } from "../../webgl";
 import { playerTribe } from "../../tribes";
-import { techTreeState } from "../../../ui-state/tech-tree-state";
-import { getHoveredTech } from "../../../ui/game/tech-tree/TechTree";
+import { getHoveredTech, getTechTreePosX, getTechTreePosY, getTechTreeZoom } from "../../../ui/game/tech-tree/TechTree";
 
 const ConnectorType = {
    unlocked: 0,
@@ -257,10 +256,10 @@ const renderBackground = (): void => {
    gl.uniform2f(screenWidthUniformLocation, windowWidth, windowHeight);
 
    const zoomUniformLocation = gl.getUniformLocation(backgroundProgram, "u_zoom");
-   gl.uniform1f(zoomUniformLocation, techTreeState.zoom);
+   gl.uniform1f(zoomUniformLocation, getTechTreeZoom());
 
    const scrollPosUniformLocation = gl.getUniformLocation(backgroundProgram, "u_scrollPos");
-   gl.uniform2f(scrollPosUniformLocation, techTreeState.x, -techTreeState.y);
+   gl.uniform2f(scrollPosUniformLocation, getTechTreePosX(), -getTechTreePosY());
 
    const techPositionsUniformLocation = gl.getUniformLocation(backgroundProgram, "u_techPositions");
    gl.uniform2fv(techPositionsUniformLocation, techPositions);
@@ -286,9 +285,9 @@ const renderBackground = (): void => {
 /** X position in the screen (0 = left, windowWidth = right) */
 const calculateXScreenPos = (x: number): number => {
    // Account for the player position
-   let position = x + techTreeState.x;
+   let position = x + getTechTreePosX();
    // Account for zoom
-   position = position * techTreeState.zoom + halfWindowWidth;
+   position = position * getTechTreeZoom() + halfWindowWidth;
    position = position / halfWindowWidth - 1;
    return position;
 }
@@ -296,9 +295,9 @@ const calculateXScreenPos = (x: number): number => {
 /** Y position in the screen (0 = bottom, windowHeight = top) */
 const calculateYScreenPos = (y: number): number => {
    // Account for the player position
-   let position = y - techTreeState.y;
+   let position = y - getTechTreePosY();
    // Account for zoom
-   position = position * techTreeState.zoom + halfWindowHeight;
+   position = position * getTechTreeZoom() + halfWindowHeight;
    position = position / halfWindowHeight - 1;
    return position;
 }
@@ -413,10 +412,10 @@ const renderConnectors = (): void => {
    gl.uniform2f(screenWidthUniformLocation, windowWidth, windowHeight);
 
    const zoomUniformLocation = gl.getUniformLocation(connectorProgram, "u_zoom");
-   gl.uniform1f(zoomUniformLocation, techTreeState.zoom);
+   gl.uniform1f(zoomUniformLocation, getTechTreeZoom());
 
    const scrollPosUniformLocation = gl.getUniformLocation(connectorProgram, "u_scrollPos");
-   gl.uniform2f(scrollPosUniformLocation, techTreeState.x, -techTreeState.y);
+   gl.uniform2f(scrollPosUniformLocation, getTechTreePosX(), -getTechTreePosY());
 
    const timeUniformLocation = gl.getUniformLocation(connectorProgram, "u_time");
    gl.uniform1f(timeUniformLocation, performance.now());

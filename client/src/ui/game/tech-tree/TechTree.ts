@@ -1,8 +1,8 @@
 import { Tech, TechID, TECHS } from "../../../../../shared/src/techs";
 import { techIsDirectlyAccessible } from "../../../game/rendering/webgl/tech-tree-rendering";
+import { ExtendedTribe } from "../../../game/tribes";
 import { debugDisplayState } from "../../../ui-state/debug-display-state";
-import { techTreeState } from "../../../ui-state/tech-tree-state";
-import { createTechNode } from "./TechNode";
+import { createTechNode, updateTechNodeTransform } from "./TechNode";
 import { createTechTooltip, destroyTechTooltip } from "./TechTooltip";
 
 const boundsScale = 16;
@@ -37,24 +37,59 @@ let hoveredTech: TechID | null = null;
 let lastDragX = 0;
 let lastDragY = 0;
 
+let posX = 0;
+let posY = 0;
+let zoom = 1;
+
+const unlockedTechs: Tech[] = [];
+let selectedTech: Tech | null = null;
+let selectedTechStudyProgress = 0;
+
+const refreshTechNodeTransforms = (): void => {
+   const rootElem = document.getElementById("tech-tree")!;
+   console.log(zoom);
+   for (let i = 0; i < TECHS.length; i++) {
+      const tech = TECHS[i];
+      if (debugDisplayState.showAllTechs || techIsDirectlyAccessible(tech)) {
+         const nodeElem = rootElem.children[i] as HTMLElement;
+         console.log("YE");
+         updateTechNodeTransform(nodeElem, tech, posX, posY, zoom);
+      }
+   }
+}
+
 export function getHoveredTech(): TechID | null {
    return hoveredTech;
 }
 
+export function getTechTreePosX(): number {
+   return posX;
+}
+
+export function getTechTreePosY(): number {
+   return posY;
+}
+
+export function getTechTreeZoom(): number {
+   return zoom;
+}
+
 function onScroll(e: WheelEvent): void {
    if (e.deltaY > 0) {
-      let newZoom = techTreeState.zoom / 1.2;
+      let newZoom = zoom / 1.2;
       if (newZoom < 0.25) {
-         newZoom = techTreeState.zoom;
+         newZoom = zoom;
       }
-      techTreeState.setZoom(newZoom);
+      zoom = newZoom;
    } else {
-      let newZoom = techTreeState.zoom * 1.2;
+      let newZoom = zoom * 1.2;
       if (newZoom > 1) {
-         newZoom = techTreeState.zoom;
+         newZoom = zoom;
       }
-      techTreeState.setZoom(newZoom);
+      zoom = newZoom;
    }
+   
+   refreshTechNodeTransforms();
 }
 
 const onmousemove = (e: MouseEvent): void => {
@@ -73,8 +108,8 @@ const onmousedown = (e: MouseEvent): void => {
    lastDragX = e.clientX;
    lastDragY = e.clientY;
 
-   let x = techTreeState.x + dragX * 2 / techTreeState.zoom;
-   let y = techTreeState.y + dragY * 2 / techTreeState.zoom;
+   let x = posX + dragX * 2 / zoom;
+   let y = posY + dragY * 2 / zoom;
    if (x < minX) {
       x = minX;
    } else if (x > maxX) {
@@ -86,8 +121,9 @@ const onmousedown = (e: MouseEvent): void => {
       y = maxY;
    }
    
-   techTreeState.setX(x);
-   techTreeState.setY(y);
+   posX = x;
+   posY = y;
+   refreshTechNodeTransforms();
 }
 
 const onmouseup = (): void => {
@@ -102,7 +138,7 @@ const hoverTech = (tech: Tech, rootElem: HTMLElement): void => {
    
    hoveredTech = tech.id;
 
-   const elem = createTechTooltip(tech, techTreeState.x, techTreeState.y, techTreeState.zoom);
+   const elem = createTechTooltip(tech, posX, posY, zoom);
    rootElem.appendChild(elem);
 }
 
@@ -112,7 +148,7 @@ const unhoverTech = (): void => {
    destroyTechTooltip();
 }
 
-export function openTechTree(): void {
+export function createTechTree(): void {
    document.addEventListener("wheel", onScroll);
 
    // Temporarily set the canvas to be above all UI elements
@@ -120,7 +156,7 @@ export function openTechTree(): void {
 
    const rootElem = document.createElement("div");
    rootElem.id = "tech-tree";
-   rootElem.style.setProperty("--tech-tree-zoom", techTreeState.zoom.toString());
+   rootElem.style.setProperty("--tech-tree-zoom", zoom.toString());
    rootElem.onmousedown = onmousedown;
    rootElem.onmousemove = onmousemove;
    rootElem.onmouseup = onmouseup;
@@ -130,7 +166,7 @@ export function openTechTree(): void {
 
    for (const tech of TECHS) {
       if (debugDisplayState.showAllTechs || techIsDirectlyAccessible(tech)) {
-         const nodeElem = createTechNode(tech, techTreeState.x, techTreeState.y, techTreeState.zoom);
+         const nodeElem = createTechNode(tech, posX, posY, zoom);
          nodeElem.onmouseenter = () => hoverTech(tech, rootElem);
          nodeElem.onmouseleave = unhoverTech;
          rootElem.appendChild(nodeElem);
@@ -140,7 +176,7 @@ export function openTechTree(): void {
    document.body.appendChild(rootElem);
 }
 
-export function closeTechTree(): void {
+export function destroyTechTree(): void {
    const elem = document.getElementById("tech-tree");
    if (elem === null) {
       return;
@@ -149,4 +185,30 @@ export function closeTechTree(): void {
    document.removeEventListener("wheel", onScroll);
    document.getElementById("canvas")!.style.removeProperty("z-index");
    elem.remove();
+}
+
+export function updateTechTreeTribeUnlockedTechs(tribe: Readonly<ExtendedTribe>): void {
+   const newUnlockedTechs = tribe.unlockedTechs;
+   
+   // Remove old
+   for (let i = 0; i < unlockedTechs.length; i++) {
+      const tech = unlockedTechs[i];
+      if (!newUnlockedTechs.includes(tech)) {
+         unlockedTechs.splice(i, 1);
+         i--;
+      }
+   }
+
+   // Add new
+   for (const tech of newUnlockedTechs) {
+      if (!unlockedTechs.includes(tech)) {
+         unlockedTechs.push(tech);
+      }
+   }
+
+   selectedTech = tribe.selectedTech;
+
+   if (tribe.selectedTech !== null) {
+      selectedTechStudyProgress = (tribe.techTreeUnlockProgress[tribe.selectedTech.id]?.studyProgress || 0);
+   }
 }

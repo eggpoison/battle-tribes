@@ -4,7 +4,6 @@ import { ItemType } from "../../../shared/src/items/items";
 import { PacketReader } from "../../../shared/src/packets";
 import { getTechByID, Tech, TechID, TechTreeUnlockProgress } from "../../../shared/src/techs";
 import { TribeType } from "../../../shared/src/tribes";
-import { techTreeState } from "../ui-state/tech-tree-state";
 import { playHeadSound } from "./sound";
 
 export interface TribesmanInfo {
@@ -48,7 +47,8 @@ export function updatePlayerTribe(tribe: ExtendedTribe): void {
    // @Garbage
    playerTribe = tribe;
 
-   techTreeState.updateFromTribe(tribe);
+   // @INCOMPLETE
+   // techTreeState.updateFromTribe(tribe);
 }
 
 export function getTribeByID(tribeID: number): Tribe {

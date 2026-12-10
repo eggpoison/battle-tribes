@@ -1,7 +1,6 @@
 import { sendForceUnlockTechPacket, sendSelectTechPacket, sendUnlockTechPacket } from "../../../game/networking/packet-sending/packet-sending";
 import { playHeadSound } from "../../../game/sound";
 import { playerTribe } from "../../../game/tribes";
-import { techTreeIcons } from "../../../ui-state/tech-tree-state";
 import { InventoryComponentArray, getInventory } from "../../../game/entity-components/server-components/InventoryComponent";
 import { playerInstance } from "../../../game/player";
 import { createTechTreeItem } from "../../../game/rendering/webgl/tech-tree-item-rendering";
@@ -9,6 +8,8 @@ import { InventoryName } from "../../../../../shared/src/items/items";
 import { ItemTally2, tallyInventoryItems } from "../../../../../shared/src/items/ItemTally";
 import { Tech, TechID } from "../../../../../shared/src/techs";
 import { Point, randFloat, randAngle } from "../../../../../shared/src/utils";
+
+const techTreeIcons = import.meta.glob("/src/images/tech-tree/**/*", { eager: true, query: "?url", import: "default" });
 
 const selectTech = (techID: TechID): void => {
    sendSelectTechPacket(techID);
@@ -79,6 +80,11 @@ const onclick = (e: MouseEvent, tech: Tech): void => {
    }
 }
 
+export function updateTechNodeTransform(node: HTMLElement, tech: Tech, x: number, y: number, zoom: number): void {
+   node.style.left = `calc(50% + (${tech.positionX}rem + ${x}px) * ${zoom})`;
+   node.style.top = `calc(50% + (${-tech.positionY}rem + ${y}px) * ${zoom})`;
+}
+
 export function createTechNode(tech: Tech, x: number, y: number, zoom: number): HTMLElement {
    const isSelected = playerTribe.selectedTech === tech;
 
@@ -90,8 +96,7 @@ export function createTechNode(tech: Tech, x: number, y: number, zoom: number): 
    if (isSelected) {
       elem.classList.add("selected");
    }
-   elem.style.left = `calc(50% + (${tech.positionX}rem + ${x}px) * ${zoom})`;
-   elem.style.top = `calc(50% + (${-tech.positionY}rem + ${y}px) * ${zoom})`;
+   updateTechNodeTransform(elem, tech, x, y, zoom);
    // @Cleanup is there some actual impact of doing these extra squiggly brackets?
    elem.onclick = e => { onclick(e, tech) };
    elem.oncontextmenu = e => {

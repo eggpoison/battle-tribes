@@ -106,7 +106,6 @@ export function processInitialGameDataPacket(reader: PacketReader): Intermediate
    const maxSubtileX = (maxTileX + 1) * 4 - 1;
    const minSubtileY = minTileY * 4;
    const maxSubtileY = (maxTileY + 1) * 4 - 1;
-   console.log(minSubtileX, maxSubtileX,minSubtileY, maxSubtileY);
 
    // @HACK! @Garbage @Speed
    const uselessRenderChunks = new Set<number>();

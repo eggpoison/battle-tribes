@@ -6,7 +6,7 @@ import { assert } from "../../../../../shared/src/utils";
 import { playHeadSound } from "../../../game/sound";
 import { sendCraftItemPacket } from "../../../game/networking/packet-sending/packet-sending";
 import { playerTribe } from "../../../game/tribes";
-import { addItemToItemSlot, createItemSlot, removeItemSlotElemSelection, addItemSlotElemSelection, makeItemSlotInteractable } from "../inventories/ItemSlot";
+import { addItemToItemSlot, createItemSlot, removeItemSlotElemSelection, addItemSlotElemSelection, makeItemSlotInteractable, updateItemSlot } from "../inventories/ItemSlot";
 import { getEntityType } from "../../../game/world";
 import { createInventoryContainer, getClickedItemSlotIdx } from "../inventories/Inventory";
 import { getSelectedEntity } from "../../../game/entity-selection";
@@ -21,13 +21,15 @@ const enum Var {
 }
 
 let craftingMenuElem: HTMLElement | null = null;
+let recipeBrowserItemSlots: HTMLElement | null = null;
+let craftingOutputSlotElem: HTMLElement | null = null;
 
 const availableRecipes: number[] = [];
 const craftableRecipes: number[] = [];
 
 let selectedRecipeIdx = -1;
 
-export function updateCraftableRecipes(usableInventories: readonly Inventory[]): void {
+const updateCraftableRecipes = (usableInventories: readonly Inventory[]): void => {
    const availableItemsTally = new ItemTally2();
    for (const inventory of usableInventories) {
       tallyInventoryItems(availableItemsTally, inventory);
@@ -40,6 +42,27 @@ export function updateCraftableRecipes(usableInventories: readonly Inventory[]):
       const recipe = CRAFTING_RECIPES[i];
       if (availableItemsTally.fullyCoversOtherTally(recipe.ingredients)) {
          craftableRecipes.push(i);
+      }
+   }
+}
+const updateAvailableRecipes = (): void => {
+   const selectedEntity = getSelectedEntity();
+   const craftingStation = selectedEntity !== null ? getEntityType(selectedEntity) as CraftingStationEntityType : null;
+
+   // Get all available recipes
+   availableRecipes.length = 0; // @Garbage
+   // @Speed: loops through all recipes
+   for (let i = 0; i < CRAFTING_RECIPES.length; i++) {
+      const recipe = CRAFTING_RECIPES[i];
+      // Make sure the crafting station is right
+      if (craftingStation !== (recipe.craftingStation || null)) {
+         continue;
+      }
+      
+      // Make sure the player has the tech
+      const techRequired = getTechRequiredForItem(recipe.product);
+      if (techRequired === null || playerTribe.unlockedTechs.includes(techRequired)) {
+         availableRecipes.push(i);
       }
    }
 }
@@ -191,7 +214,7 @@ function createCraftingArea(craftingAreaElem: HTMLElement): void {
       const inventoryComponent = InventoryComponentArray.getComponent(playerInstance);
       const craftingOutputSlot = getInventory(inventoryComponent, InventoryName.craftingOutputSlot)!;
       
-      const craftingOutputSlotElem = createItemSlot();
+      craftingOutputSlotElem = createItemSlot();
       const craftingOutput = craftingOutputSlot.getItem(1);
       if (craftingOutput !== null) {
          addItemToItemSlot(craftingOutputSlotElem, craftingOutput.type, craftingOutput.count);
@@ -220,49 +243,8 @@ function createCraftingArea(craftingAreaElem: HTMLElement): void {
    }
 }
 
-const getRecipeBrowserHeight = (): number => {
-   return Math.max(Var.RECIPE_BROWSER_MIN_HEIGHT, Math.ceil(availableRecipes.length / Var.RECIPE_BROWSER_WIDTH));
-}
-
-export function openCraftingMenu(): MenuInventoryElemMap {
-   assert(craftingMenuElem === null);
-   
-   const inventoryElemMap = new Map<InventoryName, MenuInventoryElemInfo>();
-
-   const selectedEntity = getSelectedEntity();
-   const craftingStation = selectedEntity !== null ? getEntityType(selectedEntity) as CraftingStationEntityType : null;
-
-   // Get all available recipes
-   availableRecipes.length = 0; // @Garbage
-   // @Speed: loops through all recipes
-   for (let i = 0; i < CRAFTING_RECIPES.length; i++) {
-      const recipe = CRAFTING_RECIPES[i];
-      // Make sure the crafting station is right
-      if (craftingStation !== (recipe.craftingStation || null)) {
-         continue;
-      }
-      
-      // Make sure the player has the tech
-      const techRequired = getTechRequiredForItem(recipe.product);
-      if (techRequired === null || playerTribe.unlockedTechs.includes(techRequired)) {
-         availableRecipes.push(i);
-      }
-   }
-
-   const elem = document.createElement("div");
-   elem.id = "crafting-menu";
-   elem.className = "menu";
-
-   const recipeBrowserElem = document.createElement("div");
-   recipeBrowserElem.className = "recipe-browser";
-   elem.appendChild(recipeBrowserElem);
-
-   const recipeBrowserHeight = getRecipeBrowserHeight();
-
-   const recipeBrowserItemSlots = createInventoryContainer(false, Var.RECIPE_BROWSER_WIDTH);
-   recipeBrowserItemSlots.onmousedown = clickRecipeSlot;
-   recipeBrowserElem.appendChild(recipeBrowserItemSlots);
-
+const populateRecipeBrowserItemSlots = (recipeBrowserItemSlots: HTMLElement): void => {
+   const recipeBrowserHeight = Math.max(Var.RECIPE_BROWSER_MIN_HEIGHT, Math.ceil(availableRecipes.length / Var.RECIPE_BROWSER_WIDTH));
    const recipeBrowserNumItemSlots = recipeBrowserHeight * Var.RECIPE_BROWSER_WIDTH;
    // Recipe slots
    for (const recipeIdx of availableRecipes) {
@@ -284,6 +266,29 @@ export function openCraftingMenu(): MenuInventoryElemMap {
       const itemSlotElem = createItemSlot();
       recipeBrowserItemSlots.appendChild(itemSlotElem);
    }
+}
+
+export function openCraftingMenu(): MenuInventoryElemMap {
+   assert(craftingMenuElem === null && recipeBrowserItemSlots === null && playerInstance !== null);
+   
+   const inventoryElemMap = new Map<InventoryName, MenuInventoryElemInfo>();
+
+   const playerInventoryComponent = InventoryComponentArray.getComponent(playerInstance);
+   updateCraftableRecipes(playerInventoryComponent.inventories);
+   updateAvailableRecipes();
+
+   const elem = document.createElement("div");
+   elem.id = "crafting-menu";
+   elem.className = "menu";
+
+   const recipeBrowserElem = document.createElement("div");
+   recipeBrowserElem.className = "recipe-browser";
+   elem.appendChild(recipeBrowserElem);
+
+   recipeBrowserItemSlots = createInventoryContainer(false, Var.RECIPE_BROWSER_WIDTH);
+   recipeBrowserItemSlots.onmousedown = clickRecipeSlot;
+   populateRecipeBrowserItemSlots(recipeBrowserItemSlots);
+   recipeBrowserElem.appendChild(recipeBrowserItemSlots);
 
    const craftingAreaElem = document.createElement("div");
    craftingAreaElem.className = "crafting-area";
@@ -300,10 +305,27 @@ export function closeCraftingMenu(): void {
    assert(craftingMenuElem !== null);
    craftingMenuElem.remove();
    craftingMenuElem = null;
+   craftingOutputSlotElem = null;
+   recipeBrowserItemSlots = null;
 }
 
-export function updateCraftingMenu(): void {
+export function refreshCraftingMenu(): void {
+   // Refresh crafting output item slot
+
+   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);
+   updateCraftableRecipes(inventoryComponent.inventories);
+   updateAvailableRecipes();
    
+   // The craftingOutputSlotElem is not necessarily shown
+   if (craftingOutputSlotElem !== null) {
+      const craftingOutputSlotInventory = getInventory(inventoryComponent, InventoryName.craftingOutputSlot)!;
+      updateItemSlot(craftingOutputSlotElem, craftingOutputSlotInventory.getItem(1));
+   }
+
+   // Recreate te recipe item slots
+   // @SPEED
+   recipeBrowserItemSlots!.replaceChildren();
+   populateRecipeBrowserItemSlots(recipeBrowserItemSlots!);
 }
 
 // @INCOMPLETE!!!

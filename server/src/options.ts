@@ -12,9 +12,8 @@ interface Options {
 const OPTIONS: Options = {
    spawnEntities: true,
    spawnTribesmen: false,
-   // generateRivers: true,
-   generateRivers: false,
-   generateWalls: false,
+   generateRivers: true,
+   generateWalls: true,
    generateCaves: true,
    inBenchmarkMode: false,
    warp: false

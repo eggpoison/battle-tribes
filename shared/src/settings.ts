@@ -17,7 +17,7 @@ export const enum Settings {
    SUBTILES_IN_TILE = TILE_SIZE / SUBTILE_SIZE,
    /** Number of chunks in the world's width and height. */
    // IF THIS EXCEEDS 255, CONTAINING CHUNK CALCULATIONS WILL BREAK
-   WORLD_SIZE_CHUNKS = 64,
+   WORLD_SIZE_CHUNKS = 32,
    /** Number of tiles in a chunk's width and height */
    CHUNK_SIZE = 4,
    CHUNK_UNITS = CHUNK_SIZE * TILE_SIZE,

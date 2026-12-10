@@ -32,17 +32,7 @@ import { generateGrassStrands } from "../world-generation/grass-generation.js";
 import { Hitbox } from "../hitboxes.js";
 import { generateDecorations } from "../world-generation/decoration-generation.js";
 import { createDevGameDataPacket } from "./dev-packets.js";
-import { createCowConfig } from "../entities/mobs/cow.js";
-import { TamingComponent, TamingComponentArray } from "../components/TamingComponent.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { getTamingSkill, TamingSkillID } from "../../../shared/dist/taming.js";
-import { ChildConfigAttachInfo, getConfigComponent, getConfigTransformComponent } from "../components.js";
-import { getEntityComponentTypes } from "../entity-component-types.js";
-import { createTribeWorkerConfig } from "../entities/tribes/tribe-worker.js";
-import { createTukmokConfig } from "../entities/tundra/tukmok.js";
-import { createKrumblidConfig } from "../entities/mobs/krumblid.js";
-import { createOkrenConfig } from "../entities/desert/okren.js";
-import { OkrenAgeStage } from "../components/OkrenComponent.js";
+import { spawnGuardians } from "../world-generation/cave-entrance-generation.js";
 
 /*
 
@@ -172,7 +162,7 @@ class GameServer {
       forceMaxGrowAllIceSpikes();
       generateGrassStrands();
       generateDecorations();
-      // spawnGuardians();
+      spawnGuardians();
 
       Math.random = builtinRandomFunc;
 

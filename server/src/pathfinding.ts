@@ -119,6 +119,7 @@ export function createNodeGroupIDs(): number[][] {
 
 const markPathfindingNodeOccupance = (nodeGroupIDs: number[], groupID: number): void => {
    // @Speed!!
+   if (typeof nodeGroupIDs === "undefined") throw new Error();
    if (nodeGroupIDs.indexOf(groupID) === -1) {
       nodeGroupIDs.push(groupID);
    }
@@ -804,6 +805,9 @@ export function getEntityPathfindingGroupID(entity: Entity): number {
 }
 
 export function updateEntityPathfindingNodes(entity: Entity, transformComponent: TransformComponent): void {
+   // @HACKKKK 
+   if (1+1===2)return;
+   
    tmpCurrentNodeIdx = 0;
    
    const pathfindingGroupID = getEntityPathfindingGroupID(entity);

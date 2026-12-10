@@ -103,7 +103,7 @@ export function generateRiverTiles(): RiverGenerationInfo {
             if (tileX < -BORDER_PADDING || tileX >= Settings.WORLD_SIZE_TILES + BORDER_PADDING || tileY < -BORDER_PADDING || tileY >= Settings.WORLD_SIZE_TILES + BORDER_PADDING) {
                continue;
             }
-            const weight = riverNoise[tileY * (Settings.WORLD_SIZE_TILES + BORDER_PADDING * 2) + tileX + BORDER_PADDING];
+            const weight = riverNoise[(tileY + BORDER_PADDING) * (Settings.WORLD_SIZE_TILES + BORDER_PADDING * 2) + tileX + BORDER_PADDING];
             if (weight < minWeight) {
                minWeight = weight;
                secondMinTileCoordinates = minTileCoordinates;

@@ -53,6 +53,10 @@ declare module "../component-registry" {
    interface ServerComponentRegistry extends RegisterServerComponent<ServerComponentType.transform, typeof TransformComponentArray> {}
 }
 
+declare module "../component-registry" {
+   
+}
+
 // We use this so that a component tries to override the empty array with the same empty
 // array, instead of a different empty array which would cause garbage collection
 const EMPTY_IGNORED_TILE_SPEED_MULTIPLIERS: TileType[] = [];

@@ -15,7 +15,10 @@ import { getServerComponentData, getTransformComponentData } from "../component-
 import { getEntityServerComponentTypes } from "../component-types";
 import { addRenderPartTag } from "../../render-parts/render-part-tags";
 import { registerServerComponentArray } from "../component-registry";
+<<<<<<< HEAD
 import { TextureIndex } from "../../../texture-index";
+=======
+>>>>>>> f7e9e0f95 (oof)
 
 export interface BerryBushComponentData {
    readonly numBerries: number;

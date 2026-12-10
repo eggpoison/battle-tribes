@@ -29,8 +29,11 @@ import { getServerComponentData, getTransformComponentData } from "../component-
 import { getEntityServerComponentTypes } from "../component-types";
 import { addRenderPartTag, getRenderThingByTag, getRenderThingsByTag } from "../../render-parts/render-part-tags";
 import { registerServerComponentArray } from "../component-registry";
+<<<<<<< HEAD
 import { TextureIndex } from "../../../texture-index";
 import ServerComponentArray from "../ServerComponentArray";
+=======
+>>>>>>> f7e9e0f95 (oof)
 
 export interface TribesmanComponentData {
    readonly warpaintType: number | null;

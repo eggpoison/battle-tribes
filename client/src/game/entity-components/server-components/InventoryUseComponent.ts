@@ -30,9 +30,12 @@ import { getRenderThingsByTag } from "../../render-parts/render-part-tags";
 import { setRenderPartShakeAmount } from "../../render-parts/render-part-shake-amounts";
 import { currentSnapshot } from "../../networking/snapshots";
 import { registerServerComponentArray } from "../component-registry";
+<<<<<<< HEAD
 import { TextureIndex } from "../../../texture-index";
 import { TribesmanAIComponentArray } from "./TribesmanAIComponent";
 import { HeldItemComponentArray } from "./HeldItemComponent";
+=======
+>>>>>>> f7e9e0f95 (oof)
 
 export interface LimbInfo {
    selectedItemSlot: number;

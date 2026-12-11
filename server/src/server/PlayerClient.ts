@@ -7,8 +7,8 @@ import { Entity } from "../../../shared/dist/entities.js";
 import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
 import { EntityTickEvent } from "../../../shared/dist/entity-events.js";
 import { Settings } from "../../../shared/dist/settings.js";
-import { Point } from "../../../shared/dist/utils.js";
-import { getRenderChunkIndex } from "../../../shared/dist/render-chunks.js";
+import { clamp, Point } from "../../../shared/dist/utils.js";
+import { getRenderChunkIndex, RenderChunkVars } from "../../../shared/dist/render-chunks.js";
 
 export interface HitData {
    readonly hitEntity: Entity;
@@ -119,10 +119,11 @@ class PlayerClient {
    
    public calculateNearbyRenderChunks(): number[] {
       // @HACK based on the client's definition of a render chunk...
-      const minRenderChunkX = Math.floor(this.minVisibleChunkX / 2);
-      const maxRenderChunkX = Math.floor(this.maxVisibleChunkX / 2);
-      const minRenderChunkY = Math.floor(this.minVisibleChunkY / 2);
-      const maxRenderChunkY = Math.floor(this.maxVisibleChunkY / 2);
+      // Can't go off the visible chunk bounds, cuz that gets clamped in-world.
+      const minRenderChunkX = clamp(Math.floor(this.minVisibleX / Settings.CHUNK_UNITS / 2), -RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION, RenderChunkVars.WORLD_RENDER_CHUNK_SIZE + RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION);
+      const maxRenderChunkX = clamp(Math.floor(this.maxVisibleX / Settings.CHUNK_UNITS / 2), -RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION, RenderChunkVars.WORLD_RENDER_CHUNK_SIZE + RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION);
+      const minRenderChunkY = clamp(Math.floor(this.minVisibleY / Settings.CHUNK_UNITS / 2), -RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION, RenderChunkVars.WORLD_RENDER_CHUNK_SIZE + RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION);
+      const maxRenderChunkY = clamp(Math.floor(this.maxVisibleY / Settings.CHUNK_UNITS / 2), -RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION, RenderChunkVars.WORLD_RENDER_CHUNK_SIZE + RenderChunkVars.RENDER_CHUNK_EDGE_GENERATION);
       
       const chunks: number[] = [];
       for (let renderChunkY = minRenderChunkY; renderChunkY <= maxRenderChunkY; renderChunkY++) {

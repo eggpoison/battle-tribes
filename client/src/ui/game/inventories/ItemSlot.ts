@@ -139,8 +139,15 @@ export function createItemSlot(): HTMLDivElement {
    return itemSlotElem;
 }
 
-export function makeItemSlotInteractable(itemSlotElem: HTMLElement, entity: Entity, inventory: Inventory, itemSlot: number): void {
-   itemSlotElem.onmousedown = e => { onItemSlotMouseDown(e, entity, inventory, itemSlot); };
+export function makeItemSlotInteractable(itemSlotElem: HTMLElement, entity: Entity, inventory: Inventory, itemSlot: number, validItemSpecifier?: (itemType: ItemType) => boolean): void {
+   itemSlotElem.onmousedown = e => {
+      const item = inventory.getItem(itemSlot);
+      if (validItemSpecifier !== undefined && item !== null && !validItemSpecifier(item.type)) {
+         return;
+      }
+      
+      onItemSlotMouseDown(e, entity, inventory, itemSlot);
+   };
    itemSlotElem.onmouseover = () => {
       const item = inventory.itemSlots[itemSlot];
       if (item !== undefined) {

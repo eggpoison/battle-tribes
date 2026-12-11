@@ -1,4 +1,4 @@
-import { EntityConfig } from "../../../components.js";
+import { EntityConfig, LightCreationInfo } from "../../../components.js";
 import { addHitboxToTransformComponent, TransformComponent } from "../../../components/TransformComponent.js";
 import { HealthComponent } from "../../../components/HealthComponent.js";
 import { StatusEffectComponent } from "../../../components/StatusEffectComponent.js";
@@ -16,6 +16,8 @@ import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../../shared/dist
 import { EntityType } from "../../../../../shared/dist/entities.js";
 import { Inventory, InventoryName } from "../../../../../shared/dist/items/items.js";
 import { StatusEffect } from "../../../../../shared/dist/status-effects.js";
+import { createLight } from "../../../lights.js";
+import { Point } from "../../../../../shared/dist/utils.js";
 
 // @Incomplete: Destroy campfire when remaining heat reaches 0
 
@@ -52,6 +54,12 @@ export function createCampfireConfig(x: number, y: number, angle: number, tribe:
    const cookingComponent = new CookingComponent(30);
 
    const campfireComponent = new CampfireComponent();
+      
+   const light = createLight(new Point(0, 0), 1, 2.5, 16, 1, 0.6, 0.35);
+   const lightCreationInfo: LightCreationInfo = {
+      light: light,
+      attachedHitbox: hitbox
+   };
    
    return {
       entityType: EntityType.campfire,
@@ -65,6 +73,6 @@ export function createCampfireConfig(x: number, y: number, angle: number, tribe:
          cookingComponent,
          campfireComponent
       ],
-      lights: []
+      lights: [lightCreationInfo]
    };
 }

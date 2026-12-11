@@ -9,6 +9,7 @@ import { createAnimalStaffOptions, destroyAnimalStaffOptions } from "./game/Anim
 import { createItemsTab, destroyItemsTab } from "./game/dev/tabs/ItemsTab";
 import { createHeldItemElem, destroyHeldItemElem } from "./game/HeldItem";
 import { createBarrelInventory, destroyBarrelInventory } from "./game/inventories/BarrelInventory";
+import { createCookingInventoryMenu, destroyCookingInventoryMenu } from "./game/inventories/CookingInventory";
 import { createHotbar, destroyHotbar } from "./game/inventories/Hotbar";
 import { getInventoryItemSlotElem } from "./game/inventories/Inventory";
 import { closeCraftingMenu, openCraftingMenu } from "./game/menus/CraftingMenu";
@@ -215,17 +216,17 @@ const MENU_RECORD = {
       isAutoClosing: false
    },
    [MenuType.campfireInventory]: {
-      isInventory: false,
-      openFunction: undefined as unknown as () => void, // @Incomplete
-      closeFunction: undefined as unknown as () => void, // @Incomplete
+      isInventory: true,
+      openFunction: createCookingInventoryMenu, // @Incomplete
+      closeFunction: destroyCookingInventoryMenu, // @Incomplete
       isBlocking: true,
       isCloseable: true,
       isAutoClosing: false
    },
    [MenuType.furnaceInventory]: {
-      isInventory: false,
-      openFunction: undefined as unknown as () => void, // @Incomplete
-      closeFunction: undefined as unknown as () => void, // @Incomplete
+      isInventory: true,
+      openFunction: createCookingInventoryMenu, // @Incomplete
+      closeFunction: destroyCookingInventoryMenu, // @Incomplete
       isBlocking: true,
       isCloseable: true,
       isAutoClosing: false

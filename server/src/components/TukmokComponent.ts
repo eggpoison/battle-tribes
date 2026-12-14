@@ -17,13 +17,13 @@ import { getRiderTargetPosition, TamingComponentArray } from "./TamingComponent.
 import { attachHitbox, detachHitbox, TransformComponent, TransformComponentArray } from "./TransformComponent.js";
 import { TribeComponentArray } from "./TribeComponent.js";
 import { getHitboxTethers } from "../tethers.js";
-import { HitboxTag, getBoxCollisionResult } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { ItemType } from "../../../shared/dist/items/items.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, secondsToTicks, distance, angle, Point, getAbsAngleDiff, customTickIntervalHasPassed, randAngle, polarVec2 } from "../../../shared/dist/utils.js";
+import { HitboxTag, getBoxCollisionResult } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { ItemType } from "../../../shared/src/items/items.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randInt, secondsToTicks, distance, angle, Point, getAbsAngleDiff, customTickIntervalHasPassed, randAngle, polarVec2 } from "../../../shared/src/utils.js";
 
 const enum TrunkCombatState {
    active,

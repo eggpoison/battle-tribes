@@ -83,6 +83,7 @@ const onclick = (e: MouseEvent, tech: Tech): void => {
 export function updateTechNodeTransform(node: HTMLElement, tech: Tech, x: number, y: number, zoom: number): void {
    node.style.left = `calc(50% + (${tech.positionX}rem + ${x}px) * ${zoom})`;
    node.style.top = `calc(50% + (${-tech.positionY}rem + ${y}px) * ${zoom})`;
+   node.style.setProperty("--tech-tree-zoom", zoom.toString());
 }
 
 export function createTechNode(tech: Tech, x: number, y: number, zoom: number): HTMLElement {

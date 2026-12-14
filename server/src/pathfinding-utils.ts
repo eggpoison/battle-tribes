@@ -1,4 +1,4 @@
-import { PathfindingSettings } from "../../shared/dist/settings.js";
+import { PathfindingSettings } from "../../shared/src/settings.js";
 
 // @Cleanup: name. should just be pathfindingVars
 export const enum PathfindingServerVars {

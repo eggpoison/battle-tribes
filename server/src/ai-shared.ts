@@ -4,11 +4,11 @@ import { TransformComponent, TransformComponentArray } from "./components/Transf
 import { ProjectileComponentArray } from "./components/ProjectileComponent.js";
 import { getEntityLayer, getEntityType } from "./world.js";
 import { addHitboxAngularAcceleration, applyAccelerationFromGround, getHitboxVelocity, Hitbox, hitboxIsPartOfParent, turnHitboxToAngle } from "./hitboxes.js";
-import { circleCollidesWithBox, CircularBox, RectangularBox, getRectangularBoxTopLeftVertexOffset, boxIsCircular } from "../../shared/dist/boxes.js";
-import { Entity, EntityType } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { getTileIndexIncludingEdges, TileIndex, TileType } from "../../shared/dist/tiles.js";
-import { distance, angle, polarVec2, Point, curveWeight, lerp, rotatePointAroundPoint, _point, clamp, distBetweenPointAndRectangle } from "../../shared/dist/utils.js";
+import { circleCollidesWithBox, CircularBox, RectangularBox, getRectangularBoxTopLeftVertexOffset, boxIsCircular } from "../../shared/src/boxes.js";
+import { Entity, EntityType } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { getTileIndexIncludingEdges, TileIndex, TileType } from "../../shared/src/tiles.js";
+import { distance, angle, polarVec2, Point, curveWeight, lerp, rotatePointAroundPoint, _point, clamp, distBetweenPointAndRectangle } from "../../shared/src/utils.js";
 
 const TURN_CONSTANT = Math.PI * Settings.DT_S;
 const WALL_AVOIDANCE_MULTIPLIER = 1.5;

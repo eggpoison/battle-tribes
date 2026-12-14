@@ -20,14 +20,14 @@ import { KrumblidHibernateAI } from "../../ai/KrumblidHibernateAI.js";
 import { getEntityType } from "../../world.js";
 import { TamingComponent } from "../../components/TamingComponent.js";
 import { registerEntityTamingSpec } from "../../taming-specs.js";
-import { Entity, EntityType } from "../../../../shared/dist/entities.js";
-import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType, HitboxTag, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { getTamingSkill, TamingSkillID } from "../../../../shared/dist/taming.js";
-import { randInt, angle, Point, getAbsAngleDiff } from "../../../../shared/dist/utils.js";
+import { Entity, EntityType } from "../../../../shared/src/entities.js";
+import { Biome } from "../../../../shared/src/biomes.js";
+import { createCircularBox, HitboxCollisionType, HitboxTag, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { getTamingSkill, TamingSkillID } from "../../../../shared/src/taming.js";
+import { randInt, angle, Point, getAbsAngleDiff } from "../../../../shared/src/utils.js";
 
 registerEntityTamingSpec(EntityType.krumblid, {
    maxTamingTier: 2,

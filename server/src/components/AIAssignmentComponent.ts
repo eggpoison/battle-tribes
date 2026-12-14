@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { InventoryName } from "../../../shared/dist/items/items.js";
-import { assert, AIPlanType } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { InventoryName } from "../../../shared/src/items/items.js";
+import { assert, AIPlanType } from "../../../shared/src/utils.js";
 import { throwItem } from "../entities/tribes/tribe-member.js";
 import { goCraftItem, craftGoalIsComplete } from "../entities/tribes/tribesman-ai/tribesman-crafting.js";
 import { goResearchTech, techStudyIsComplete, useItemsInResearch } from "../entities/tribes/tribesman-ai/tribesman-researching.js";

@@ -143,6 +143,8 @@ export const enum ServerComponentType {
    inguYetuksnoglurblidokowflea,
    inguYetuksnoglurblidokowfleaSeekerHead,
    inguYetukLaser,
+   rock,
+   branch
 }
 
 export const ServerComponentTypeString: Record<ServerComponentType, string> = {
@@ -282,6 +284,8 @@ export const ServerComponentTypeString: Record<ServerComponentType, string> = {
    [ServerComponentType.inguYetuksnoglurblidokowflea]: "Ingu-Yetuksnoglurblidokowflea Component",
    [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: "Ingu-Yetuksnoglurblidokowflea Seeker Head Component",
    [ServerComponentType.inguYetukLaser]: "Ingu-Yetuk Laser Component",
+   [ServerComponentType.rock]: "Rock",
+   [ServerComponentType.branch]: "Branch",
 };
 
 export const NUM_COMPONENTS = Object.keys(ServerComponentTypeString).length;

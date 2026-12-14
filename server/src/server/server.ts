@@ -1,9 +1,9 @@
-import { VisibleChunkBounds } from "../../../shared/dist/client-server-types.js";
-import { CowSpecies, Entity, EntityType } from "../../../shared/dist/entities.js";
-import { PacketReader, ClientPacketType } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { TribeType } from "../../../shared/dist/tribes.js";
-import { _point, Point, randInt, rotatePointAroundOrigin } from "../../../shared/dist/utils.js";
+import { VisibleChunkBounds } from "../../../shared/src/client-server-types.js";
+import { CowSpecies, Entity, EntityType } from "../../../shared/src/entities.js";
+import { PacketReader, ClientPacketType } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { TribeType } from "../../../shared/src/tribes.js";
+import { _point, Point, randInt, rotatePointAroundOrigin } from "../../../shared/src/utils.js";
 import WebSocket, { WebSocketServer } from "ws";
 import { runSpawnAttempt, spawnInitialEntities } from "../entity-spawning.js";
 import Tribe from "../Tribe.js";
@@ -14,7 +14,7 @@ import { broadcastSimulationStatus, createGameDataPacket } from "./packet-sendin
 import PlayerClient from "./PlayerClient.js";
 import { addPlayerClient, generatePlayerSpawnPosition, getPlayerClients, handlePlayerDisconnect, processCommandPacket, resetDirtyEntities } from "./player-clients.js";
 import { createPlayerConfig } from "../entities/tribes/player.js";
-import { processAcquireTamingSkillPacket, processActivatePacket, processAnimalStaffFollowCommandPacket, processAscendPacket, processEndEntityInteractionPacket, processCompleteTamingTierPacket, processDeactivatePacket, processDevChangeTribeTypePacket, processDevCreateTribePacket, processDevGiveItemPacket, processDevGiveTitlePacket, processDevRemoveTitlePacket, processDevSetViewedSpawnDistribution, processDismountCarrySlotPacket, processEntitySummonPacket, processForceAcquireTamingSkillPacket, processForceCompleteTamingTierPacket, processForceUnlockTechPacket, processItemDropPacket, processItemPickupPacket, processItemReleasePacket, processItemTransferPacket, processModifyBuildingPacket, processMountCarrySlotPacket, processStartEntityInteractionPacket, processPickUpEntityPacket, processPlaceBlueprintPacket, processPlayerAttackPacket, processPlayerCraftingPacket, processPlayerDataPacket, processRecruitTribesmanPacket, processRenameAnimalPacket, processRespawnPacket, processRespondToTitleOfferPacket, processSelectTechPacket, processSetAttackTargetPacket, processSetAutogiveBaseResourcesPacket, processSetCarryTargetPacket, processSetDebugEntityPacket, processSetMoveTargetPositionPacket, processSetSignMessagePacket, processSetSpectatingPositionPacket, processSpectateEntityPacket, processStartItemUsePacket, processStopItemUsePacket, processStructureInteractPacket, processStructureUninteractPacket, processSyncRequestPacket, processTechStudyPacket, processTechUnlockPacket, processToggleSimulationPacket, processTPToEntityPacket, processUseItemPacket, receiveChatMessagePacket, receiveSelectRiderDepositLocation } from "./packet-receiving.js";
+import { processAcquireTamingSkillPacket, processActivatePacket, processAnimalStaffFollowCommandPacket, processAscendPacket, processEndEntityInteractionPacket, processCompleteTamingTierPacket, processDeactivatePacket, processDevChangeTribeTypePacket, processDevCreateTribePacket, processDevGiveItemPacket, processDevGiveTitlePacket, processDevRemoveTitlePacket, processDevSetViewedSpawnDistribution, processDismountCarrySlotPacket, processEntitySummonPacket, processForceAcquireTamingSkillPacket, processForceCompleteTamingTierPacket, processForceUnlockTechPacket, processItemDropPacket, processItemPickupPacket, processItemReleasePacket, processItemTransferPacket, processModifyBuildingPacket, processMountCarrySlotPacket, processStartEntityInteractionPacket, processPickUpEntityPacket, processPlaceBlueprintPacket, processPlayerAttackPacket, processPlayerCraftingPacket, processPlayerDataPacket, processRecruitTribesmanPacket, processRenameAnimalPacket, processRespawnPacket, processRespondToTitleOfferPacket, processSelectTechPacket, processSetAttackTargetPacket, processSetAutogiveBaseResourcesPacket, processSetCarryTargetPacket, processSetDebugEntityPacket, processSetMoveTargetPositionPacket, processSetSignMessagePacket, processSetSpectatingPositionPacket, processSpectateEntityPacket, processStartItemUsePacket, processStopItemUsePacket, processStructureInteractPacket, processStructureUninteractPacket, processSyncRequestPacket, processTechStudyPacket, processTechUnlockPacket, processToggleSimulationPacket, processTPToEntityPacket, processUseItemPacket, receiveChatMessagePacket, receiveSelectRiderDepositLocation, processPickupEntityPacket } from "./packet-receiving.js";
 import { SpikesComponentArray } from "../components/SpikesComponent.js";
 import { TribeComponentArray } from "../components/TribeComponent.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";
@@ -280,6 +280,7 @@ class GameServer {
                case ClientPacketType.terminalCommand:               processCommandPacket(playerClient, reader); break;
                case ClientPacketType.startEntityInteraction:        processStartEntityInteractionPacket(playerClient, reader); break;
                case ClientPacketType.endEntityInteraction:          processEndEntityInteractionPacket(playerClient, reader); break;
+               case ClientPacketType.pickupEntity:                  processPickupEntityPacket(playerClient, reader);
                default: {
                   console.log("Unknown packet type: " + packetType);
                }

@@ -10,7 +10,7 @@ import Chunk from "../../Chunk";
 import { EntityComponentData, getCurrentLayer, getEntityAgeTicks, getEntityLayer, getEntityRenderObject, getEntityType, setEntityLayer, surfaceLayer, undergroundLayer } from "../../world";
 import ServerComponentArray from "../ServerComponentArray";
 import { playerInstance } from "../../player";
-import { getDistanceFromPointToHitboxIncludingChildren, getHitboxByLocalID, getHitboxTile, getHitboxTileIndex, getHitboxVelocity, getRandomPositionInBox, getRootHitbox, Hitbox, hitboxIsPartOfParent, setHitboxVelocity, setHitboxVelocityX, setHitboxVelocityY, translateHitbox } from "../../hitboxes";
+import { getDistanceFromPointToHitboxIncludingChildren, getHitboxByLocalID, getHitboxTile, getHitboxTileIndex, getHitboxTotalMassIncludingChildren, getHitboxVelocity, getRandomPositionInBox, getRootHitbox, Hitbox, hitboxIsPartOfParent, setHitboxVelocity, setHitboxVelocityX, setHitboxVelocityY, translateHitbox } from "../../hitboxes";
 import Particle from "../../Particle";
 import { createWaterSplashParticle } from "../../particles";
 import { addTexturedParticleToBufferContainer, lowTexturedParticles, ParticleRenderLayer } from "../../rendering/webgl/particle-rendering";
@@ -859,4 +859,13 @@ export function changeEntityLayer(entity: Entity, newLayer: Layer): void {
    }
 
    setEntityLayer(entity, newLayer);
+}
+
+
+export function calculateEntityTotalMass(transformComponent: TransformComponent): number {
+   let totalMass = 0;
+   for (const hitbox of transformComponent.hitboxes) {
+      totalMass += getHitboxTotalMassIncludingChildren(hitbox);
+   }
+   return totalMass;
 }

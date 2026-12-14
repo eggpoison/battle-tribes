@@ -10,11 +10,11 @@ import { VirtualStructure } from "../../tribesman-ai/building-plans/TribeBuildin
 import { createLight } from "../../lights.js";
 import { createHitbox, setHitboxIsStatic } from "../../hitboxes.js";
 import { StructureConnection } from "../../structure-placement.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
-import { Point } from "../../../../shared/dist/utils.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
+import { Point } from "../../../../shared/src/utils.js";
 
 export function createSlurbTorchConfig(x: number, y: number, rotation: number, tribe: Tribe, connections: StructureConnection[], virtualStructure: VirtualStructure | null): EntityConfig {
    const transformComponent = new TransformComponent();

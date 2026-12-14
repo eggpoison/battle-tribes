@@ -1,4 +1,4 @@
-import { DeathInfo, Entity, DamageSource } from "../../shared/dist/entities.js";
+import { DeathInfo, Entity, DamageSource } from "../../shared/src/entities.js";
 import { PlayerComponentArray } from "./components/PlayerComponent.js";
 
 // @Cleanup: don't use singletons!

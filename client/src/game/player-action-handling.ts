@@ -49,6 +49,8 @@ import { getEntityServerComponentTypes, getServerComponentData } from "./entity-
 import { getPlayerInputVector, playerIsLightspeed } from "./event-handling";
 import { Hotbar_updateSelectedItemSlot } from "../ui/game/inventories/Hotbar";
 import { ServerComponentData } from "./entity-components/component-registry";
+import { getMenu, menuIsOpen, MenuType } from "../ui/menus";
+import { moveTechTree } from "../ui/game/tech-tree/TechTree";
 
 export interface ItemRestTime {
    remainingTimeTicks: number;
@@ -888,10 +890,14 @@ const updateNonSpectatorMovement = (moveDirection: Point): void => {
 export function updatePlayerMovement(): void {
    const moveDirection = getPlayerInputVector();
    if (moveDirection.isNonZero()) {
-      if (isSpectating) {
-         updateSpectatorMovement(moveDirection);
+      if (menuIsOpen(getMenu(MenuType.techTree))) {
+         moveTechTree(-moveDirection.x, moveDirection.y);
       } else {
-         updateNonSpectatorMovement(moveDirection);
+         if (isSpectating) {
+            updateSpectatorMovement(moveDirection);
+         } else {
+            updateNonSpectatorMovement(moveDirection);
+         }
       }
    }
 }

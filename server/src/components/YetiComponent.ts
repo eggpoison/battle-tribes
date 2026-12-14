@@ -1,4 +1,4 @@
-import { Bytes } from "../../../shared/dist/constants.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import { SnowThrowStage, YETI_SNOW_THROW_COOLDOWN } from "../entities/mobs/yeti.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { TransformComponentArray } from "./TransformComponent.js";
@@ -16,18 +16,18 @@ import { applyAbsoluteKnockback, applyKnockback, getBoxTile, Hitbox, addHitboxVe
 import { entitiesAreColliding, CollisionVars } from "../collision-detection.js";
 import { registerEntityTickEvent } from "../server/player-clients.js";
 import { getConfigTransformComponent } from "../components.js";
-import { Biome } from "../../../shared/dist/biomes.js";
-import { HitboxTag } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { ItemType } from "../../../shared/dist/items/items.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { TribeType } from "../../../shared/dist/tribes.js";
-import { UtilVar, randItem, randFloat, randAngle, polarVec2, angle, distance, Point } from "../../../shared/dist/utils.js";
-import { TileIndex, getTileIndexIncludingEdges, getTileX, getTileY, tileIsInWorld } from "../../../shared/dist/tiles.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { HitboxTag } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { ItemType } from "../../../shared/src/items/items.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { TribeType } from "../../../shared/src/tribes.js";
+import { UtilVar, randItem, randFloat, randAngle, polarVec2, angle, distance, Point } from "../../../shared/src/utils.js";
+import { TileIndex, getTileIndexIncludingEdges, getTileX, getTileY, tileIsInWorld } from "../../../shared/src/tiles.js";
 
 const enum Vars {
    SMALL_SNOWBALL_THROW_SPEED_MIN = 550,

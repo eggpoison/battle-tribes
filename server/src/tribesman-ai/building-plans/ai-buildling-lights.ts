@@ -1,7 +1,7 @@
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { LightLevelVar } from "../../../../shared/dist/light-levels.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { distance, assert } from "../../../../shared/dist/utils.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { LightLevelVar } from "../../../../shared/src/light-levels.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { distance, assert } from "../../../../shared/src/utils.js";
 import { createSlurbTorchConfig } from "../../entities/structures/slurb-torch.js";
 import Layer from "../../Layer.js";
 import { calculateLightRangeNodes, getLightIntensityAtNode, getLightLevelNode } from "../../lights.js";

@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { Settings } from "../../../shared/dist/settings.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { Settings } from "../../../shared/src/settings.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { damageEntity } from "./HealthComponent.js";
 import { getRandomPositionInBox, TransformComponentArray } from "./TransformComponent.js";

@@ -1,9 +1,9 @@
-import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../../../shared/dist/entities.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { angle, polarVec2, getAbsAngleDiff } from "../../../../shared/dist/utils.js";
+import { Biome } from "../../../../shared/src/biomes.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { Entity, EntityType } from "../../../../shared/src/entities.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { angle, polarVec2, getAbsAngleDiff } from "../../../../shared/src/utils.js";
 import { turnToPosition } from "../../ai-shared.js";
 import { DustfleaHibernateAI } from "../../ai/DustfleaHibernateAI.js";
 import { EscapeAI } from "../../ai/EscapeAI.js";

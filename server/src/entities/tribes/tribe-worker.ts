@@ -1,9 +1,9 @@
-import { LimbConfiguration, RESTING_LIMB_STATES } from "../../../../shared/dist/attack-patterns.js";
-import { createCircularBox, HitboxCollisionType, CircularBox, HitboxTag } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../../../shared/dist/entities.js";
-import { TribeType, TRIBE_INFO_RECORD } from "../../../../shared/dist/tribes.js";
-import { polarVec2, rotatePoint } from "../../../../shared/dist/utils.js";
+import { LimbConfiguration, RESTING_LIMB_STATES } from "../../../../shared/src/attack-patterns.js";
+import { createCircularBox, HitboxCollisionType, CircularBox, HitboxTag } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { Entity, EntityType } from "../../../../shared/src/entities.js";
+import { TribeType, TRIBE_INFO_RECORD } from "../../../../shared/src/tribes.js";
+import { polarVec2, rotatePoint } from "../../../../shared/src/utils.js";
 import Tribe from "../../Tribe.js";
 import { TribesmanAIComponent } from "../../components/TribesmanAIComponent.js";
 import { TribeComponent } from "../../components/TribeComponent.js";

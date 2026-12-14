@@ -3,10 +3,10 @@ import Layer from "./Layer.js";
 import PlayerClient from "./server/PlayerClient.js";
 import { getGameTicks, layers } from "./world.js";
 import { registerCollapseTickEvent } from "./server/player-clients.js";
-import { EntityTickEvent, EntityTickEventType } from "../../shared/dist/entity-events.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { getSubtileX, getSubtileY, subtileIsInWorldIncludingEdges, getSubtileIndex, SubtileType } from "../../shared/dist/subtiles.js";
-import { customTickIntervalHasPassed, distance } from "../../shared/dist/utils.js";
+import { EntityTickEvent, EntityTickEventType } from "../../shared/src/entity-events.js";
+import { Settings } from "../../shared/src/settings.js";
+import { getSubtileX, getSubtileY, subtileIsInWorldIncludingEdges, getSubtileIndex, SubtileType } from "../../shared/src/subtiles.js";
+import { customTickIntervalHasPassed, distance } from "../../shared/src/utils.js";
 
 const enum Vars {
    MAX_SUPPORT = 100,

@@ -1,4 +1,4 @@
-import { Bytes } from "../../../shared/dist/constants.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import PlayerClient from "./PlayerClient.js";
 import Layer from "../Layer.js";
 import { getCurrentLimbState, getHeldItem, getHeldItemEntity, getLimbConfiguration, InventoryUseComponentArray, setLimbActions } from "../components/InventoryUseComponent.js";
@@ -11,7 +11,7 @@ import { beginSwing } from "../entities/tribes/limb-use.js";
 import { InventoryComponentArray, getInventory, addItemToInventory, addItemToSlot, consumeItemFromSlot, consumeItemTypeFromInventory, craftRecipe, inventoryComponentCanAffordRecipe, addItem, isRoomForItem } from "../components/InventoryComponent.js";
 import { generatePlayerSpawnPosition, getPlayerClients, registerDirtyEntity, registerPlayerDroppedItemPickup } from "./player-clients.js";
 import { createItem } from "../items.js";
-import { createEntity, destroyEntity, entityExists, getEntityLayer, getEntityType, getTribe, surfaceLayer, undergroundLayer } from "../world.js";
+import { createEntity, destroyEntity, entityExists, freezeEntity, getEntityLayer, getEntityType, getTribe, surfaceLayer, undergroundLayer } from "../world.js";
 import { createCowConfig } from "../entities/mobs/cow.js";
 import { SERVER } from "./server.js";
 import { EntityConfig } from "../components.js";
@@ -34,20 +34,20 @@ import Tribe from "../Tribe.js";
 import { broadcastSimulationStatus, createSyncGameDataPacket } from "./packet-sending.js";
 import { BarrelComponentArray } from "../components/BarrelComponent.js";
 import { HeldItemComponentArray } from "../components/HeldItemComponent.js";
-import { copyLimbState, SHIELD_BLOCKING_LIMB_STATE, BLOCKING_LIMB_STATE, RESTING_LIMB_STATES } from "../../../shared/dist/attack-patterns.js";
-import { updateBox } from "../../../shared/dist/boxes.js";
-import { BlueprintType, BuildingMaterial, MATERIAL_TO_ITEM_MAP } from "../../../shared/dist/components.js";
-import { LimbAction, EntityType, Entity } from "../../../shared/dist/entities.js";
-import { CRAFTING_RECIPES, ItemRequirements } from "../../../shared/dist/items/crafting-recipes.js";
-import { InventoryName, ItemType, getItemAttackInfo, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo, ConsumableItemCategory, BowItemInfo } from "../../../shared/dist/items/items.js";
-import { PacketReader, Packet, ServerPacketType, getStringLengthBytes } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { TamingTier, TamingSkillID, getTamingSkill } from "../../../shared/dist/taming.js";
-import { TileType } from "../../../shared/dist/tiles.js";
-import { TribesmanTitle } from "../../../shared/dist/titles.js";
-import { TribeType } from "../../../shared/dist/tribes.js";
-import { Point, randAngle, assert, angle } from "../../../shared/dist/utils.js";
-import { Tech, TechID, getTechByID } from "../../../shared/dist/techs.js";
+import { copyLimbState, SHIELD_BLOCKING_LIMB_STATE, BLOCKING_LIMB_STATE, RESTING_LIMB_STATES } from "../../../shared/src/attack-patterns.js";
+import { updateBox } from "../../../shared/src/boxes.js";
+import { BlueprintType, BuildingMaterial, MATERIAL_TO_ITEM_MAP } from "../../../shared/src/components.js";
+import { LimbAction, EntityType, Entity } from "../../../shared/src/entities.js";
+import { CRAFTING_RECIPES, ItemRequirements } from "../../../shared/src/items/crafting-recipes.js";
+import { InventoryName, ItemType, getItemAttackInfo, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo, ConsumableItemCategory, BowItemInfo } from "../../../shared/src/items/items.js";
+import { PacketReader, Packet, ServerPacketType, getStringLengthBytes } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { TamingTier, TamingSkillID, getTamingSkill } from "../../../shared/src/taming.js";
+import { TileType } from "../../../shared/src/tiles.js";
+import { TribesmanTitle } from "../../../shared/src/titles.js";
+import { TribeType } from "../../../shared/src/tribes.js";
+import { Point, randAngle, assert, angle } from "../../../shared/src/utils.js";
+import { Tech, TechID, getTechByID } from "../../../shared/src/techs.js";
 
 // @Speed: would be much faster in many-spectator cases if spectators instead sent their own kind of packets with only the things they need set
 export function processPlayerDataPacket(playerClient: PlayerClient, reader: PacketReader): void {
@@ -1222,4 +1222,9 @@ export function processSetDebugEntityPacket(reader: PacketReader): void {
    const entity: Entity = reader.readNumber();
    // @Cleanup: shouldn't be in the server!
    SERVER.setTrackedGameObject(entity);
+}
+
+export function processPickupEntityPacket(playerClient: PlayerClient, reader: PacketReader): void {
+   const entity = reader.readNumber();
+   freezeEntity(entity);
 }

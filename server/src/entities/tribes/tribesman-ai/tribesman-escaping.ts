@@ -5,8 +5,8 @@ import { TransformComponentArray } from "../../../components/TransformComponent.
 import { AIHelperComponentArray } from "../../../components/AIHelperComponent.js";
 import { applyAccelerationFromGround, turnHitboxToAngle } from "../../../hitboxes.js";
 import { clearPathfinding } from "../../../components/AIPathfindingComponent.js";
-import { EntityType, EntityTypeString, Entity } from "../../../../../shared/dist/entities.js";
-import { distance, angle, polarVec2 } from "../../../../../shared/dist/utils.js";
+import { EntityType, EntityTypeString, Entity } from "../../../../../shared/src/entities.js";
+import { distance, angle, polarVec2 } from "../../../../../shared/src/utils.js";
 
 export function tribeMemberShouldEscape(entityType: EntityType, healthComponent: HealthComponent): boolean {
    const remainingHealthRatio = healthComponent.health / healthComponent.maxHealth;

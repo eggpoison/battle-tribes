@@ -1,6 +1,7 @@
-import { ServerComponentType } from "../../../../shared/src/components";
+import { NUM_COMPONENTS, ServerComponentType } from "../../../../shared/src/components";
 import { EntityType } from "../../../../shared/src/entities";
 import { PacketReader } from "../../../../shared/src/packets";
+import { assert } from "../../../../shared/src/utils";
 import { ClientComponentType } from "./client-component-types";
 import { ClientComponentData, ComponentArray, getClientComponentArray, getServerComponentArray, ServerComponentArrayByType, ServerComponentData } from "./component-registry";
 import { TransformComponentData } from "./server-components/TransformComponent";
@@ -252,7 +253,13 @@ const ENTITY_CLIENT_COMPONENT_TYPES = [
    [],
    // inguYetukLaser
    [],
+   // rock
+   [],
+   // branch
+   [],
 ] as const satisfies ClientComponentType[][];
+// @INCOMPLETE
+// assert(ENTITY_CLIENT_COMPONENT_TYPES.length === NUM_COMPONENTS)
 
 // @Cleanup: name
 type LesserMap<T extends readonly ClientComponentType[]> = {

@@ -1,7 +1,7 @@
-import { HitboxTag, createCircularBox, HitboxCollisionType, setBoxPivotType, PivotPointType, createRectangularBox } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { Point, polarVec2 } from "../../../../shared/dist/utils.js";
+import { HitboxTag, createCircularBox, HitboxCollisionType, setBoxPivotType, PivotPointType, createRectangularBox } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { Point, polarVec2 } from "../../../../shared/src/utils.js";
 import { EntityConfig } from "../../components.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { InguYetuksnoglurblidokowfleaSeekerHeadComponent } from "../../components/InguYetuksnoglurblidokowfleaSeekerHeadComponent.js";

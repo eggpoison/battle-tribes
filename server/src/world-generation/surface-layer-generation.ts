@@ -1,10 +1,10 @@
-import { Settings } from "../../../shared/dist/settings.js";
-import { smoothstep, lerp, randInt, Point } from "../../../shared/dist/utils.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { EntityType, TreeSize } from "../../../shared/dist/entities.js";
-import { Biome } from "../../../shared/dist/biomes.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../../shared/dist/tiles.js";
-import { TribeType } from "../../../shared/dist/tribes.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { smoothstep, lerp, randInt, Point } from "../../../shared/src/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { EntityType, TreeSize } from "../../../shared/src/entities.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../../shared/src/tiles.js";
+import { TribeType } from "../../../shared/src/tribes.js";
 import { generateOctavePerlinNoise, generatePerlinNoise, generatePointPerlinNoise } from "../perlin-noise.js";
 import BIOME_GENERATION_INFO, { BiomeGenerationInfo, BiomeSpawnRequirements, TileGenerationInfo } from "./terrain-generation-info.js";
 import { WaterTileGenerationInfo, generateRiverFeatures, generateRiverTiles } from "./river-generation.js";
@@ -51,6 +51,8 @@ import { createDustfleaConfig } from "../entities/desert/dustflea.js";
 import { createKrumblidConfig } from "../entities/mobs/krumblid.js";
 import { createOkrenConfig } from "../entities/desert/okren.js";
 import { getEntityComponentTypes } from "../entity-component-types.js";
+import { createRockConfig } from "../entities/plains/rock.js";
+import { createBranchConfig } from "../entities/plains/branch.js";
 
 const enum Vars {
    TRIBESMAN_SPAWN_EXCLUSION_RANGE = 1200
@@ -534,6 +536,36 @@ export function generateSurfaceTerrain(depth: number): Layer {
       doStrictTileTypeCheck: false,
       createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
          return [createTreeConfig(x, y, angle, Math.random() > 1/3 ? TreeSize.large : TreeSize.small)];
+      }
+   });
+   registerNewSpawnInfo({
+      entityTypes: [EntityType.rock],
+      layer: surfaceLayer,
+      spawnRate: 0.013,
+      biome: Biome.grasslands,
+      tileTypes: [TileType.grass],
+      onlySpawnsInNight: false,
+      minSpawnDistance: 75,
+      spawnDistribution: createRawSpawnDistribution(8, 0.02),
+      balanceSpawnDistribution: true,
+      doStrictTileTypeCheck: false,
+      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+         return [createRockConfig(x, y, angle)];
+      }
+   });
+   registerNewSpawnInfo({
+      entityTypes: [EntityType.branch],
+      layer: surfaceLayer,
+      spawnRate: 0.013,
+      biome: Biome.grasslands,
+      tileTypes: [TileType.grass],
+      onlySpawnsInNight: false,
+      minSpawnDistance: 75,
+      spawnDistribution: createRawSpawnDistribution(8, 0.02),
+      balanceSpawnDistribution: true,
+      doStrictTileTypeCheck: false,
+      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+         return [createBranchConfig(x, y, angle)];
       }
    });
    // @TEMPORARY cuz they're messing up my shot!!!!

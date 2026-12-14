@@ -1,8 +1,8 @@
-import { assertBoxIsCircular } from "../../../shared/dist/boxes.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { angle, getAbsAngleDiff, distance, Point } from "../../../shared/dist/utils.js";
+import { assertBoxIsCircular } from "../../../shared/src/boxes.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { angle, getAbsAngleDiff, distance, Point } from "../../../shared/src/utils.js";
 import { getDistanceFromPointToHitbox } from "../ai-shared.js";
 import { entitiesAreColliding, CollisionVars } from "../collision-detection.js";
 import { AIHelperComponent, AIType } from "../components/AIHelperComponent.js";

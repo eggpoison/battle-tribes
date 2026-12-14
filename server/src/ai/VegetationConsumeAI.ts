@@ -1,8 +1,8 @@
-import { CircularBox, assertBoxIsCircular } from "../../../shared/dist/boxes.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { PathfindingSettings, Settings } from "../../../shared/dist/settings.js";
-import { distance, Point } from "../../../shared/dist/utils.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
+import { CircularBox, assertBoxIsCircular } from "../../../shared/src/boxes.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { PathfindingSettings, Settings } from "../../../shared/src/settings.js";
+import { distance, Point } from "../../../shared/src/utils.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
 import { CollisionVars, entitiesAreColliding } from "../collision-detection.js";
 import { AIHelperComponent, AIType } from "../components/AIHelperComponent.js";
 import { HealthComponentArray, damageEntity } from "../components/HealthComponent.js";

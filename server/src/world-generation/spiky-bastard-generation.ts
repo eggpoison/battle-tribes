@@ -1,7 +1,7 @@
-import { Settings } from "../../../shared/dist/settings.js";
-import { getSubtileIndex, subtileIsInWorldIncludingEdges, SubtileType } from "../../../shared/dist/subtiles.js";
-import { randSign, angle } from "../../../shared/dist/utils.js";
-import { getTileIndexIncludingEdges } from "../../../shared/dist/tiles.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { getSubtileIndex, subtileIsInWorldIncludingEdges, SubtileType } from "../../../shared/src/subtiles.js";
+import { randSign, angle } from "../../../shared/src/utils.js";
+import { getTileIndexIncludingEdges } from "../../../shared/src/tiles.js";
 import { createSpikyBastardConfig } from "../entities/spiky-bastard.js";
 import Layer from "../Layer.js";
 import { generatePerlinNoise } from "../perlin-noise.js";

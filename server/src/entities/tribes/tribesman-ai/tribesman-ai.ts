@@ -1,9 +1,9 @@
-import { TribesmanAIType } from "../../../../../shared/dist/components.js";
-import { Entity, EntityType, LimbAction } from "../../../../../shared/dist/entities.js";
-import { InventoryName, Item, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo } from "../../../../../shared/dist/items/items.js";
-import { Settings, PathfindingSettings } from "../../../../../shared/dist/settings.js";
-import { distance, polarVec2, angle, getAbsAngleDiff } from "../../../../../shared/dist/utils.js";
-import { getTechByID } from "../../../../../shared/dist/techs.js";
+import { TribesmanAIType } from "../../../../../shared/src/components.js";
+import { Entity, EntityType, LimbAction } from "../../../../../shared/src/entities.js";
+import { InventoryName, Item, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo } from "../../../../../shared/src/items/items.js";
+import { Settings, PathfindingSettings } from "../../../../../shared/src/settings.js";
+import { distance, polarVec2, angle, getAbsAngleDiff } from "../../../../../shared/src/utils.js";
+import { getTechByID } from "../../../../../shared/src/techs.js";
 import { willStopAtDesiredDistance, getDistanceFromPointToEntity, getClosestAccessibleEntity } from "../../../ai-shared.js";
 import { HealthComponentArray } from "../../../components/HealthComponent.js";
 import { getInventory, addItemToInventory, consumeItemFromSlot, inventoryIsFull, InventoryComponentArray, hasInventory } from "../../../components/InventoryComponent.js";

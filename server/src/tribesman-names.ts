@@ -1,6 +1,6 @@
-import { TribesmanTitle } from "../../shared/dist/titles.js";
-import { TribeType } from "../../shared/dist/tribes.js";
-import { randItem } from "../../shared/dist/utils.js";
+import { TribesmanTitle } from "../../shared/src/titles.js";
+import { TribeType } from "../../shared/src/tribes.js";
+import { randItem } from "../../shared/src/utils.js";
 import { TribeMemberComponentArray } from "./components/TribeMemberComponent.js";
 import Tribe from "./Tribe.js";
 

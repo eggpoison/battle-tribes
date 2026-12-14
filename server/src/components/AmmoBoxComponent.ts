@@ -1,8 +1,8 @@
-import { TurretAmmoType, ServerComponentType, TurretEntityType, TURRET_AMMO_TYPES, AMMO_INFO_RECORD } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { ItemType, InventoryName } from "../../../shared/dist/items/items.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Bytes } from "../../../shared/dist/constants.js";
+import { TurretAmmoType, ServerComponentType, TurretEntityType, TURRET_AMMO_TYPES, AMMO_INFO_RECORD } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { ItemType, InventoryName } from "../../../shared/src/items/items.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { consumeItemTypeFromInventory, getFirstOccupiedItemSlotInInventory, getInventory, InventoryComponentArray } from "./InventoryComponent.js";
 import { getEntityType } from "../world.js";

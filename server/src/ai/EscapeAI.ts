@@ -1,9 +1,9 @@
 import { AttackingEntitiesComponentArray } from "../components/AttackingEntitiesComponent.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";
 import { AIHelperComponent, AIHelperComponentArray, AIType } from "../components/AIHelperComponent.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { Point, distance } from "../../../shared/dist/utils.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { Point, distance } from "../../../shared/src/utils.js";
 
 export type ExtraEscapeCondition = (entity: Entity, escapeTarget: Entity) => boolean;
 

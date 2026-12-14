@@ -6,11 +6,11 @@ import { StatusEffectComponent } from "../../components/StatusEffectComponent.js
 import { LootComponent, registerEntityLootOnHit } from "../../components/LootComponent.js";
 import { registerDirtyEntity } from "../../server/player-clients.js";
 import { createHitbox, setHitboxIsStatic } from "../../hitboxes.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType, Entity } from "../../../../shared/dist/entities.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType, Entity } from "../../../../shared/src/entities.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
 
 registerEntityLootOnHit(EntityType.berryBush, {
    itemType: ItemType.berry,

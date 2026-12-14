@@ -11,14 +11,14 @@ import { createRawSpawnDistribution, registerNewSpawnInfo, SpawnDistribution } f
 import { EntityConfig, getConfigComponent } from "../components.js";
 import { createMossConfig } from "../entities/moss.js";
 import { getEntityComponentTypes } from "../entity-component-types.js";
-import { Biome } from "../../../shared/dist/biomes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { EntityType } from "../../../shared/dist/entities.js";
-import { LightLevelVar } from "../../../shared/dist/light-levels.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { getSubtileIndex, SubtileType } from "../../../shared/dist/subtiles.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, TileType } from "../../../shared/dist/tiles.js";
-import { distance, smoothstep, assert, clampToBoardDimensions, lerp, randFloat, randInt, Point } from "../../../shared/dist/utils.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { EntityType } from "../../../shared/src/entities.js";
+import { LightLevelVar } from "../../../shared/src/light-levels.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { getSubtileIndex, SubtileType } from "../../../shared/src/subtiles.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, TileType } from "../../../shared/src/tiles.js";
+import { distance, smoothstep, assert, clampToBoardDimensions, lerp, randFloat, randInt, Point } from "../../../shared/src/utils.js";
 import { createGlurbConfig } from "../entities/mobs/glurb.js";
 
 const enum Vars {

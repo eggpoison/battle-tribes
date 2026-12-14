@@ -1,7 +1,7 @@
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, distance, Point, angle, polarVec2, randFloat } from "../../../shared/dist/utils.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randInt, distance, Point, angle, polarVec2, randFloat } from "../../../shared/src/utils.js";
 import { getDistanceFromPointToEntity } from "../ai-shared.js";
 import { createEntityConfigAttachInfo, getConfigTransformComponent } from "../components.js";
 import { AIHelperComponent, AIType } from "../components/AIHelperComponent.js";

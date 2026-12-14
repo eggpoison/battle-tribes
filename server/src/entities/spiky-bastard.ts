@@ -4,10 +4,10 @@ import { HealthComponent } from "../components/HealthComponent.js";
 import { StatusEffectComponent } from "../components/StatusEffectComponent.js";
 import { SpikyBastardComponent } from "../components/SpikyBastardComponent.js";
 import { createHitbox, setHitboxIsStatic } from "../hitboxes.js";
-import { createRectangularBox, HitboxCollisionType } from "../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../shared/dist/collision.js";
-import { EntityType } from "../../../shared/dist/entities.js";
-import { StatusEffect } from "../../../shared/dist/status-effects.js";
+import { createRectangularBox, HitboxCollisionType } from "../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../shared/src/collision.js";
+import { EntityType } from "../../../shared/src/entities.js";
+import { StatusEffect } from "../../../shared/src/status-effects.js";
    
 export function createSpikyBastardConfig(x: number, y: number, angle: number): EntityConfig {
    const transformComponent = new TransformComponent();

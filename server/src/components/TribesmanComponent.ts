@@ -1,13 +1,13 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Bytes } from "../../../shared/dist/constants.js";
-import { EntityType, Entity, LimbAction } from "../../../shared/dist/entities.js";
-import { ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo, InventoryName, BackpackItemInfo, ItemType } from "../../../shared/dist/items/items.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { TileType } from "../../../shared/dist/tiles.js";
-import { TitleGenerationInfo, TribesmanTitle, TRIBESMAN_TITLE_RECORD } from "../../../shared/dist/titles.js";
-import { TribeType } from "../../../shared/dist/tribes.js";
-import { randInt } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Bytes } from "../../../shared/src/constants.js";
+import { EntityType, Entity, LimbAction } from "../../../shared/src/entities.js";
+import { ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo, InventoryName, BackpackItemInfo, ItemType } from "../../../shared/src/items/items.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { TileType } from "../../../shared/src/tiles.js";
+import { TitleGenerationInfo, TribesmanTitle, TRIBESMAN_TITLE_RECORD } from "../../../shared/src/titles.js";
+import { TribeType } from "../../../shared/src/tribes.js";
+import { randInt } from "../../../shared/src/utils.js";
 import { EntityConfig, getConfigComponent } from "../components.js";
 import { onFishLeaderHurt } from "../entities/mobs/fish.js";
 import { useItem } from "../entities/tribes/tribe-member.js";
@@ -70,11 +70,8 @@ function onInitialise(config: EntityConfig): void {
       tribesmanComponent.warPaintType = null;
    }
    
-   // 
    // Create inventories
-   // 
-
-   addHumanoidInventories(inventoryComponent, inventoryUseComponent, config.entityType, tribeComponent);
+   addHumanoidInventories(inventoryComponent, inventoryUseComponent, config.entityType);
 }
 
 function getDataLength(entity: Entity): number {

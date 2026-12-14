@@ -1,7 +1,7 @@
-import { boxIsWithinRange } from "../../shared/dist/boxes.js";
-import { Entity } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { distance, positionIsInWorld } from "../../shared/dist/utils.js";
+import { boxIsWithinRange } from "../../shared/src/boxes.js";
+import { Entity } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { distance, positionIsInWorld } from "../../shared/src/utils.js";
 import { TransformComponentArray } from "./components/TransformComponent.js";
 import Layer from "./Layer.js";
 

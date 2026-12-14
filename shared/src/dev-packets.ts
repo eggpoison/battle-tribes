@@ -138,6 +138,8 @@ const SUMMON_DATA_RECORD = {
    [ServerComponentType.inguYetuksnoglurblidokowflea]: {},
    [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: {},
    [ServerComponentType.inguYetukLaser]: {},
+   [ServerComponentType.rock]: {},
+   [ServerComponentType.branch]: {},
 } satisfies Record<ServerComponentType, object>;
 
 export type ComponentSummonData<T extends ServerComponentType> = typeof SUMMON_DATA_RECORD[T];

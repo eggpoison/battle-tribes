@@ -10,13 +10,13 @@ import { getTilesOfType } from "./census.js";
 import { TribeMemberComponentArray } from "./components/TribeMemberComponent.js";
 import { getHitboxCollisionType, Hitbox } from "./hitboxes.js";
 import { getDistanceFromPointToEntity } from "./ai-shared.js";
-import { CircularBox, _bounds, HitboxCollisionType, RectangularBox, boxIsCircular, calculateRectangularBoxBounds } from "../../shared/dist/boxes.js";
-import { PathfindingNodeIndex } from "../../shared/dist/client-server-types.js";
-import { getEntityCollisionGroup, CollisionGroup } from "../../shared/dist/collision-groups.js";
-import { Entity, EntityType } from "../../shared/dist/entities.js";
-import { PathfindingSettings, Settings } from "../../shared/dist/settings.js";
-import { getTileX, getTileY, TileIndex, TileType } from "../../shared/dist/tiles.js";
-import { assert, distBetweenPointAndRectangularBox, Point, angle, distance } from "../../shared/dist/utils.js";
+import { CircularBox, _bounds, HitboxCollisionType, RectangularBox, boxIsCircular, calculateRectangularBoxBounds } from "../../shared/src/boxes.js";
+import { PathfindingNodeIndex } from "../../shared/src/client-server-types.js";
+import { getEntityCollisionGroup, CollisionGroup } from "../../shared/src/collision-groups.js";
+import { Entity, EntityType } from "../../shared/src/entities.js";
+import { PathfindingSettings, Settings } from "../../shared/src/settings.js";
+import { getTileX, getTileY, TileIndex, TileType } from "../../shared/src/tiles.js";
+import { assert, distBetweenPointAndRectangularBox, Point, angle, distance } from "../../shared/src/utils.js";
 
 /*
 @SPEED notes:

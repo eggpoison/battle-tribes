@@ -1,3 +1,4 @@
+import { Settings } from "../../../../../shared/src/settings";
 import { Tech, TechID, TECHS } from "../../../../../shared/src/techs";
 import { techIsDirectlyAccessible } from "../../../game/rendering/webgl/tech-tree-rendering";
 import { ExtendedTribe } from "../../../game/tribes";
@@ -47,13 +48,14 @@ let selectedTechStudyProgress = 0;
 
 const refreshTechNodeTransforms = (): void => {
    const rootElem = document.getElementById("tech-tree")!;
-   console.log(zoom);
    for (let i = 0; i < TECHS.length; i++) {
       const tech = TECHS[i];
       if (debugDisplayState.showAllTechs || techIsDirectlyAccessible(tech)) {
          const nodeElem = rootElem.children[i] as HTMLElement;
-         console.log("YE");
-         updateTechNodeTransform(nodeElem, tech, posX, posY, zoom);
+         // Don't process stuff like the tooltip
+         if (!nodeElem.classList.contains("tech")) {
+            updateTechNodeTransform(nodeElem, tech, posX, posY, zoom);
+         }
       }
    }
 }
@@ -72,6 +74,15 @@ export function getTechTreePosY(): number {
 
 export function getTechTreeZoom(): number {
    return zoom;
+}
+
+export function moveTechTree(movX: number, movY: number): void {
+   const MOVE_SPEED = 200;
+   
+   // @BUG: won't move every frame.
+   posX += movX * MOVE_SPEED / Settings.TICK_RATE;
+   posY += movY * MOVE_SPEED / Settings.TICK_RATE;
+   refreshTechNodeTransforms();
 }
 
 function onScroll(e: WheelEvent): void {

@@ -16,12 +16,12 @@ import { registerEntityTickEvent } from "../server/player-clients.js";
 import { GlurbSegmentComponentArray } from "./GlurbSegmentComponent.js";
 import { tetherGlurbSegments } from "../entities/mobs/glurb.js";
 import { getHitboxTethers } from "../tethers.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { ItemType } from "../../../shared/dist/items/items.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { distance, assert, angle, randAngle } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { ItemType } from "../../../shared/src/items/items.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { distance, assert, angle, randAngle } from "../../../shared/src/utils.js";
 
 const enum Vars {
    // @Temporary

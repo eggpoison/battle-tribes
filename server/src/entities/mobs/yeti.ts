@@ -10,14 +10,14 @@ import { AttackingEntitiesComponent } from "../../components/AttackingEntitiesCo
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import { accelerateEntityToPosition, turnToPosition } from "../../ai-shared.js";
 import { createHitbox, setHitboxTag } from "../../hitboxes.js";
-import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType, Entity } from "../../../../shared/dist/entities.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { randInt, Point } from "../../../../shared/dist/utils.js";
-import { getTileIndexIncludingEdges, TileIndex } from "../../../../shared/dist/tiles.js";
+import { Biome } from "../../../../shared/src/biomes.js";
+import { createCircularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType, Entity } from "../../../../shared/src/entities.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { randInt, Point } from "../../../../shared/src/utils.js";
+import { getTileIndexIncludingEdges, TileIndex } from "../../../../shared/src/tiles.js";
 
 export const YETI_SNOW_THROW_COOLDOWN = 7;
 

@@ -1,6 +1,6 @@
-import { Biome } from "../../../shared/dist/biomes.js";
-import { TileType } from "../../../shared/dist/tiles.js";
-import { SubtileType } from "../../../shared/dist/subtiles.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { TileType } from "../../../shared/src/tiles.js";
+import { SubtileType } from "../../../shared/src/subtiles.js";
 
 export interface CustomTileNoiseInfo {
    readonly scale: number;

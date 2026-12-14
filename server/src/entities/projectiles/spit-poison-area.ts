@@ -5,12 +5,12 @@ import { getEntityType } from "../../world.js";
 import { addHitboxToTransformComponent, TransformComponent } from "../../components/TransformComponent.js";
 import { SpitPoisonAreaComponent } from "../../components/SpitPoisonAreaComponent.js";
 import { createHitbox } from "../../hitboxes.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType, Entity } from "../../../../shared/dist/entities.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
-import { Point } from "../../../../shared/dist/utils.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType, Entity } from "../../../../shared/src/entities.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
+import { Point } from "../../../../shared/src/utils.js";
 
 export function createSpitPoisonAreaConfig(x: number, y: number, angle: number): EntityConfig {
    const transformComponent = new TransformComponent();

@@ -1,4 +1,4 @@
-import { Point } from "../../shared/dist/utils.js";
+import { Point } from "../../shared/src/utils.js";
 
 const lerp = (start: number, end: number, amount: number): number => {
    return start * (1 - amount) + end * amount;

@@ -1,5 +1,5 @@
-import { Settings } from "../../shared/dist/settings.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY, tileIsInWorld, TileType } from "../../shared/dist/tiles.js";
+import { Settings } from "../../shared/src/settings.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY, tileIsInWorld, TileType } from "../../shared/src/tiles.js";
 import Layer from "./Layer.js";
 import { surfaceLayer } from "./world.js";
 

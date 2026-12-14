@@ -1,9 +1,9 @@
-import { HitboxTag } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { angle, randFloat, Point, polarVec2 } from "../../../shared/dist/utils.js";
+import { HitboxTag } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { angle, randFloat, Point, polarVec2 } from "../../../shared/src/utils.js";
 import { getConfigTransformComponent } from "../components.js";
 import { createInguYetukLaserConfig } from "../entities/wtf/ingu-yetuk-laser.js";
 import { addHitboxVelocity, applyAbsoluteKnockback, applyAcceleration, getHitboxTag, getHitboxVelocity, Hitbox, turnHitboxToAngle } from "../hitboxes.js";

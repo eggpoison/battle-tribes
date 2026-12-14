@@ -170,6 +170,8 @@ const ENTITY_COLLISION_GROUP_RECORD: Record<EntityType, CollisionGroup> = {
    [EntityType.inguYetuksnoglurblidokowflea]: CollisionGroup.default,
    [EntityType.inguYetuksnoglurblidokowfleaSeekerHead]: CollisionGroup.default,
    [EntityType.inguYetukLaser]: CollisionGroup.default,
+   [EntityType.rock]: CollisionGroup.default,
+   [EntityType.branch]: CollisionGroup.default,
 };
 
 export function getEntityCollisionGroup(entityType: EntityType): CollisionGroup {

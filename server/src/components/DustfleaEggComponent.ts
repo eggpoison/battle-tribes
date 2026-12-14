@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, randFloat, randSign } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randInt, randFloat, randSign } from "../../../shared/src/utils.js";
 import { createDustfleaConfig } from "../entities/desert/dustflea.js";
 import { addHitboxAngularVelocity, Hitbox } from "../hitboxes.js";
 import { getHitboxTethers, tetherHitboxes } from "../tethers.js";

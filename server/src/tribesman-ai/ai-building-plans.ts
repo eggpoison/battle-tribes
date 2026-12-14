@@ -3,7 +3,7 @@ import { updateBuildingLayer } from "./ai-building.js";
 import { getTribeSafety } from "./ai-building-heuristics.js";
 import { createVirtualStructure, VirtualStructure } from "./building-plans/TribeBuildingLayer.js";
 import { getWallCandidates } from "./building-plans/ai-building-walls.js";
-import { EntityType } from "../../../shared/dist/entities.js";
+import { EntityType } from "../../../shared/src/entities.js";
 
 export interface WallPlaceSearchResult {
    readonly virtualBuilding: VirtualStructure;

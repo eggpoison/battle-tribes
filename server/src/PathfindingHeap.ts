@@ -1,4 +1,4 @@
-import { PathfindingNodeIndex } from "../../shared/dist/client-server-types.js";
+import { PathfindingNodeIndex } from "../../shared/src/client-server-types.js";
 
 interface HeapItem {
    readonly node: PathfindingNodeIndex;

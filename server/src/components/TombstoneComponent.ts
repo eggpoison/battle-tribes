@@ -1,9 +1,9 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { getStringLengthBytes, Packet } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, Point, randAngle } from "../../../shared/dist/utils.js";
-import { Bytes } from "../../../shared/dist/constants.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { getStringLengthBytes, Packet } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randInt, Point, randAngle } from "../../../shared/src/utils.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { createZombieConfig } from "../entities/mobs/zombie.js";
 import { TransformComponentArray } from "./TransformComponent.js";

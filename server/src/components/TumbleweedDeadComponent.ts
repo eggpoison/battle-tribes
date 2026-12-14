@@ -1,8 +1,8 @@
-import { Biome } from "../../../shared/dist/biomes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { Point } from "../../../shared/dist/utils.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { Point } from "../../../shared/src/utils.js";
 import { applyAccelerationFromGround, getBoxTile, Hitbox } from "../hitboxes.js";
 import { getWindVector } from "../wind.js";
 import { destroyEntity, getEntityLayer, getEntityType } from "../world.js";

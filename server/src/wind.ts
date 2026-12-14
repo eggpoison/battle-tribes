@@ -1,5 +1,5 @@
-import { Settings } from "../../shared/dist/settings.js";
-import { Point } from "../../shared/dist/utils.js";
+import { Settings } from "../../shared/src/settings.js";
+import { Point } from "../../shared/src/utils.js";
 import { generatePointPerlinNoise } from "./perlin-noise.js";
 import { getGameTicks } from "./world.js";
 

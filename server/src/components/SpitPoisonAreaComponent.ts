@@ -1,7 +1,7 @@
-import { CircularBox } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
+import { CircularBox } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { TransformComponentArray } from "./TransformComponent.js";
 import { destroyEntity } from "../world.js";

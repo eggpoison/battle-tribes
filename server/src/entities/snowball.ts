@@ -4,11 +4,11 @@ import { EntityConfig } from "../components.js";
 import { addHitboxToTransformComponent, TransformComponent } from "../components/TransformComponent.js";
 import { StatusEffectComponent } from "../components/StatusEffectComponent.js";
 import { addHitboxAngularVelocity, createHitbox } from "../hitboxes.js";
-import { createCircularBox, HitboxCollisionType } from "../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { StatusEffect } from "../../../shared/dist/status-effects.js";
-import { randFloat, randSign } from "../../../shared/dist/utils.js";
+import { createCircularBox, HitboxCollisionType } from "../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../shared/src/collision.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { StatusEffect } from "../../../shared/src/status-effects.js";
+import { randFloat, randSign } from "../../../shared/src/utils.js";
 
 const MAX_HEALTHS: readonly number[] = [1, 3, 5, 7];
 

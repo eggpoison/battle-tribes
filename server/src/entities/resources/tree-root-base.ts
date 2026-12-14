@@ -1,8 +1,8 @@
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { randInt } from "../../../../shared/dist/utils.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { randInt } from "../../../../shared/src/utils.js";
 import { EntityConfig } from "../../components.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";

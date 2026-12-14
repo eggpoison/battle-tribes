@@ -9,10 +9,10 @@ import { ResearchBenchComponent } from "../../components/ResearchBenchComponent.
 import { VirtualStructure } from "../../tribesman-ai/building-plans/TribeBuildingLayer.js";
 import { createHitbox, setHitboxIsStatic } from "../../hitboxes.js";
 import { StructureConnection } from "../../structure-placement.js";
-import { createRectangularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
+import { createRectangularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
 
 export function createResearchBenchConfig(x: number, y: number, angle: number, tribe: Tribe, connections: StructureConnection[], virtualStructure: VirtualStructure | null): EntityConfig {
    const transformComponent = new TransformComponent();

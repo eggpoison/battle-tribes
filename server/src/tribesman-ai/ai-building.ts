@@ -1,12 +1,12 @@
 import { TribeRoom, createTribeArea, updateTribeAreaDoors } from "./ai-building-areas.js";
 import Layer from "../Layer.js";
 import TribeBuildingLayer, { getNumWallConnections, updateTribeWalls } from "./building-plans/TribeBuildingLayer.js";
-import { CircularBox, calculateCircularBoxBounds, _bounds, Box, boxIsCircular, calculateBoxBounds } from "../../../shared/dist/boxes.js";
-import { EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { StructureType } from "../../../shared/dist/structures.js";
-import { getSubtileIndex } from "../../../shared/dist/subtiles.js";
-import { distBetweenPointAndRectangle, assert } from "../../../shared/dist/utils.js";
+import { CircularBox, calculateCircularBoxBounds, _bounds, Box, boxIsCircular, calculateBoxBounds } from "../../../shared/src/boxes.js";
+import { EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { StructureType } from "../../../shared/src/structures.js";
+import { getSubtileIndex } from "../../../shared/src/subtiles.js";
+import { distBetweenPointAndRectangle, assert } from "../../../shared/src/utils.js";
 
 const enum Vars {
    /** How much safety increases when moving in a node */

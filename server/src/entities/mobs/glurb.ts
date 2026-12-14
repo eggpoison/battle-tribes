@@ -1,5 +1,5 @@
-import { CircularBox } from "../../../../shared/dist/boxes.js";
-import { Point, randFloat } from "../../../../shared/dist/utils.js";
+import { CircularBox } from "../../../../shared/src/boxes.js";
+import { Point, randFloat } from "../../../../shared/src/utils.js";
 import { EntityConfig, getConfigTransformComponent } from "../../components.js";
 import { createGlurbHeadSegmentConfig } from "./glurb-head-segment.js";
 import { createGlurbBodySegmentConfig } from "./glurb-body-segment.js";

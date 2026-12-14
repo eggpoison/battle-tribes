@@ -1,9 +1,9 @@
-import { HitboxTag } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { distance, randAngle, Point, angle, polarVec2 } from "../../../shared/dist/utils.js";
+import { HitboxTag } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { distance, randAngle, Point, angle, polarVec2 } from "../../../shared/src/utils.js";
 import { createDustfleaConfig } from "../entities/desert/dustflea.js";
 import { Hitbox, applyAbsoluteKnockback, getHitboxTag } from "../hitboxes.js";
 import { createEntity, getEntityLayer, getEntityType } from "../world.js";

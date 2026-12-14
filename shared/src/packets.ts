@@ -44,6 +44,7 @@ export const enum ClientPacketType {
    recruitTribesman,
    respondToTitleOffer,
    terminalCommand,
+   pickupEntity,
    setSpectatingPosition, // @Hack
    startEntityInteraction,
    endEntityInteraction,

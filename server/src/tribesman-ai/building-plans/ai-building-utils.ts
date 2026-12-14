@@ -1,10 +1,10 @@
-import { Box, calculateBoxBounds, _bounds, createRectangularBox, getBoxCollisionResult } from "../../../../shared/dist/boxes.js";
-import { boxIsCollidingWithSubtile } from "../../../../shared/dist/collision.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { StructureType } from "../../../../shared/dist/structures.js";
-import { getSubtileIndex } from "../../../../shared/dist/subtiles.js";
-import { Point, randFloat, randAngle } from "../../../../shared/dist/utils.js";
-import { getTileIndexIncludingEdges } from "../../../../shared/dist/tiles.js";
+import { Box, calculateBoxBounds, _bounds, createRectangularBox, getBoxCollisionResult } from "../../../../shared/src/boxes.js";
+import { boxIsCollidingWithSubtile } from "../../../../shared/src/collision.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { StructureType } from "../../../../shared/src/structures.js";
+import { getSubtileIndex } from "../../../../shared/src/subtiles.js";
+import { Point, randFloat, randAngle } from "../../../../shared/src/utils.js";
+import { getTileIndexIncludingEdges } from "../../../../shared/src/tiles.js";
 import { boxArraysAreColliding, boxHasCollisionWithBoxes } from "../../collision-detection.js";
 import { getConfigTransformComponent } from "../../components.js";
 import { createStructureConfig } from "../../structure-placement.js";

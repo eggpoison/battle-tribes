@@ -5,10 +5,10 @@ import { createGuardianGemFragmentProjectileConfig } from "../entities/projectil
 import { createEntity, getEntityLayer } from "../world.js";
 import { Hitbox, addHitboxAngularVelocity, addHitboxVelocity } from "../hitboxes.js";
 import { getConfigTransformComponent } from "../components.js";
-import { GuardianCrystalBurstStage } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { UtilVar, randFloat, polarVec2, randAngle, randSign, lerp } from "../../../shared/dist/utils.js";
+import { GuardianCrystalBurstStage } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { UtilVar, randFloat, polarVec2, randAngle, randSign, lerp } from "../../../shared/src/utils.js";
 
 const enum Vars {
    WINDUP_TIME_TICKS = (1.5 * Settings.TICK_RATE) | 0,

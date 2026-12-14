@@ -1,7 +1,7 @@
-import { DecorationType } from "../../../shared/dist/components.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../../shared/dist/tiles.js";
-import { randAngle, randInt, randFloat } from "../../../shared/dist/utils.js";
+import { DecorationType } from "../../../shared/src/components.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../../shared/src/tiles.js";
+import { randAngle, randInt, randFloat } from "../../../shared/src/utils.js";
 import { getTilesInRange } from "../Layer.js";
 import { createDecorationConfig } from "../entities/decoration.js";
 import { createEntityImmediate, surfaceLayer } from "../world.js";

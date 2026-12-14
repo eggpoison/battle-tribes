@@ -1,8 +1,8 @@
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
 import { EntityConfig } from "../../components.js";
 import { AIHelperComponent } from "../../components/AIHelperComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";

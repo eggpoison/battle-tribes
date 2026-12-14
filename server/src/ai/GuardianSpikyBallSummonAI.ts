@@ -4,10 +4,10 @@ import { createGuardianSpikyBallConfig } from "../entities/projectiles/guardian-
 import { createEntity, getEntityLayer, getGameTicks } from "../world.js";
 import { addHitboxAngularVelocity, setHitboxVelocity } from "../hitboxes.js";
 import { getConfigTransformComponent } from "../components.js";
-import { GuardianSpikyBallSummonStage } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { UtilVar, randFloat, randAngle, randInt } from "../../../shared/dist/utils.js";
+import { GuardianSpikyBallSummonStage } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { UtilVar, randFloat, randAngle, randInt } from "../../../shared/src/utils.js";
 
 const enum Vars {
    WINDUP_TIME_TICKS = (1.5 * Settings.TICK_RATE) | 0,

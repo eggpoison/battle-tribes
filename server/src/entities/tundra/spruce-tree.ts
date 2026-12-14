@@ -5,11 +5,11 @@ import { StatusEffectComponent } from "../../components/StatusEffectComponent.js
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import { createHitbox, setHitboxIsStatic } from "../../hitboxes.js";
 import { SpruceTreeComponent, SpruceTreeComponentArray } from "../../components/SpruceTreeComponent.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType, Entity, TreeSize } from "../../../../shared/dist/entities.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { randInt } from "../../../../shared/dist/utils.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType, Entity, TreeSize } from "../../../../shared/src/entities.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { randInt } from "../../../../shared/src/utils.js";
 
 const TREE_MAX_HEALTHS = [15, 20];
 

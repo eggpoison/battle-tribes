@@ -1,8 +1,8 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { ItemType, ITEM_TYPE_RECORD } from "../../../shared/dist/items/items.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { assert } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { ItemType, ITEM_TYPE_RECORD } from "../../../shared/src/items/items.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { assert } from "../../../shared/src/utils.js";
 import { getBoxTile } from "../hitboxes.js";
 import { getEntityLayer, getEntityType } from "../world.js";
 import { LocalBiome } from "../world-generation/terrain-generation-utils.js";

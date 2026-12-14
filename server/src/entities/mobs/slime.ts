@@ -10,14 +10,14 @@ import { CraftingStationComponent } from "../../components/CraftingStationCompon
 import { registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import { accelerateEntityToPosition, turnToPosition } from "../../ai-shared.js";
 import { createHitbox, Hitbox } from "../../hitboxes.js";
-import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { Entity, EntityType, SlimeSize } from "../../../../shared/dist/entities.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
-import { secondsToTicks, randInt } from "../../../../shared/dist/utils.js";
+import { Biome } from "../../../../shared/src/biomes.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { Entity, EntityType, SlimeSize } from "../../../../shared/src/entities.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
+import { secondsToTicks, randInt } from "../../../../shared/src/utils.js";
 
 export interface SlimeEntityAnger {
    angerAmount: number;

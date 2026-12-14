@@ -7,9 +7,9 @@ import { ProjectileComponent, ProjectileComponentArray } from "../../components/
 import { destroyEntity, getEntityType, validateEntity } from "../../world.js";
 import Tribe from "../../Tribe.js";
 import { createHitbox, Hitbox, setHitboxIsStatic } from "../../hitboxes.js";
-import { createRectangularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../../../shared/dist/entities.js";
+import { createRectangularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { Entity, EntityType } from "../../../../shared/src/entities.js";
 
 export function createBallistaSlimeballConfig(x: number, y: number, rotation: number, tribe: Tribe, creator: Entity): EntityConfig {
    const transformComponent = new TransformComponent();

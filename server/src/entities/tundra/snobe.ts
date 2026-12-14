@@ -16,14 +16,14 @@ import { LootComponent, registerEntityLootOnDeath } from "../../components/LootC
 import { registerEntityTamingSpec } from "../../taming-specs.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { EntityConfig } from "../../components.js";
-import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType, Entity } from "../../../../shared/dist/entities.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { getTamingSkill, TamingSkillID } from "../../../../shared/dist/taming.js";
-import { randInt, angle, polarVec2, Point } from "../../../../shared/dist/utils.js";
+import { Biome } from "../../../../shared/src/biomes.js";
+import { createCircularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType, Entity } from "../../../../shared/src/entities.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { getTamingSkill, TamingSkillID } from "../../../../shared/src/taming.js";
+import { randInt, angle, polarVec2, Point } from "../../../../shared/src/utils.js";
 
 export const SNOBE_EAR_IDEAL_ANGLE = -Math.PI * 0.2;
 

@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { Point, angle, polarVec2 } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { Point, angle, polarVec2 } from "../../../shared/src/utils.js";
 import { applyAbsoluteKnockback, getHitboxVelocity, Hitbox } from "../hitboxes.js";
 import { destroyEntity, getEntityType } from "../world.js";
 import { ComponentArray } from "./ComponentArray.js";

@@ -4,10 +4,10 @@ import { TransformComponentArray } from "../components/TransformComponent.js";
 import { createGuardianGemQuakeConfig } from "../entities/guardian-gem-quake.js";
 import { createEntity, getEntityLayer } from "../world.js";
 import { applyAbsoluteKnockback } from "../hitboxes.js";
-import { GuardianCrystalSlamStage } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { UtilVar, polarVec2, randAngle, lerp } from "../../../shared/dist/utils.js";
+import { GuardianCrystalSlamStage } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { UtilVar, polarVec2, randAngle, lerp } from "../../../shared/src/utils.js";
 
 const enum Vars {
    WINDUP_TIME_TICKS = (1.5 * Settings.TICK_RATE) | 0,

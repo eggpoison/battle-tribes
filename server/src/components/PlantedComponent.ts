@@ -1,5 +1,5 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
 import { entityExists } from "../world.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { PlanterBoxComponentArray } from "./PlanterBoxComponent.js";

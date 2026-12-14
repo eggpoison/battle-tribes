@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { Settings } from "../../../shared/dist/settings.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { Settings } from "../../../shared/src/settings.js";
 import { getHitboxVelocity, setHitboxVelocity } from "../hitboxes.js";
 import { registerEntityTickEvent } from "../server/player-clients.js";
 import { getEntityAgeTicks, getEntityType } from "../world.js";

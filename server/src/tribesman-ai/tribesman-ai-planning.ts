@@ -1,9 +1,9 @@
-import { BlueprintType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { CraftingRecipe, getItemRecipe } from "../../../shared/dist/items/crafting-recipes.js";
-import { ItemType, ToolType, NUM_ITEM_TYPES, ITEM_INFO_RECORD, PlaceableItemInfo, InventoryName, ITEM_TYPE_RECORD } from "../../../shared/dist/items/items.js";
-import { StructureType } from "../../../shared/dist/structures.js";
-import { AIPlanType, Point } from "../../../shared/dist/utils.js";
+import { BlueprintType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { CraftingRecipe, getItemRecipe } from "../../../shared/src/items/crafting-recipes.js";
+import { ItemType, ToolType, NUM_ITEM_TYPES, ITEM_INFO_RECORD, PlaceableItemInfo, InventoryName, ITEM_TYPE_RECORD } from "../../../shared/src/items/items.js";
+import { StructureType } from "../../../shared/src/structures.js";
+import { AIPlanType, Point } from "../../../shared/src/utils.js";
 import { AIAssignmentComponentArray, clearAssignment } from "../components/AIAssignmentComponent.js";
 import { getInventory, InventoryComponentArray, inventoryHasItemType } from "../components/InventoryComponent.js";
 import { TribeComponentArray } from "../components/TribeComponent.js";
@@ -17,7 +17,7 @@ import { findIdealWallPlacePosition, WallPlaceCandidate } from "./ai-building-pl
 import { generateBuildingCandidate } from "./building-plans/ai-building-utils.js";
 import { generateLightPosition, structureLightLevelIsValid } from "./building-plans/ai-buildling-lights.js";
 import { createVirtualStructure, VirtualStructure, VirtualUnidentifiedBuilding } from "./building-plans/TribeBuildingLayer.js";
-import { Tech, getTechRequiredForItem } from "../../../shared/dist/techs.js";
+import { Tech, getTechRequiredForItem } from "../../../shared/src/techs.js";
 
 /*
 This file contains the logic for planning what AI tribes should do.

@@ -1,9 +1,9 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { InventoryName } from "../../../shared/dist/items/items.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randFloat } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { InventoryName } from "../../../shared/src/items/items.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randFloat } from "../../../shared/src/utils.js";
 import { throwItem } from "../entities/tribes/tribe-member.js";
 import { getHitboxVelocity, setHitboxVelocity } from "../hitboxes.js";
 import { registerEntityTickEvent } from "../server/player-clients.js";

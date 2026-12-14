@@ -1,6 +1,6 @@
-import { Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { Point, randInt } from "../../../shared/dist/utils.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { Point, randInt } from "../../../shared/src/utils.js";
 import { entityHasPassedPosition } from "../ai-shared.js";
 import { AIHelperComponentArray } from "../components/AIHelperComponent.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";

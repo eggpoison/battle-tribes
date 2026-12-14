@@ -16,9 +16,9 @@ import { addHumanoidInventories } from "../../../inventories.js";
 import Tribe from "../../../Tribe.js";
 import { generateCogwalkerName } from "../../../tribesman-names.js";
 import { AIPathfindingComponent } from "../../../components/AIPathfindingComponent.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../../shared/dist/entities.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../../shared/src/collision.js";
+import { EntityType } from "../../../../../shared/src/entities.js";
 
 const moveFunc = () => {
    throw new Error();

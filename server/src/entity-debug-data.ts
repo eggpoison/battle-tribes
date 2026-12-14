@@ -1,4 +1,4 @@
-import { Bytes } from "../../shared/dist/constants.js";
+import { Bytes } from "../../shared/src/constants.js";
 import { TRIBESMAN_COMMUNICATION_RANGE } from "./entities/tribes/tribesman-ai/tribesman-ai.js";
 import { TribeComponentArray } from "./components/TribeComponent.js";
 import { TribesmanAIComponentArray } from "./components/TribesmanAIComponent.js";
@@ -11,12 +11,12 @@ import { EdibleComponentArray } from "./components/EdibleComponent.js";
 import { HungerComponentArray } from "./components/HungerComponent.js";
 import { OkrenComponentArray } from "./components/OkrenComponent.js";
 import { AIPathfindingComponentArray } from "./components/AIPathfindingComponent.js";
-import { EntityDebugData, LineDebugData, CircleDebugData, TileHighlightData, PathData } from "../../shared/dist/client-server-types.js";
-import { EntityTypeString, Entity } from "../../shared/dist/entities.js";
-import { ItemTypeString } from "../../shared/dist/items/items.js";
-import { getStringLengthBytes, Packet } from "../../shared/dist/packets.js";
-import { AIPlanType } from "../../shared/dist/utils.js";
-import { getTileX, getTileY } from "../../shared/dist/tiles.js";
+import { EntityDebugData, LineDebugData, CircleDebugData, TileHighlightData, PathData } from "../../shared/src/client-server-types.js";
+import { EntityTypeString, Entity } from "../../shared/src/entities.js";
+import { ItemTypeString } from "../../shared/src/items/items.js";
+import { getStringLengthBytes, Packet } from "../../shared/src/packets.js";
+import { AIPlanType } from "../../shared/src/utils.js";
+import { getTileX, getTileY } from "../../shared/src/tiles.js";
 
 const getPlanDebugString = (plan: AIPlan): string => {
    switch (plan.type) {

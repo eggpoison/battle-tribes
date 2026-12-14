@@ -402,3 +402,9 @@ export function sendCloseEntityInventoryPacket(entity: Entity): void {
    packet.writeNumber(entity);
    sendData(packet.buffer);
 }
+
+export function sendPickupEntityPacket(entity: Entity): void {
+   const packet = new Packet(ClientPacketType.pickupEntity, Bytes.Float32);
+   packet.writeNumber(entity);
+   sendData(packet.buffer);
+}

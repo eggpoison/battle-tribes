@@ -1,11 +1,11 @@
-import { ServerComponentTypeString } from "../../../shared/dist/components.js";
-import { Entity, EntityTypeString } from "../../../shared/dist/entities.js";
-import { Inventory } from "../../../shared/dist/items/items.js";
-import { getStringLengthBytes, Packet, alignLengthBytes, ServerPacketType } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { Point } from "../../../shared/dist/utils.js";
-import { Bytes } from "../../../shared/dist/constants.js";
-import { getRenderChunkIndex, getRenderChunkX, getRenderChunkY } from "../../../shared/dist/render-chunks.js";
+import { ServerComponentTypeString } from "../../../shared/src/components.js";
+import { Entity, EntityTypeString } from "../../../shared/src/entities.js";
+import { Inventory } from "../../../shared/src/items/items.js";
+import { getStringLengthBytes, Packet, alignLengthBytes, ServerPacketType } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { assert, Point } from "../../../shared/src/utils.js";
+import { Bytes } from "../../../shared/src/constants.js";
+import { getRenderChunkIndex, getRenderChunkX, getRenderChunkY } from "../../../shared/src/render-chunks.js";
 import Layer from "../Layer.js";
 import { getComponentArrayRecord } from "../components/ComponentArray.js";
 import PlayerClient from "./PlayerClient.js";
@@ -19,9 +19,9 @@ import { addTamingSpecToData, getTamingSpecDataLength, getTamingSpecsMap } from 
 import { addLightData, getEntityHitboxLights, getLightDataLength } from "../lights.js";
 import { getPlayerClients } from "./player-clients.js";
 import { ENTITY_COMPONENT_TYPES, getEntityComponentTypes } from "../entity-component-types.js";
-import { getSubtileIndex, getSubtileX, getSubtileY } from "../../../shared/dist/subtiles.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY } from "../../../shared/dist/tiles.js";
-import { WaterRockData } from "../../../shared/dist/client-server-types.js";
+import { getSubtileIndex, getSubtileX, getSubtileY } from "../../../shared/src/subtiles.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY } from "../../../shared/src/tiles.js";
+import { WaterRockData } from "../../../shared/src/client-server-types.js";
 
 export function getInventoryDataLength(inventory: Inventory): number {
    let lengthBytes = 4 * Bytes.Float32;

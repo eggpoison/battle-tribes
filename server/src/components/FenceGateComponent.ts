@@ -1,10 +1,10 @@
 import { ComponentArray } from "./ComponentArray.js";
 import { getHitboxByTag, TransformComponentArray } from "./TransformComponent.js";
 import { setHitboxCollisionType, setHitboxRelativeAngle } from "../hitboxes.js";
-import { HitboxTag, HitboxCollisionType } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { DoorToggleType, Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
+import { HitboxTag, HitboxCollisionType } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { DoorToggleType, Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
 
 const enum Vars {
    DOOR_SWING_SPEED = 5 * Settings.DT_S

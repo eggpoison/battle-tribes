@@ -1,8 +1,8 @@
-import { Biome } from "../../../shared/dist/biomes.js";
-import { EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { getTileIndexIncludingEdges, TileType } from "../../../shared/dist/tiles.js";
-import { distance } from "../../../shared/dist/utils.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { getTileIndexIncludingEdges, TileType } from "../../../shared/src/tiles.js";
+import { distance } from "../../../shared/src/utils.js";
 import { createReedConfig } from "../entities/reed.js";
 import { WaterTileGenerationInfo } from "./river-generation.js";
 import { generateOctavePerlinNoise } from "../perlin-noise.js";

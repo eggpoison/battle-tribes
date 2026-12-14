@@ -1,4 +1,4 @@
-import { Bytes } from "../../../../shared/dist/constants.js";
+import { Bytes } from "../../../../shared/src/constants.js";
 import { getConfigTransformComponent } from "../../components.js";
 import { Hitbox } from "../../hitboxes.js";
 import Layer from "../../Layer.js";
@@ -8,12 +8,12 @@ import Tribe from "../../Tribe.js";
 import { getTribes } from "../../world.js";
 import { addBoxesOccupiedNodes, getSafetyNode, SafetyNode } from "../ai-building.js";
 import { TribeRoom } from "../ai-building-areas.js";
-import { RectangularBox, Box, createRectangularBox, cloneBox } from "../../../../shared/dist/boxes.js";
-import { EntityType, Entity, NUM_ENTITY_TYPES } from "../../../../shared/dist/entities.js";
-import { Packet } from "../../../../shared/dist/packets.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { StructureType, STRUCTURE_TYPES } from "../../../../shared/dist/structures.js";
-import { Point, angle, clampAngleA } from "../../../../shared/dist/utils.js";
+import { RectangularBox, Box, createRectangularBox, cloneBox } from "../../../../shared/src/boxes.js";
+import { EntityType, Entity, NUM_ENTITY_TYPES } from "../../../../shared/src/entities.js";
+import { Packet } from "../../../../shared/src/packets.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { StructureType, STRUCTURE_TYPES } from "../../../../shared/src/structures.js";
+import { Point, angle, clampAngleA } from "../../../../shared/src/utils.js";
 
 /** The 4 lines of nodes directly outside a wall. */
 type WallNodeSides = [SafetyNode[], SafetyNode[], SafetyNode[], SafetyNode[]];

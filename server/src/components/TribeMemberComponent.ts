@@ -1,10 +1,10 @@
-import { CollisionBit } from "../../../shared/dist/collision.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { InventoryName, ITEM_INFO_RECORD, ArmourItemInfo, ItemType } from "../../../shared/dist/items/items.js";
-import { getStringLengthBytes, Packet } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { distance, lerp, angle, polarVec2 } from "../../../shared/dist/utils.js";
+import { CollisionBit } from "../../../shared/src/collision.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { InventoryName, ITEM_INFO_RECORD, ArmourItemInfo, ItemType } from "../../../shared/src/items/items.js";
+import { getStringLengthBytes, Packet } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { distance, lerp, angle, polarVec2 } from "../../../shared/src/utils.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { TransformComponentArray } from "./TransformComponent.js";
 import { getEntityLayer, getEntityType } from "../world.js";

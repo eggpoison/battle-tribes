@@ -16,12 +16,12 @@ import { generateTribesmanName } from "../../tribesman-names.js";
 import { TribesmanComponent } from "../../components/TribesmanComponent.js";
 import { createHitbox, Hitbox } from "../../hitboxes.js";
 import { AIPathfindingComponent } from "../../components/AIPathfindingComponent.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { ScarInfo } from "../../../../shared/dist/components.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { TribeType, TRIBE_INFO_RECORD } from "../../../../shared/dist/tribes.js";
-import { randAngle, randInt } from "../../../../shared/dist/utils.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { ScarInfo } from "../../../../shared/src/components.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { TribeType, TRIBE_INFO_RECORD } from "../../../../shared/src/tribes.js";
+import { randAngle, randInt } from "../../../../shared/src/utils.js";
 
 const moveFunc = () => {
    throw new Error();

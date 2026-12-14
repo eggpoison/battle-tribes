@@ -1,10 +1,10 @@
-import { HitboxTag } from "../../../shared/dist/boxes.js";
-import { BlueprintType, ServerComponentType, BuildingMaterial } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { HammerItemType, ITEM_INFO_RECORD } from "../../../shared/dist/items/items.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Point } from "../../../shared/dist/utils.js";
-import { Bytes } from "../../../shared/dist/constants.js";
+import { HitboxTag } from "../../../shared/src/boxes.js";
+import { BlueprintType, ServerComponentType, BuildingMaterial } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { HammerItemType, ITEM_INFO_RECORD } from "../../../shared/src/items/items.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Point } from "../../../shared/src/utils.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { getBlueprintEntityType } from "../entities/blueprint-entity.js";
 import { StructureComponentArray } from "./StructureComponent.js";

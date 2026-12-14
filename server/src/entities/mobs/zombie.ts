@@ -10,13 +10,13 @@ import { StatusEffectComponent } from "../../components/StatusEffectComponent.js
 import { InventoryUseComponent } from "../../components/InventoryUseComponent.js";
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import { createHitbox } from "../../hitboxes.js";
-import { Biome } from "../../../../shared/dist/biomes.js";
-import { createCircularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType, Entity } from "../../../../shared/dist/entities.js";
-import { ItemType, Inventory, InventoryName } from "../../../../shared/dist/items/items.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { randInt } from "../../../../shared/dist/utils.js";
+import { Biome } from "../../../../shared/src/biomes.js";
+import { createCircularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType, Entity } from "../../../../shared/src/entities.js";
+import { ItemType, Inventory, InventoryName } from "../../../../shared/src/items/items.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { randInt } from "../../../../shared/src/utils.js";
 
 export const enum ZombieVars {
    CHASE_PURSUE_TIME_TICKS = 5 * Settings.TICK_RATE,

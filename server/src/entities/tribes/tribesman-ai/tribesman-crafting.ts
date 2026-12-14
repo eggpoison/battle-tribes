@@ -11,12 +11,12 @@ import { AICraftRecipePlan, planToPlaceStructure } from "../../../tribesman-ai/t
 import { addAssignmentPart, AIAssignmentComponentArray } from "../../../components/AIAssignmentComponent.js";
 import { TribeComponentArray } from "../../../components/TribeComponent.js";
 import { clearPathfinding, pathfindTribesman } from "../../../components/AIPathfindingComponent.js";
-import { TribesmanAIType } from "../../../../../shared/dist/components.js";
-import { Entity, EntityType, LimbAction } from "../../../../../shared/dist/entities.js";
-import { CRAFTING_RECIPES } from "../../../../../shared/dist/items/crafting-recipes.js";
-import { InventoryName } from "../../../../../shared/dist/items/items.js";
-import { Settings, PathfindingSettings } from "../../../../../shared/dist/settings.js";
-import { distance } from "../../../../../shared/dist/utils.js";
+import { TribesmanAIType } from "../../../../../shared/src/components.js";
+import { Entity, EntityType, LimbAction } from "../../../../../shared/src/entities.js";
+import { CRAFTING_RECIPES } from "../../../../../shared/src/items/crafting-recipes.js";
+import { InventoryName } from "../../../../../shared/src/items/items.js";
+import { Settings, PathfindingSettings } from "../../../../../shared/src/settings.js";
+import { distance } from "../../../../../shared/src/utils.js";
 
 const getClosestCraftingStation = (tribesman: Entity, tribe: Tribe, craftingStation: EntityType): Entity | null => {
    // @Incomplete: Shouldn't just look for this tribe's crafting stations, if possible should check for visible non-tribe crafting stations.

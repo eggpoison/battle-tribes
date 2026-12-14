@@ -1,4 +1,4 @@
-import { ItemType, Item } from "../../shared/dist/items/items.js";
+import { ItemType, Item } from "../../shared/src/items/items.js";
 
 let nextAvailableID = 0;
 const getUniqueID = (): number => {

@@ -1,9 +1,9 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, distance, Point } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randInt, distance, Point } from "../../../shared/src/utils.js";
 import { runHibernateAI } from "../ai/DustfleaHibernateAI.js";
 import { runEscapeAI } from "../ai/EscapeAI.js";
 import { CollisionVars, entitiesAreColliding } from "../collision-detection.js";

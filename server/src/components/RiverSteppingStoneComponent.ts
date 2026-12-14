@@ -1,4 +1,4 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
 import { ComponentArray } from "./ComponentArray.js";
 
 export class RiverSteppingStoneComponent {}

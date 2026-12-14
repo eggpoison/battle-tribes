@@ -1,6 +1,6 @@
-import { EntityType } from "../../shared/dist/entities.js";
-import { Inventory, InventoryName, ItemType } from "../../shared/dist/items/items.js";
-import { Settings } from "../../shared/dist/settings.js";
+import { EntityType } from "../../shared/src/entities.js";
+import { Inventory, InventoryName, ItemType } from "../../shared/src/items/items.js";
+import { Settings } from "../../shared/src/settings.js";
 import { TribeType } from "../../shared/src/tribes.js";
 import { addInventoryToInventoryComponent, InventoryComponent } from "./components/InventoryComponent.js";
 import { InventoryUseComponent } from "./components/InventoryUseComponent.js";
@@ -20,7 +20,7 @@ const getTribesmanHotbarSize = (entityType: EntityType): number => {
    }
 }
 
-export function addHumanoidInventories(inventoryComponent: InventoryComponent, inventoryUseComponent: InventoryUseComponent, entityType: EntityType, tribeComponent: TribeComponent): void {
+export function addHumanoidInventories(inventoryComponent: InventoryComponent, inventoryUseComponent: InventoryUseComponent, entityType: EntityType): void {
    // Hotbar
    const hotbarInventory = new Inventory(getTribesmanHotbarSize(entityType), 1, InventoryName.hotbar);
    addInventoryToInventoryComponent(inventoryComponent, hotbarInventory, { acceptsPickedUpItems: true, isDroppedOnDeath: true });
@@ -54,16 +54,6 @@ export function addHumanoidInventories(inventoryComponent: InventoryComponent, i
          // Armour slot
          const armourSlotInventory = new Inventory(1, 1, InventoryName.armourSlot);
          addInventoryToInventoryComponent(inventoryComponent, armourSlotInventory, { acceptsPickedUpItems: false, isDroppedOnDeath: true });
-         // @SQUEAM
-         if (entityType === EntityType.tribeWorker) {
-            let itemType: ItemType;
-            if (tribeComponent.tribe.tribeType === TribeType.frostlings) {
-               itemType = Math.random() < 0.5 ? ItemType.frostArmour : ItemType.winterskinArmour;
-            } else {
-               itemType = Math.random() < 0.5 ? ItemType.leather_armour : ItemType.crabplateArmour;
-            }
-            armourSlotInventory.addItem(createItem(itemType, 1, "", ""), 1);
-         }
          
          // Backpack slot
          const backpackSlotInventory = new Inventory(1, 1, InventoryName.backpackSlot);

@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randFloat } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randFloat } from "../../../shared/src/utils.js";
 import { FIRE_TORCH_RADIUS } from "../entities/structures/fire-torch.js";
 import { Light } from "../lights.js";
 import { destroyEntity, getEntityAgeTicks, tickIntervalHasPassed } from "../world.js";

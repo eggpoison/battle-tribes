@@ -4,11 +4,11 @@ import { getEntityType } from "./world.js";
 import { HitboxCollisionPair } from "./collision-detection.js";
 import { getHitboxVelocity, Hitbox, addHitboxVelocity, setHitboxVelocity, translateHitbox, applyForce, hitboxIsStatic, getHitboxCollisionType } from "./hitboxes.js";
 import { getEntityComponentTypes } from "./entity-component-types.js";
-import { HitboxCollisionType, createRectangularBox, getBoxCollisionResult } from "../../shared/dist/boxes.js";
-import { CollisionResult } from "../../shared/dist/collision.js";
-import { Entity, EntityType, EntityTypeString } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { rotatePointAroundOrigin, _point, Point } from "../../shared/dist/utils.js";
+import { HitboxCollisionType, createRectangularBox, getBoxCollisionResult } from "../../shared/src/boxes.js";
+import { CollisionResult } from "../../shared/src/collision.js";
+import { Entity, EntityType, EntityTypeString } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { rotatePointAroundOrigin, _point, Point } from "../../shared/src/utils.js";
 
 const hitboxesAreTethered = (transformComponent: TransformComponent, hitbox1: Hitbox, hitbox2: Hitbox): boolean => {
    // @INCOMPLETE!

@@ -12,11 +12,11 @@ import { addHitboxToTransformComponent, TransformComponent } from "../../compone
 import Layer from "../../Layer.js";
 import { createHitbox, setHitboxIgnoresWallCollisions, setHitboxTag } from "../../hitboxes.js";
 import { createLight } from "../../lights.js";
-import { createCircularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../../../shared/dist/entities.js";
-import { Point } from "../../../../shared/dist/utils.js";
-import { TileIndex } from "../../../../shared/dist/tiles.js";
+import { createCircularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { Entity, EntityType } from "../../../../shared/src/entities.js";
+import { Point } from "../../../../shared/src/utils.js";
+import { TileIndex } from "../../../../shared/src/tiles.js";
 
 function tileIsValidCallback(entity: Entity, _layer: Layer, tileIndex: TileIndex): boolean {
    const guardianComponent = GuardianComponentArray.getComponent(entity);

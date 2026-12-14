@@ -1,13 +1,13 @@
-import { PotentialBuildingPlanData } from "../../shared/dist/ai-building-types.js";
-import { ServerComponentType } from "../../shared/dist/components.js";
-import { EntityType, Entity } from "../../shared/dist/entities.js";
-import { ItemType, InventoryName } from "../../shared/dist/items/items.js";
-import { getStringLengthBytes, Packet } from "../../shared/dist/packets.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { TribeType, TRIBE_INFO_RECORD } from "../../shared/dist/tribes.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex } from "../../shared/dist/tiles.js";
-import { randItem, Point, assert, clampToBoardDimensions } from "../../shared/dist/utils.js";
-import { Bytes } from "../../shared/dist/constants.js";
+import { PotentialBuildingPlanData } from "../../shared/src/ai-building-types.js";
+import { ServerComponentType } from "../../shared/src/components.js";
+import { EntityType, Entity } from "../../shared/src/entities.js";
+import { ItemType, InventoryName } from "../../shared/src/items/items.js";
+import { getStringLengthBytes, Packet } from "../../shared/src/packets.js";
+import { Settings } from "../../shared/src/settings.js";
+import { TribeType, TRIBE_INFO_RECORD } from "../../shared/src/tribes.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex } from "../../shared/src/tiles.js";
+import { randItem, Point, assert, clampToBoardDimensions } from "../../shared/src/utils.js";
+import { Bytes } from "../../shared/src/constants.js";
 import Chunk from "./Chunk.js";
 import { TotemBannerComponentArray, addBannerToTotem, removeBannerFromTotem } from "./components/TotemBannerComponent.js";
 import { InventoryComponentArray, getInventory } from "./components/InventoryComponent.js";
@@ -27,7 +27,7 @@ import { TribeMemberComponentArray } from "./components/TribeMemberComponent.js"
 import { StructureComponentArray } from "./components/StructureComponent.js";
 import { TribesmanComponentArray } from "./components/TribesmanComponent.js";
 import { getEntityComponentTypes } from "./entity-component-types.js";
-import { TechID, Tech, TechTreeUnlockProgress, getTechByID, TECHS, TechUnlockProgress } from "../../shared/dist/techs.js";
+import { TechID, Tech, TechTreeUnlockProgress, getTechByID, TECHS, TechUnlockProgress } from "../../shared/src/techs.js";
 
 const ENEMY_ATTACK_REMEMBER_TIME_TICKS = 30 * Settings.TICK_RATE;
 const RESPAWN_TIME_TICKS = 5 * Settings.TICK_RATE;

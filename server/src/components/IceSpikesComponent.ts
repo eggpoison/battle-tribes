@@ -1,10 +1,10 @@
-import { Biome } from "../../../shared/dist/biomes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { StatusEffect } from "../../../shared/dist/status-effects.js";
-import { randInt, randAngle, positionIsInWorld, polarVec2, Point, angle } from "../../../shared/dist/utils.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { StatusEffect } from "../../../shared/src/status-effects.js";
+import { randInt, randAngle, positionIsInWorld, polarVec2, Point, angle } from "../../../shared/src/utils.js";
 import { ComponentArray } from "./ComponentArray.js";
 import Layer from "../Layer.js";
 import { createIceSpikesConfig } from "../entities/resources/ice-spikes.js";

@@ -13,11 +13,11 @@ import { BallistaComponent } from "../../components/BallistaComponent.js";
 import { VirtualStructure } from "../../tribesman-ai/building-plans/TribeBuildingLayer.js";
 import { createHitbox, setHitboxIsStatic } from "../../hitboxes.js";
 import { StructureConnection } from "../../structure-placement.js";
-import { createRectangularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { Inventory, InventoryName } from "../../../../shared/dist/items/items.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
+import { createRectangularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { Inventory, InventoryName } from "../../../../shared/src/items/items.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
 
 const moveFunc = () => {
    throw new Error();

@@ -1,6 +1,6 @@
-import { ServerComponentType } from "../../shared/dist/components.js";
-import { NUM_ENTITY_TYPES, EntityType } from "../../shared/dist/entities.js";
-import { assert } from "../../shared/dist/utils.js";
+import { ServerComponentType } from "../../shared/src/components.js";
+import { NUM_ENTITY_TYPES, EntityType } from "../../shared/src/entities.js";
+import { assert } from "../../shared/src/utils.js";
 
 // @ROBUSTNESS! doesn't show any compiler warnings when a new entity type is added. generally very unwieldy
 // @BUGG This is a major source of badness. I can just forget to add a new component type here and it makes tons of very pernicious bugs.s
@@ -247,6 +247,10 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead],
    // inguYetukLaser
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.inguYetukLaser],
+   // rock
+   [ServerComponentType.transform, ServerComponentType.rock],
+   // branch
+   [ServerComponentType.transform, ServerComponentType.branch]
 ];
 assert(ENTITY_COMPONENT_TYPES.length === NUM_ENTITY_TYPES);
 

@@ -13,17 +13,17 @@ import { StatusEffectComponentArray, applyStatusEffect } from "./StatusEffectCom
 import { TamingComponentArray } from "./TamingComponent.js";
 import { TransformComponentArray } from "./TransformComponent.js";
 import { TribeComponentArray } from "./TribeComponent.js";
-import { Biome } from "../../../shared/dist/biomes.js";
-import { HitboxTag } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { ItemType } from "../../../shared/dist/items/items.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { StatusEffect } from "../../../shared/dist/status-effects.js";
-import { TileType } from "../../../shared/dist/tiles.js";
-import { secondsToTicks, distance, angle, getAbsAngleDiff, customTickIntervalHasPassed, Point } from "../../../shared/dist/utils.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { HitboxTag } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { ItemType } from "../../../shared/src/items/items.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { StatusEffect } from "../../../shared/src/status-effects.js";
+import { TileType } from "../../../shared/src/tiles.js";
+import { secondsToTicks, distance, angle, getAbsAngleDiff, customTickIntervalHasPassed, Point } from "../../../shared/src/utils.js";
 
 interface TribesmanTruce {
    readonly tribe: Tribe;

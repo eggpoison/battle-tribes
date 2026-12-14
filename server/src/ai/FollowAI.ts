@@ -1,6 +1,6 @@
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, angle } from "../../../shared/dist/utils.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randInt, angle } from "../../../shared/src/utils.js";
 import { getDistanceFromPointToEntity } from "../ai-shared.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";
 import { entityExists, getEntityType } from "../world.js";

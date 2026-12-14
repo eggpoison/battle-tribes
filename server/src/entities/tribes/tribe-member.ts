@@ -21,16 +21,16 @@ import { awardTitle, hasTitle, TribesmanComponentArray } from "../../components/
 import { calculateEntityPlaceInfo, createStructureConfig } from "../../structure-placement.js";
 import { getHitboxVelocity, addHitboxVelocity } from "../../hitboxes.js";
 import { createItem } from "../../items.js";
-import { copyLimbState } from "../../../../shared/dist/attack-patterns.js";
-import { BlueprintType, BuildingMaterial, MATERIAL_TO_ITEM_MAP } from "../../../../shared/dist/components.js";
-import { Entity, EntityType, LimbAction } from "../../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../../shared/dist/entity-damage-types.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../../shared/dist/entity-events.js";
-import { ItemType, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, BattleaxeItemInfo, SwordItemInfo, AxeItemInfo, Item, InventoryName, ConsumableItemInfo, ConsumableItemCategory, PlaceableItemType, BowItemInfo, ARROW_RELEASE_WAIT_TIME_TICKS, itemIsStackable, getItemStackSize } from "../../../../shared/dist/items/items.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { TribesmanTitle } from "../../../../shared/dist/titles.js";
-import { TribeType } from "../../../../shared/dist/tribes.js";
-import { Point, polarVec2, lerp, angle, dotAngles, randAngle } from "../../../../shared/dist/utils.js";
+import { copyLimbState } from "../../../../shared/src/attack-patterns.js";
+import { BlueprintType, BuildingMaterial, MATERIAL_TO_ITEM_MAP } from "../../../../shared/src/components.js";
+import { Entity, EntityType, LimbAction } from "../../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../../shared/src/entity-damage-types.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../../shared/src/entity-events.js";
+import { ItemType, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, BattleaxeItemInfo, SwordItemInfo, AxeItemInfo, Item, InventoryName, ConsumableItemInfo, ConsumableItemCategory, PlaceableItemType, BowItemInfo, ARROW_RELEASE_WAIT_TIME_TICKS, itemIsStackable, getItemStackSize } from "../../../../shared/src/items/items.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { TribesmanTitle } from "../../../../shared/src/titles.js";
+import { TribeType } from "../../../../shared/src/tribes.js";
+import { Point, polarVec2, lerp, angle, dotAngles, randAngle } from "../../../../shared/src/utils.js";
 
 const enum Vars {
    ITEM_THROW_FORCE = 100,

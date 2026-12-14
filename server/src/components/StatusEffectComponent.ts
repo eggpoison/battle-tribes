@@ -1,10 +1,10 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { StatusEffect, STATUS_EFFECT_MODIFIERS } from "../../../shared/dist/status-effects.js";
-import { customTickIntervalHasPassed } from "../../../shared/dist/utils.js";
-import { Bytes } from "../../../shared/dist/constants.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { StatusEffect, STATUS_EFFECT_MODIFIERS } from "../../../shared/src/status-effects.js";
+import { customTickIntervalHasPassed } from "../../../shared/src/utils.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { damageEntity } from "./HealthComponent.js";
 import { getRandomPositionInEntity, TransformComponentArray } from "./TransformComponent.js";

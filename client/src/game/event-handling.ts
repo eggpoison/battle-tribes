@@ -2,7 +2,7 @@ import { Point } from "../../../shared/src/utils";
 import { Settings } from "../../../shared/src/settings";
 import { gameUIState } from "../ui-state/game-ui-state";
 import { openChatMessageInput } from "../ui/game/Chat";
-import { closeCurrentMenu, getMenu, hasOpenBlockingMenu, MenuType, openMenu, toggleMenu } from "../ui/menus";
+import { closeCurrentMenu, getMenu, hasOpenBlockingMenu, menuIsOpen, MenuType, openMenu, toggleMenu } from "../ui/menus";
 import { updateCursorScreenPos } from "./camera";
 import { TransformComponentArray } from "./entity-components/server-components/TransformComponent";
 import { sendAscendPacket, sendDismountCarrySlotPacket, sendItemDropPacket } from "./networking/packet-sending/packet-sending";
@@ -121,7 +121,8 @@ export function getPlayerInputVector(): Readonly<Point> {
 }
 
 export function getPlayerInputDirection(): number {
-   return moveInputDir;
+   // @HACK not symmetrical!!!! to get tech tree workin
+   return menuIsOpen(getMenu(MenuType.techTree)) ? -999 : moveInputDir;
 }
 
 function onMouseMove(e: MouseEvent): void {

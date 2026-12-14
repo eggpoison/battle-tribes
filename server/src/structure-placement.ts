@@ -39,16 +39,16 @@ import { Hitbox } from "./hitboxes.js";
 import Layer from "./Layer.js";
 import Tribe from "./Tribe.js";
 import { getEntityType, getTribes } from "./world.js";
-import { calculateBoxBounds, _bounds, createRectangularBox, getBoxCollisionResult, boxIsCircular } from "../../shared/dist/boxes.js";
-import { getEntityCollisionGroup, CollisionGroup } from "../../shared/dist/collision-groups.js";
-import { boxIsCollidingWithSubtile } from "../../shared/dist/collision.js";
-import { BuildingMaterial } from "../../shared/dist/components.js";
-import { Entity, EntityType } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { StructureType, STRUCTURE_TYPES } from "../../shared/dist/structures.js";
-import { getSubtileIndex, subtileIsInWorldIncludingEdges, getSubtileX, getSubtileY, SubtileType } from "../../shared/dist/subtiles.js";
-import { Point, angle, polarVec2, alignAngleToClosestAxis, getAbsAngleDiff, distance } from "../../shared/dist/utils.js";
-import { getTileIndexIncludingEdges } from "../../shared/dist/tiles.js";
+import { calculateBoxBounds, _bounds, createRectangularBox, getBoxCollisionResult, boxIsCircular } from "../../shared/src/boxes.js";
+import { getEntityCollisionGroup, CollisionGroup } from "../../shared/src/collision-groups.js";
+import { boxIsCollidingWithSubtile } from "../../shared/src/collision.js";
+import { BuildingMaterial } from "../../shared/src/components.js";
+import { Entity, EntityType } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { StructureType, STRUCTURE_TYPES } from "../../shared/src/structures.js";
+import { getSubtileIndex, subtileIsInWorldIncludingEdges, getSubtileX, getSubtileY, SubtileType } from "../../shared/src/subtiles.js";
+import { Point, angle, polarVec2, alignAngleToClosestAxis, getAbsAngleDiff, distance } from "../../shared/src/utils.js";
+import { getTileIndexIncludingEdges } from "../../shared/src/tiles.js";
 
 const enum Vars {
    STRUCTURE_PLACE_DISTANCE = 60,

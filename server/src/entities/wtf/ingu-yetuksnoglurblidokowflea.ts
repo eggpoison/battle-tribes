@@ -1,8 +1,8 @@
-import { HitboxTag, createCircularBox, HitboxCollisionType, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../../../shared/dist/entities.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { angle, polarVec2, Point, getAbsAngleDiff, rotatePoint, lerp } from "../../../../shared/dist/utils.js";
+import { HitboxTag, createCircularBox, HitboxCollisionType, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { Entity, EntityType } from "../../../../shared/src/entities.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { angle, polarVec2, Point, getAbsAngleDiff, rotatePoint, lerp } from "../../../../shared/src/utils.js";
 import { ChildConfigAttachInfo, EntityConfig, getConfigTransformComponent } from "../../components.js";
 import { AIHelperComponent } from "../../components/AIHelperComponent.js";
 import { HealthComponent } from "../../components/HealthComponent.js";

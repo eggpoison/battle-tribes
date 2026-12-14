@@ -11,17 +11,17 @@ import { destroyEntity, entityExists, surfaceLayer } from "../world.js";
 import { Hitbox } from "../hitboxes.js";
 import { PlayerComponentArray } from "../components/PlayerComponent.js";
 import { createItem } from "../items.js";
-import { HealData, ResearchOrbCompleteData } from "../../../shared/dist/client-server-types.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { EntityTickEvent } from "../../../shared/dist/entity-events.js";
-import { ItemType, InventoryName } from "../../../shared/dist/items/items.js";
-import { PacketReader } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { TribeType, TRIBE_INFO_RECORD } from "../../../shared/dist/tribes.js";
-import { Point, randItem, randInt } from "../../../shared/dist/utils.js";
-import { EntitySummonPacket } from "../../../shared/dist/dev-packets.js";
-import { getTileX, getTileY } from "../../../shared/dist/tiles.js";
+import { HealData, ResearchOrbCompleteData } from "../../../shared/src/client-server-types.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { EntityTickEvent } from "../../../shared/src/entity-events.js";
+import { ItemType, InventoryName } from "../../../shared/src/items/items.js";
+import { PacketReader } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { TribeType, TRIBE_INFO_RECORD } from "../../../shared/src/tribes.js";
+import { Point, randItem, randInt } from "../../../shared/src/utils.js";
+import { EntitySummonPacket } from "../../../shared/src/dev-packets.js";
+import { getTileX, getTileY } from "../../../shared/src/tiles.js";
 
 // @Cleanup: see if a decorator can be used to cut down on the player entity check copy-n-paste
 

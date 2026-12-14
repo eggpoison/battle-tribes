@@ -1,8 +1,8 @@
-import { Biome } from "../../../shared/dist/biomes.js";
-import { EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { getSubtileIndex, SubtileType } from "../../../shared/dist/subtiles.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorld, TileType } from "../../../shared/dist/tiles.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { getSubtileIndex, SubtileType } from "../../../shared/src/subtiles.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorld, TileType } from "../../../shared/src/tiles.js";
 import Layer from "../Layer.js";
 
 export interface LocalBiome {

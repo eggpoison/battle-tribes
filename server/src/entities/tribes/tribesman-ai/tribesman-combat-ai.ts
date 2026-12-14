@@ -14,14 +14,14 @@ import { beginSwing } from "../limb-use.js";
 import { turnHitboxToAngle } from "../../../hitboxes.js";
 import { clearPathfinding, pathfindTribesman, pathToEntityExists } from "../../../components/AIPathfindingComponent.js";
 import { AIHelperComponent, AIHelperComponentArray } from "../../../components/AIHelperComponent.js";
-import { LimbState, copyLimbState, RESTING_LIMB_STATES, QUIVER_PULL_LIMB_STATE, SHIELD_BLOCKING_LIMB_STATE, BLOCKING_LIMB_STATE } from "../../../../../shared/dist/attack-patterns.js";
-import { TribesmanAIType } from "../../../../../shared/dist/components.js";
-import { EntityType, Entity, LimbAction } from "../../../../../shared/dist/entities.js";
-import { calculateAttackEffectiveness } from "../../../../../shared/dist/entity-damage-types.js";
-import { InventoryName, Item, getItemAttackInfo, ITEM_TYPE_RECORD, ItemType, ITEM_INFO_RECORD, itemInfoIsBow, RETURN_FROM_BOW_USE_TIME_TICKS, QUIVER_ACCESS_TIME_TICKS, QUIVER_PULL_TIME_TICKS, ARROW_RELEASE_WAIT_TIME_TICKS } from "../../../../../shared/dist/items/items.js";
-import { Settings, PathfindingSettings } from "../../../../../shared/dist/settings.js";
-import { TribeType } from "../../../../../shared/dist/tribes.js";
-import { secondsToTicks, Point, distance, angleToPoint, angle, assert, getAngleDiff } from "../../../../../shared/dist/utils.js";
+import { LimbState, copyLimbState, RESTING_LIMB_STATES, QUIVER_PULL_LIMB_STATE, SHIELD_BLOCKING_LIMB_STATE, BLOCKING_LIMB_STATE } from "../../../../../shared/src/attack-patterns.js";
+import { TribesmanAIType } from "../../../../../shared/src/components.js";
+import { EntityType, Entity, LimbAction } from "../../../../../shared/src/entities.js";
+import { calculateAttackEffectiveness } from "../../../../../shared/src/entity-damage-types.js";
+import { InventoryName, Item, getItemAttackInfo, ITEM_TYPE_RECORD, ItemType, ITEM_INFO_RECORD, itemInfoIsBow, RETURN_FROM_BOW_USE_TIME_TICKS, QUIVER_ACCESS_TIME_TICKS, QUIVER_PULL_TIME_TICKS, ARROW_RELEASE_WAIT_TIME_TICKS } from "../../../../../shared/src/items/items.js";
+import { Settings, PathfindingSettings } from "../../../../../shared/src/settings.js";
+import { TribeType } from "../../../../../shared/src/tribes.js";
+import { secondsToTicks, Point, distance, angleToPoint, angle, assert, getAngleDiff } from "../../../../../shared/src/utils.js";
 
 const enum Var {
    BOW_LINE_OF_SIGHT_WAIT_TIME = 0.5 * Settings.TICK_RATE,

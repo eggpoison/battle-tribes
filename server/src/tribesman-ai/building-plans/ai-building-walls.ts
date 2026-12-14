@@ -1,7 +1,7 @@
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { getAngleDiff } from "../../../../shared/dist/utils.js";
-import { TileIndex } from "../../../../shared/dist/tiles.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { getAngleDiff } from "../../../../shared/src/utils.js";
+import { TileIndex } from "../../../../shared/src/tiles.js";
 import Tribe from "../../Tribe.js";
 import { SafetyNode } from "../ai-building.js";
 import TribeBuildingLayer from "./TribeBuildingLayer.js";

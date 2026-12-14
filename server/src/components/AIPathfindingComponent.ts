@@ -1,9 +1,9 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { InventoryName } from "../../../shared/dist/items/items.js";
-import { Settings, PathfindingSettings } from "../../../shared/dist/settings.js";
-import { TileType } from "../../../shared/dist/tiles.js";
-import { distance, polarVec2, Point, curveWeight, angle, angleToPoint, assert } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { InventoryName } from "../../../shared/src/items/items.js";
+import { Settings, PathfindingSettings } from "../../../shared/src/settings.js";
+import { TileType } from "../../../shared/src/tiles.js";
+import { distance, polarVec2, Point, curveWeight, angle, angleToPoint, assert } from "../../../shared/src/utils.js";
 import { getEntitiesInRange, getVelocityClosenessAdjustmentFactor } from "../ai-shared.js";
 import { TRIBESMAN_TURN_SPEED } from "../entities/tribes/tribesman-ai/tribesman-ai.js";
 import { getHumanoidRadius, getTribesmanAcceleration } from "../entities/tribes/tribesman-ai/tribesman-ai-utils.js";

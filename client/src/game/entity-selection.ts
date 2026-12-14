@@ -14,7 +14,7 @@ import { TunnelComponentArray } from "./entity-components/server-components/Tunn
 import { PlanterBoxComponentArray } from "./entity-components/server-components/PlanterBoxComponent";
 import { CraftingStationComponentArray } from "./entity-components/server-components/CraftingStationComponent";
 import { getLimbByInventoryName, InventoryUseComponentArray } from "./entity-components/server-components/InventoryUseComponent";
-import { getDistanceFromPointToEntity, TransformComponentArray } from "./entity-components/server-components/TransformComponent";
+import { calculateEntityTotalMass, getDistanceFromPointToEntity, TransformComponentArray } from "./entity-components/server-components/TransformComponent";
 import { sendMountCarrySlotPacket, sendPickUpEntityPacket, sendStructureInteractPacket, sendModifyBuildingPacket, sendSetCarryTargetPacket, sendSetAttackTargetPacket, sendOpenEntityInventoryPacket as sendStartEntityInteractionPacket, sendStructureUninteractPacket } from "./networking/packet-sending/packet-sending";
 import { EntityRenderObject } from "./EntityRenderObject";
 import { RideableComponentArray } from "./entity-components/server-components/RideableComponent";
@@ -34,6 +34,7 @@ import { setActiveResearchBench } from "./research";
 import { TextureIndex } from "../texture-index";
 
 const enum InteractActionType {
+   pickup,
    openBuildMenu,
    plantSeed,
    useFertiliser,
@@ -53,10 +54,22 @@ const enum InteractActionType {
    pickUpDustfleaEgg
 }
 
+export const enum SelectionPreviewType {
+   yellowOutline,
+   whiteFill
+}
+
 interface BaseInteractAction {
    readonly type: InteractActionType;
    readonly interactEntity: Entity;
-   readonly interactRange: number;
+   readonly playerInteractRange: number;
+   /** Distance from the edge of an entity that it can be interacted from */
+   readonly cursorInteractDistance: number;
+   readonly previewType: SelectionPreviewType;
+}
+
+interface PickupAction extends BaseInteractAction {
+   readonly type: InteractActionType.pickup;
 }
 
 interface OpenBuildMenuAction extends BaseInteractAction {
@@ -129,14 +142,15 @@ interface PickUpDustfleaEggAction extends BaseInteractAction {
    readonly type: InteractActionType.pickUpDustfleaEgg;
 }
 
-type InteractAction = OpenBuildMenuAction | PlantSeedAction | UseFertiliserAction | ToggleTunnelDoorAction | StartResearchingAction | ToggleDoorAction | OpenMenuAction | OpenCraftingMenuAction | OpenAnimalStaffMenuAction | MountCarrySlotAction | PickUpEntityAction | SetCarryTargetAction | SelectAttackTargetAction | OpenTamingMenuAction | InscribeFloorSignAction | PickUpDustfleaEggAction;
+type InteractAction = PickupAction | OpenBuildMenuAction | PlantSeedAction | UseFertiliserAction | ToggleTunnelDoorAction | StartResearchingAction | ToggleDoorAction | OpenMenuAction | OpenCraftingMenuAction | OpenAnimalStaffMenuAction | MountCarrySlotAction | PickUpEntityAction | SetCarryTargetAction | SelectAttackTargetAction | OpenTamingMenuAction | InscribeFloorSignAction | PickUpDustfleaEggAction;
 
-const HIGHLIGHT_CURSOR_RANGE = 75;
 const DEFAULT_ENTITY_INTERACT_RANGE = 150;
+const DEFAULT_HIGHLIGHT_CURSOR_DISTANCE = 75;
 
 let hoveredEntity: Entity = 0;
 let highlightedEntity: Entity = 0;
 let selectedEntity: Entity = 0;
+export let highlightedPreviewType: SelectionPreviewType;
 
 /** The render object which an outline will be rendered around. */
 let highlightedRenderObject: EntityRenderObject | null = null;
@@ -157,7 +171,7 @@ export function setHoveredEntity(newHoveredEntity: Entity | null): void {
 export function getHighlightedEntity(): Entity | null {
    return entityExists(highlightedEntity) ? highlightedEntity : null;
 }
-export function setHighlightedEntity(newHighlightedEntity: Entity | null): void {
+export function setHighlightedEntity(newHighlightedEntity: Entity | null, previewType: SelectionPreviewType): void {
    if (newHighlightedEntity === null) {
       highlightedRenderObject = null;
       highlightedEntity = 0;
@@ -167,6 +181,7 @@ export function setHighlightedEntity(newHighlightedEntity: Entity | null): void 
 
       highlightedRenderObject = createInteractRenderObject(action);
       highlightedEntity = newHighlightedEntity;
+      highlightedPreviewType = previewType;
    }
 }
 
@@ -261,6 +276,19 @@ const getSelectedCarrySlotIdx = (entity: Entity): number | null => {
 const getEntityInteractAction = (entity: Entity): InteractAction | null => {
    const selectedItem = getPlayerSelectedItem();
 
+   // Pick up small items
+   const transformComponent = TransformComponentArray.getComponent(entity);
+   const totalMass = calculateEntityTotalMass(transformComponent);
+   if (totalMass < 1) {
+      return {
+         type: InteractActionType.pickup,
+         interactEntity: entity,
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: 20,
+         previewType: SelectionPreviewType.whiteFill
+      };
+   }
+
    if (gameUIState.gameInteractState === GameInteractState.selectCarryTarget) {
       const entityType = getEntityType(entity);
       // @Hack
@@ -268,7 +296,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
          return {
             type: InteractActionType.setCarryTarget,
             interactEntity: entity,
-            interactRange: Number.MAX_SAFE_INTEGER
+            playerInteractRange: Number.MAX_SAFE_INTEGER,
+            cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+            previewType: SelectionPreviewType.yellowOutline
          };
       }
    }
@@ -277,7 +307,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
          return {
             type: InteractActionType.selectAttackTarget,
             interactEntity: entity,
-            interactRange: Number.MAX_SAFE_INTEGER
+            playerInteractRange: Number.MAX_SAFE_INTEGER,
+            cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+            previewType: SelectionPreviewType.yellowOutline
          };
       }
    }
@@ -287,7 +319,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.toggleTunnelDoor,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline,
          // @HACK: GROUP NUM PARAMETER IS OBSOLETE
          doorSide: getTunnelDoorSide(0)
       };
@@ -302,7 +336,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
             return {
                type: InteractActionType.useFertiliser,
                interactEntity: entity,
-               interactRange: DEFAULT_ENTITY_INTERACT_RANGE
+               playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+            cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+            previewType: SelectionPreviewType.yellowOutline
             };
          }
          
@@ -312,7 +348,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
             return {
                type: InteractActionType.plantSeed,
                interactEntity: entity,
-               interactRange: DEFAULT_ENTITY_INTERACT_RANGE,
+               playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+            cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+            previewType: SelectionPreviewType.yellowOutline,
                plantedEntityType: plant
             };
          }
@@ -325,7 +363,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.openBuildMenu,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline,
          options: options
       };
    }
@@ -336,7 +376,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.startResearching,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline
       };
    }
 
@@ -345,7 +387,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.toggleDoor,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline
       };
    }
 
@@ -354,7 +398,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.openCraftingStation,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline,
          craftingStation: getEntityType(entity) as CraftingStationEntityType
       };
    }
@@ -364,7 +410,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.openAnimalStaffMenu,
          interactEntity: entity,
-         interactRange: ITEM_INFO_RECORD[ItemType.animalStaff].controlRange
+         playerInteractRange: ITEM_INFO_RECORD[ItemType.animalStaff].controlRange,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline
       };
    }
 
@@ -373,7 +421,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.openTamingMenu,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline
       };
    // Rideable entities
    } else if (RideableComponentArray.hasComponent(entity)) {
@@ -394,7 +444,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
                return {
                   type: InteractActionType.mountCarrySlot,
                   interactEntity: entity,
-                  interactRange: DEFAULT_ENTITY_INTERACT_RANGE,
+                  playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+                  cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+                  previewType: SelectionPreviewType.yellowOutline,
                   carrySlotIdx: carrySlotIdx
                };
             }
@@ -411,7 +463,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
          return {
             type: InteractActionType.pickUpEntity,
             interactEntity: entity,
-            interactRange: DEFAULT_ENTITY_INTERACT_RANGE
+            playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+            cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+            previewType: SelectionPreviewType.yellowOutline
          };
       }
    }
@@ -421,7 +475,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.pickUpEntity,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline
       };
    }
 
@@ -430,7 +486,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.inscribeFloorSign,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline
       };
    }
 
@@ -439,7 +497,9 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
       return {
          type: InteractActionType.openMenu,
          interactEntity: entity,
-         interactRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         playerInteractRange: DEFAULT_ENTITY_INTERACT_RANGE,
+         cursorInteractDistance: DEFAULT_HIGHLIGHT_CURSOR_DISTANCE,
+         previewType: SelectionPreviewType.yellowOutline,
          menu: menu
       };
    }
@@ -449,6 +509,7 @@ const getEntityInteractAction = (entity: Entity): InteractAction | null => {
 
 const createInteractRenderObject = (interactAction: InteractAction): EntityRenderObject => {
    switch (interactAction.type) {
+      case InteractActionType.pickup:
       case InteractActionType.openBuildMenu:
       case InteractActionType.plantSeed:
       case InteractActionType.useFertiliser:
@@ -501,6 +562,10 @@ const createInteractRenderObject = (interactAction: InteractAction): EntityRende
 
 const interactWithEntity = (entity: Entity, action: InteractAction): void => {
    switch (action.type) {
+      case InteractActionType.pickup: {
+         // @Incomplete
+         break;
+      }
       case InteractActionType.openBuildMenu: {
          setSelectedEntity(entity);
          buildMenuState.options = action.options;
@@ -621,28 +686,30 @@ const interactWithEntity = (entity: Entity, action: InteractAction): void => {
 export function updateEntitySelections(): void {
    const layer = getCurrentLayer();
    
-   const minChunkX = Math.max(Math.floor((cursorWorldPos.x - HIGHLIGHT_CURSOR_RANGE / cameraZoom) / Settings.CHUNK_UNITS), 0);
-   const maxChunkX = Math.min(Math.floor((cursorWorldPos.x + HIGHLIGHT_CURSOR_RANGE / cameraZoom) / Settings.CHUNK_UNITS), Settings.WORLD_SIZE_CHUNKS - 1);
-   const minChunkY = Math.max(Math.floor((cursorWorldPos.y - HIGHLIGHT_CURSOR_RANGE / cameraZoom) / Settings.CHUNK_UNITS), 0);
-   const maxChunkY = Math.min(Math.floor((cursorWorldPos.y + HIGHLIGHT_CURSOR_RANGE / cameraZoom) / Settings.CHUNK_UNITS), Settings.WORLD_SIZE_CHUNKS - 1);
+   const minChunkX = Math.max(Math.floor((cursorWorldPos.x - DEFAULT_HIGHLIGHT_CURSOR_DISTANCE / cameraZoom) / Settings.CHUNK_UNITS), 0);
+   const maxChunkX = Math.min(Math.floor((cursorWorldPos.x + DEFAULT_HIGHLIGHT_CURSOR_DISTANCE / cameraZoom) / Settings.CHUNK_UNITS), Settings.WORLD_SIZE_CHUNKS - 1);
+   const minChunkY = Math.max(Math.floor((cursorWorldPos.y - DEFAULT_HIGHLIGHT_CURSOR_DISTANCE / cameraZoom) / Settings.CHUNK_UNITS), 0);
+   const maxChunkY = Math.min(Math.floor((cursorWorldPos.y + DEFAULT_HIGHLIGHT_CURSOR_DISTANCE / cameraZoom) / Settings.CHUNK_UNITS), Settings.WORLD_SIZE_CHUNKS - 1);
 
    let newHoveredEntity: Entity | null = null;
-   let newHoveredEntityDist = HIGHLIGHT_CURSOR_RANGE;
+   let newHoveredEntityDist = DEFAULT_HIGHLIGHT_CURSOR_DISTANCE;
    let newHighlightedEntity: Entity | null = null;
-   let newHighlightedEntityDist = HIGHLIGHT_CURSOR_RANGE;
+   let newHighlightedEntityDist = Number.MAX_SAFE_INTEGER;
+   let newHighlightedAction: InteractAction | null = null;
    for (let chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
       for (let chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
          const chunk = layer.getChunk(chunkX, chunkY);
          for (const currentEntity of chunk.nonGrassEntities) {
             const distToCursor = getDistanceFromPointToEntity(cursorWorldPos.x, cursorWorldPos.y, currentEntity);
 
-            if (distToCursor < newHighlightedEntityDist) {
-               const interactAction = getEntityInteractAction(currentEntity);
-               if (interactAction !== null) {
+            const interactAction = getEntityInteractAction(currentEntity);
+            if (interactAction !== null) {
+               if (distToCursor < newHighlightedEntityDist && distToCursor < interactAction.cursorInteractDistance) {
                   const distToPlayer = getDistanceFromPointToEntity(cameraPosition.x, cameraPosition.y, currentEntity);
-                  if (distToPlayer < interactAction.interactRange) {
+                  if (distToPlayer < interactAction.playerInteractRange) {
                      newHighlightedEntity = currentEntity;
                      newHighlightedEntityDist = distToCursor;
+                     newHighlightedAction = interactAction;
                   }
                }
             }
@@ -656,7 +723,7 @@ export function updateEntitySelections(): void {
    
    setHoveredEntity(newHoveredEntity);
 
-   setHighlightedEntity(playerIsPlacingEntity() ? null : newHighlightedEntity);
+   setHighlightedEntity(playerIsPlacingEntity() ? null : newHighlightedEntity, newHighlightedAction?.previewType || 0);
 
    // If the selected entity no-longer exists, like if it was destroyed or turned into something else, call the proper deselect function.
    if (selectedEntity !== 0 && !entityExists(selectedEntity)) {
@@ -672,7 +739,7 @@ export function updateEntitySelections(): void {
       let isTooFarAwayFromPlayer = false;
       if (interactAction !== null) {
          const distToPlayer = getDistanceFromPointToEntity(cameraPosition.x, cameraPosition.y, selectedEntity);
-         if (distToPlayer >= interactAction.interactRange) {
+         if (distToPlayer >= interactAction.playerInteractRange) {
             isTooFarAwayFromPlayer = true;
          }
       }

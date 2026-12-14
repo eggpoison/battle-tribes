@@ -1,8 +1,8 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Bytes } from "../../../shared/dist/constants.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Point, rotatePointAroundOrigin, _point, rotatePoint, assert } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Bytes } from "../../../shared/src/constants.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Point, rotatePointAroundOrigin, _point, rotatePoint, assert } from "../../../shared/src/utils.js";
 import { Hitbox, translateHitbox } from "../hitboxes.js";
 import { entityExists } from "../world.js";
 import { ComponentArray } from "./ComponentArray.js";

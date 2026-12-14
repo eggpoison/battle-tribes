@@ -1,19 +1,19 @@
-import { Biome } from "../../shared/dist/biomes.js";
-import { WaterRockData } from "../../shared/dist/client-server-types.js";
-import { CollisionGroup } from "../../shared/dist/collision-groups.js";
-import { Entity } from "../../shared/dist/entities.js";
-import { LightLevelNode } from "../../shared/dist/light-levels.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { getSubtileIndex, SubtileType } from "../../shared/dist/subtiles.js";
-import { TileType, NUM_TILE_TYPES, getTileIndexIncludingEdges, getTileX, getTileY, TileIndex } from "../../shared/dist/tiles.js";
-import { assert, distance } from "../../shared/dist/utils.js";
+import { Biome } from "../../shared/src/biomes.js";
+import { WaterRockData } from "../../shared/src/client-server-types.js";
+import { CollisionGroup } from "../../shared/src/collision-groups.js";
+import { Entity } from "../../shared/src/entities.js";
+import { LightLevelNode } from "../../shared/src/light-levels.js";
+import { Settings } from "../../shared/src/settings.js";
+import { getSubtileIndex, SubtileType } from "../../shared/src/subtiles.js";
+import { TileType, NUM_TILE_TYPES, getTileIndexIncludingEdges, getTileX, getTileY, TileIndex } from "../../shared/src/tiles.js";
+import { assert, distance } from "../../shared/src/utils.js";
 import Chunk from "./Chunk.js";
 import { EntityPairCollisionInfo, GlobalCollisionInfo } from "./collision-detection.js";
 import { MinedSubtileInfo } from "./collapses.js";
 import { LocalBiome } from "./world-generation/terrain-generation-utils.js";
 import { LightID } from "./lights.js";
 import { createNodeGroupIDs } from "./pathfinding.js";
-import { RenderChunkVars } from "../../shared/dist/render-chunks.js";
+import { RenderChunkVars } from "../../shared/src/render-chunks.js";
 
 interface TileCensus {
    readonly types: Record<TileType, TileIndex[]>;

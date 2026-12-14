@@ -1,7 +1,7 @@
-import { createRectangularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../../../shared/dist/entities.js";
-import { polarVec2 } from "../../../../shared/dist/utils.js";
+import { createRectangularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { Entity, EntityType } from "../../../../shared/src/entities.js";
+import { polarVec2 } from "../../../../shared/src/utils.js";
 import { EntityConfig } from "../../components.js";
 import { HealthComponent } from "../../components/HealthComponent.js";
 import { OkrenTongueComponent } from "../../components/OkrenTongueComponent.js";

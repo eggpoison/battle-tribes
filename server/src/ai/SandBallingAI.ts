@@ -8,10 +8,10 @@ import { createSandBallConfig } from "../entities/desert/sand-ball.js";
 import { applyAccelerationFromGround, turnHitboxToAngle, addHitboxAngularAcceleration } from "../hitboxes.js";
 import { createEntity, getEntityAgeTicks, getEntityLayer, getEntityType } from "../world.js";
 import { addHitboxAngularTether, HitboxAngularTether } from "../tethers.js";
-import { assertBoxIsCircular, CircularBox } from "../../../shared/dist/boxes.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { randInt, polarVec2 } from "../../../shared/dist/utils.js";
+import { assertBoxIsCircular, CircularBox } from "../../../shared/src/boxes.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { randInt, polarVec2 } from "../../../shared/src/utils.js";
 
 const MIN_BALLING_COOLDOWN_TICKS = 30 * Settings.TICK_RATE;
 const MAX_BALLING_COOLDOWN_TICKS = 40 * Settings.TICK_RATE;

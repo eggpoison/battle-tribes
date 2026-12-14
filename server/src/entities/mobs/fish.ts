@@ -11,14 +11,14 @@ import { AttackingEntitiesComponent } from "../../components/AttackingEntitiesCo
 import { LootComponent, registerEntityLootOnDeath } from "../../components/LootComponent.js";
 import { applyAccelerationFromGround, getBoxTile, addHitboxVelocity, turnHitboxToAngle, createHitbox } from "../../hitboxes.js";
 import { getEntityLayer } from "../../world.js";
-import { Biome } from "../../../../shared/dist/biomes.js";
-import { createRectangularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType, Entity, FishColour } from "../../../../shared/dist/entities.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { Settings } from "../../../../shared/dist/settings.js";
-import { TileType } from "../../../../shared/dist/tiles.js";
-import { UtilVar, angle, polarVec2, customTickIntervalHasPassed } from "../../../../shared/dist/utils.js";
+import { Biome } from "../../../../shared/src/biomes.js";
+import { createRectangularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType, Entity, FishColour } from "../../../../shared/src/entities.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { Settings } from "../../../../shared/src/settings.js";
+import { TileType } from "../../../../shared/src/tiles.js";
+import { UtilVar, angle, polarVec2, customTickIntervalHasPassed } from "../../../../shared/src/utils.js";
 
 const enum Vars {
    TURN_SPEED = UtilVar.PI / 1.5,

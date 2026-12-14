@@ -1,4 +1,4 @@
-import { assert } from "../../shared/dist/utils.js";
+import { assert } from "../../shared/src/utils.js";
 
 /** Seeded random number generator, kindly stoleified from https://stackoverflow.com/questions/424292/seedable-javascript-random-number-generator */
 abstract class SRandom {

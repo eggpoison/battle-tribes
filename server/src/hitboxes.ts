@@ -1,9 +1,9 @@
-import { Box, BoxFlagBit, HitboxCollisionType, HitboxFlagBit, HitboxTag, boxIsFlipped, cloneBox } from "../../shared/dist/boxes.js";
-import { CollisionBit } from "../../shared/dist/collision.js";
-import { Entity, EntityType } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { getTileIndexIncludingEdges, TILE_PHYSICS_INFO_RECORD, TileIndex, TileType } from "../../shared/dist/tiles.js";
-import { Point, getAngleDiff } from "../../shared/dist/utils.js";
+import { Box, BoxFlagBit, HitboxCollisionType, HitboxFlagBit, HitboxTag, boxIsFlipped, cloneBox } from "../../shared/src/boxes.js";
+import { CollisionBit } from "../../shared/src/collision.js";
+import { Entity, EntityType } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { getTileIndexIncludingEdges, TILE_PHYSICS_INFO_RECORD, TileIndex, TileType } from "../../shared/src/tiles.js";
+import { Point, getAngleDiff } from "../../shared/src/utils.js";
 import { boxHasCollisionWithHitboxes, CollisionVars, entitiesAreColliding } from "./collision-detection.js";
 import { TransformComponent, TransformComponentArray } from "./components/TransformComponent.js";
 import { registerPlayerKnockback } from "./server/player-clients.js";

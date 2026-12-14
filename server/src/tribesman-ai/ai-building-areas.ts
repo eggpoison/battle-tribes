@@ -1,7 +1,7 @@
-import { PotentialBuildingPlanData } from "../../../shared/dist/ai-building-types.js";
-import { BlueprintType } from "../../../shared/dist/components.js";
-import { EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
+import { PotentialBuildingPlanData } from "../../../shared/src/ai-building-types.js";
+import { BlueprintType } from "../../../shared/src/components.js";
+import { EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
 import { SafetyNode, getSafetyNode } from "./ai-building.js";
 import TribeBuildingLayer, { TribeDoorType, VirtualStructure, VirtualDoor, VirtualWall } from "./building-plans/TribeBuildingLayer.js";
 import { createUpgradeBuildingPlanAssignment, AIPlanAssignment, AIUpgradeBuildingPlan } from "./tribesman-ai-planning.js";

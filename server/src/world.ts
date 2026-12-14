@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../shared/dist/components.js";
-import { Entity, EntityType } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { assert } from "../../shared/dist/utils.js";
+import { ServerComponentType } from "../../shared/src/components.js";
+import { Entity, EntityType } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { assert } from "../../shared/src/utils.js";
 import Layer from "./Layer.js";
 import { removeEntityFromCensus, runTileCensuses } from "./census.js";
 import { ComponentArray, ComponentArrays, getComponentArrayRecord } from "./components/ComponentArray.js";
@@ -20,8 +20,8 @@ import { getEntityComponentTypes } from "./entity-component-types.js";
 import { removeEntityFromSpawnDistributions, SPAWN_INFOS } from "./entity-spawn-info.js";
 
 const enum Vars {
-   // START_TIME = 8
-   START_TIME = 22
+   START_TIME = 8
+   // START_TIME = 22
 }
 
 interface EntityJoinInfo {
@@ -310,6 +310,7 @@ export function createEntity<ComponentTypes extends ServerComponentType>(entityC
       }
    }
    
+   // Add to component array buffers
    for (let i = 0; i < componentTypes.length; i++) {
       const componentType = componentTypes[i];
       const component = entityConfig.components[i]!;
@@ -327,13 +328,26 @@ export function createEntity<ComponentTypes extends ServerComponentType>(entityC
       }
    }
 
-   if (entityConfig.attachInfo !== undefined) {
-      if (entityConfig.attachInfo.attachedHitbox === undefined) {
-         throw new Error();
-      }
-   }
-
    return entity;
+}
+
+export function freezeEntity(entity: Entity): void {
+   const entityType = getEntityType(entity);
+   const componentTypes = getEntityComponentTypes(entityType);
+
+   const componentArrayRecord = getComponentArrayRecord();
+   
+   // Remove from component arrays
+   for (let i = 0; i < componentTypes.length; i++) {
+      const componentType = componentTypes[i];
+      
+      const componentArray = componentArrayRecord[componentType];
+      componentArray.removeComponent(entity);
+   }
+}
+
+export function unfreezeEntity(): void {
+
 }
 
 /**

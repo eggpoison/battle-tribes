@@ -128,8 +128,8 @@ class PlayerClient {
       const chunks: number[] = [];
       for (let renderChunkY = minRenderChunkY; renderChunkY <= maxRenderChunkY; renderChunkY++) {
          for (let renderChunkX = minRenderChunkX; renderChunkX <= maxRenderChunkX; renderChunkX++) {
-            const chunkIdx = getRenderChunkIndex(renderChunkX, renderChunkY);
-            chunks.push(chunkIdx);
+            const idx = getRenderChunkIndex(renderChunkX, renderChunkY);
+            chunks.push(idx);
          }
       }
       return chunks;

@@ -4,10 +4,10 @@ import { HealthComponent } from "../../components/HealthComponent.js";
 import { TundraRockFrozenComponent } from "../../components/TundraRockFrozenComponent.js";
 import { StatusEffectComponent } from "../../components/StatusEffectComponent.js";
 import { createHitbox, setHitboxIsStatic } from "../../hitboxes.js";
-import { Box, createRectangularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { randInt } from "../../../../shared/dist/utils.js";
+import { Box, createRectangularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { randInt } from "../../../../shared/src/utils.js";
 
 const HEALTHS = [15, 35, 55];
 const MASSES = [1, 2, 3];

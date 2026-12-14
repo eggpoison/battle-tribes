@@ -1,8 +1,8 @@
-import { Bytes } from "../../../shared/dist/constants.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
+import { Bytes } from "../../../shared/src/constants.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
 import { EntityRelationship, getEntityRelationship } from "./TribeComponent.js";
 import { HealthComponentArray, healEntity } from "./HealthComponent.js";
 import { ComponentArray } from "./ComponentArray.js";

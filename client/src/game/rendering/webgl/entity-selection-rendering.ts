@@ -8,6 +8,7 @@ import { EntityRenderObject, recalculateRenderObjectVertexData } from "../../Ent
 import { gameFramebuffer } from "../render";
 import { createTranslationMatrix, matrixMultiplyInPlace, overrideMatrix } from "../matrices";
 import { Entity } from "../../../../../shared/src/entities";
+import { highlightedPreviewType, SelectionPreviewType } from "../../entity-selection";
 
 let renderProgram: WebGLProgram;
 
@@ -22,6 +23,7 @@ let framebufferVertexData: Float32Array;
 // @Temporary
 let originPositionUniformLocation: WebGLUniformLocation;
 let isSelectedUniformLocation: WebGLUniformLocation;
+let previewTypeUniformLocation: WebGLUniformLocation;
 
 export function createStructureHighlightShaders(): void {
    const renderVertexShaderText = `#version 300 es
@@ -68,6 +70,7 @@ export function createStructureHighlightShaders(): void {
    uniform sampler2D u_framebufferTexture;
    uniform float u_isSelected;
    uniform vec2 u_originPosition;
+   uniform int u_previewType;
 
    in vec2 v_position;
    in vec2 v_texCoord;
@@ -83,15 +86,33 @@ export function createStructureHighlightShaders(): void {
       vec4 framebufferColour = texture(u_framebufferTexture, v_texCoord);
       
       if (framebufferColour.a > 0.0) {
-         if (u_isSelected > 0.5) {
-            outputColour = vec4(245.0/255.0, 234.0/255.0, 113.0/255.0, 1.0);
+         vec3 colour;
+         if (u_previewType == ${SelectionPreviewType.yellowOutline}) {
+            colour = vec3(245.0/255.0, 234.0/255.0, 113.0/255.0);
          } else {
-            float theta = atan2(v_position.y - u_originPosition.y, v_position.x - u_originPosition.x);
+            colour = vec3(1.0, 1.0, 1.0);
+         }
 
-            float opacity = sin(theta * 3.0 + u_time * 0.003);
-            opacity = mix(0.65, 1.0, opacity);
+         if (u_isSelected > 0.5) {
+            outputColour = vec4(colour, 1.0);
+         } else {
+            if (u_previewType == ${SelectionPreviewType.yellowOutline}) {
+               float theta = atan2(v_position.y - u_originPosition.y, v_position.x - u_originPosition.x);
+               
+               float opacity = sin(theta * 3.0 + u_time * 0.003);
+               opacity = mix(0.65, 1.0, opacity);
+               
+               outputColour = vec4(colour, opacity);
+            } else {
+               float dist = distance(v_position, u_originPosition);
+               // Avoid the repeating pattern look
+               // dist *= (dist + 4.0);
 
-            outputColour = vec4(245.0/255.0, 234.0/255.0, 113.0/255.0, opacity);
+               float opacity = sin(dist / 3.0 + u_time * 0.003);
+               opacity = mix(0.5, 0.85, opacity);
+
+               outputColour = vec4(colour, opacity);
+            }
          }
       } else {
          // Transparent
@@ -116,6 +137,7 @@ export function createStructureHighlightShaders(): void {
    
    isSelectedUniformLocation = gl.getUniformLocation(renderProgram, "u_isSelected")!;
    originPositionUniformLocation = gl.getUniformLocation(renderProgram, "u_originPosition")!;
+   previewTypeUniformLocation = gl.getUniformLocation(renderProgram, "u_previewType")!;
 
    // Framebuffer shit
    
@@ -166,62 +188,70 @@ export function renderEntitySelection(entity: Entity, renderObject: EntityRender
 
    setupEntityRendering();
 
-   // Right
-   translateEntityRenderParts(renderObject, 4, 0);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+   const previewType = highlightedPreviewType;
+   if (previewType === SelectionPreviewType.yellowOutline) {
+      // Right
+      translateEntityRenderParts(renderObject, 4, 0);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Left
-   translateEntityRenderParts(renderObject, -4, 0);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+      // Left
+      translateEntityRenderParts(renderObject, -4, 0);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Top
-   translateEntityRenderParts(renderObject, 0, 4);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+      // Top
+      translateEntityRenderParts(renderObject, 0, 4);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Bottom
-   translateEntityRenderParts(renderObject, 0, -4);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+      // Bottom
+      translateEntityRenderParts(renderObject, 0, -4);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Top right
-   translateEntityRenderParts(renderObject, 4, 4);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+      // Top right
+      translateEntityRenderParts(renderObject, 4, 4);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Bottom right
-   translateEntityRenderParts(renderObject, 4, -4);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+      // Bottom right
+      translateEntityRenderParts(renderObject, 4, -4);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Bottom left
-   translateEntityRenderParts(renderObject, -4, -4);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+      // Bottom left
+      translateEntityRenderParts(renderObject, -4, -4);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Top left
-   translateEntityRenderParts(renderObject, -4, 4);
-   recalculateRenderObjectVertexData(renderObject);
-   renderEntity(renderObject);
-   cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
+      // Top left
+      translateEntityRenderParts(renderObject, -4, 4);
+      recalculateRenderObjectVertexData(renderObject);
+      renderEntity(renderObject);
+      cleanEntityRenderObject(entity, renderObject, clientInterp, serverInterp, clientInterpEntities);
 
-   // Then, we want to subtract the middle area. To do this we multiply the existing drawn pixels
-   // (dfactor) by 1 minus the middle alpha.
-   gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+      // Then, we want to subtract the middle area. To do this we multiply the existing drawn pixels
+      // (dfactor) by 1 minus the middle alpha.
+      gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
 
-   recalculateRenderObjectVertexData(renderObject);
-   setEntityRenderingOverrideAlphaWithOne(true);
-   renderEntity(renderObject);
-   setEntityRenderingOverrideAlphaWithOne(false);
+      recalculateRenderObjectVertexData(renderObject);
+      setEntityRenderingOverrideAlphaWithOne(true);
+      renderEntity(renderObject);
+      setEntityRenderingOverrideAlphaWithOne(false);
+   } else {
+      recalculateRenderObjectVertexData(renderObject);
+      setEntityRenderingOverrideAlphaWithOne(true);
+      renderEntity(renderObject);
+      setEntityRenderingOverrideAlphaWithOne(false);
+   }
 
    cleanupEntityRendering();
    
@@ -252,6 +282,7 @@ export function renderEntitySelection(entity: Entity, renderObject: EntityRender
    
    gl.uniform1f(isSelectedUniformLocation, isSelected ? 1 : 0);
    gl.uniform2f(originPositionUniformLocation, renderPosition.x, renderPosition.y);
+   gl.uniform1i(previewTypeUniformLocation, previewType);
 
    gl.activeTexture(gl.TEXTURE0);
    gl.bindTexture(gl.TEXTURE_2D, framebufferTexture);

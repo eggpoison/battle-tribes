@@ -130,9 +130,11 @@ import { InguYetukLaserComponent } from "./components/InguYetukLaserComponent.js
 import { RiverSteppingStoneComponent } from "./components/RiverSteppingStoneComponent.js";
 import { HeldItemComponent } from "./components/HeldItemComponent.js";
 import { HitboxAngularTether } from "./tethers.js";
-import { ServerComponentType } from "../../shared/dist/components.js";
-import { EntityType } from "../../shared/dist/entities.js";
+import { ServerComponentType } from "../../shared/src/components.js";
+import { EntityType } from "../../shared/src/entities.js";
 import { EdibleComponent } from "./components/EdibleComponent.js";
+import { RockComponent } from "./components/RockComponent.js";
+import { BranchComponent } from "./components/BranchComponent.js";
 
 // @Cleanup @Robustness: find better way to do this
 // @Cleanup: see if you can remove the arrow functions
@@ -268,6 +270,8 @@ interface ComponentTypeMap {
    [ServerComponentType.inguYetuksnoglurblidokowflea]: InguYetuksnoglurblidokowfleaComponent,
    [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: InguYetuksnoglurblidokowfleaSeekerHeadComponent,
    [ServerComponentType.inguYetukLaser]: InguYetukLaserComponent,
+   [ServerComponentType.rock]: RockComponent,
+   [ServerComponentType.branch]: BranchComponent,
 }
 
 export interface LightCreationInfo {

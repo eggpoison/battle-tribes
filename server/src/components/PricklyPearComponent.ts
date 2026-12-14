@@ -1,8 +1,8 @@
-import { CircularBox } from "../../../shared/dist/boxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { ItemType } from "../../../shared/dist/items/items.js";
-import { assert, randFloat, randAngle, polarVec2, randSign, angle } from "../../../shared/dist/utils.js";
+import { CircularBox } from "../../../shared/src/boxes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { ItemType } from "../../../shared/src/items/items.js";
+import { assert, randFloat, randAngle, polarVec2, randSign, angle } from "../../../shared/src/utils.js";
 import { getConfigTransformComponent } from "../components.js";
 import { createPricklyPearFragmentProjectileConfig } from "../entities/desert/prickly-pear-fragment-projectile.js";
 import { createItemEntityConfig } from "../entities/item-entity.js";

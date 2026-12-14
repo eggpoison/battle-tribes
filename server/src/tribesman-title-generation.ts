@@ -1,5 +1,5 @@
-import { TribesmanTitle, TitleGenerationInfo } from "../../shared/dist/titles.js";
-import { randInt } from "../../shared/dist/utils.js";
+import { TribesmanTitle, TitleGenerationInfo } from "../../shared/src/titles.js";
+import { randInt } from "../../shared/src/utils.js";
 
 // @Incomplete: no way to get packrat
 export const enum TITLE_REWARD_CHANCES {

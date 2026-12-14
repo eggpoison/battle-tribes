@@ -10,11 +10,11 @@ import { BuildingMaterialComponent } from "../../components/BuildingMaterialComp
 import { VirtualStructure } from "../../tribesman-ai/building-plans/TribeBuildingLayer.js";
 import { createHitbox, setHitboxIsNonGrassBlocking, setHitboxIsStatic } from "../../hitboxes.js";
 import { StructureConnection } from "../../structure-placement.js";
-import { createRectangularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { BuildingMaterial } from "../../../../shared/dist/components.js";
-import { EntityType } from "../../../../shared/dist/entities.js";
-import { StatusEffect } from "../../../../shared/dist/status-effects.js";
+import { createRectangularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { BuildingMaterial } from "../../../../shared/src/components.js";
+import { EntityType } from "../../../../shared/src/entities.js";
+import { StatusEffect } from "../../../../shared/src/status-effects.js";
 
 // @HACK @MEMORY: COPYNPASTE BETWEEN FLOOR AND WALLS
 const HEALTHS = [15, 45];

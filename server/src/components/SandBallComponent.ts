@@ -1,9 +1,9 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { TileType } from "../../../shared/dist/tiles.js";
-import { Bytes } from "../../../shared/dist/constants.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { TileType } from "../../../shared/src/tiles.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import { destroyEntity, getEntityLayer } from "../world.js";
 import { AIHelperComponentArray, AIType } from "./AIHelperComponent.js";
 import { ComponentArray } from "./ComponentArray.js";

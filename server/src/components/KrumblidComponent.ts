@@ -17,14 +17,14 @@ import { ItemComponentArray } from "./ItemComponent.js";
 import { InventoryUseComponentArray } from "./InventoryUseComponent.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { registerEntityTickEvent } from "../server/player-clients.js";
-import { Biome } from "../../../shared/dist/biomes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../shared/dist/entities.js";
-import { EntityTickEvent, EntityTickEventType } from "../../../shared/dist/entity-events.js";
-import { ItemType } from "../../../shared/dist/items/items.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { TamingSkillID } from "../../../shared/dist/taming.js";
-import { UtilVar, distance, polarVec2 } from "../../../shared/dist/utils.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../shared/src/entities.js";
+import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
+import { ItemType } from "../../../shared/src/items/items.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { TamingSkillID } from "../../../shared/src/taming.js";
+import { UtilVar, distance, polarVec2 } from "../../../shared/src/utils.js";
 
 const enum Vars {
    TURN_SPEED = UtilVar.PI * 2

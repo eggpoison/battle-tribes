@@ -1,6 +1,6 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { getStringLengthBytes, Packet } from "../../../shared/dist/packets.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { getStringLengthBytes, Packet } from "../../../shared/src/packets.js";
 import { ComponentArray } from "./ComponentArray.js";
 
 export class FloorSignComponent {

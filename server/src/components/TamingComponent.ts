@@ -1,9 +1,9 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { getTamingSkill, TamingSkill, TamingSkillID, TamingTier } from "../../../shared/dist/taming.js";
-import { getStringLengthBytes, Packet } from "../../../shared/dist/packets.js";
-import { Point, polarVec2 } from "../../../shared/dist/utils.js";
-import { Bytes } from "../../../shared/dist/constants.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { getTamingSkill, TamingSkill, TamingSkillID, TamingTier } from "../../../shared/src/taming.js";
+import { getStringLengthBytes, Packet } from "../../../shared/src/packets.js";
+import { Point, polarVec2 } from "../../../shared/src/utils.js";
+import { Bytes } from "../../../shared/src/constants.js";
 import Tribe from "../Tribe.js";
 import { entityExists } from "../world.js";
 import { ComponentArray } from "./ComponentArray.js";

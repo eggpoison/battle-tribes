@@ -4,10 +4,10 @@ import { TransformComponentArray } from "./TransformComponent.js";
 import { entityExists } from "../world.js";
 import { HealthComponentArray, canDamageEntity, damageEntity, addLocalInvulnerabilityHash } from "./HealthComponent.js";
 import { applyKnockback, Hitbox } from "../hitboxes.js";
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, DamageSource } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { UtilVar, Point, angle, polarVec2 } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, DamageSource } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { UtilVar, Point, angle, polarVec2 } from "../../../shared/src/utils.js";
 
 const enum Vars {
    TURN_SPEED = UtilVar.PI * 2

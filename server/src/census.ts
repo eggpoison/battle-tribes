@@ -1,7 +1,7 @@
-import { Biome } from "../../shared/dist/biomes.js";
-import { EntityType, NUM_ENTITY_TYPES, Entity } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../shared/dist/tiles.js";
+import { Biome } from "../../shared/src/biomes.js";
+import { EntityType, NUM_ENTITY_TYPES, Entity } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../shared/src/tiles.js";
 import Layer from "./Layer.js";
 import { getEntityType, layers } from "./world.js";
 

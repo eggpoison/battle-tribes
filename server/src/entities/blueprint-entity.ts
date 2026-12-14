@@ -8,9 +8,9 @@ import { StructureComponent } from "../components/StructureComponent.js";
 import { VirtualStructure } from "../tribesman-ai/building-plans/TribeBuildingLayer.js";
 import { cloneHitbox, setHitboxCollisionType } from "../hitboxes.js";
 import { createStructureConfig, StructureConnection } from "../structure-placement.js";
-import { HitboxCollisionType } from "../../../shared/dist/boxes.js";
-import { BlueprintType } from "../../../shared/dist/components.js";
-import { EntityType, Entity } from "../../../shared/dist/entities.js";
+import { HitboxCollisionType } from "../../../shared/src/boxes.js";
+import { BlueprintType } from "../../../shared/src/components.js";
+import { EntityType, Entity } from "../../../shared/src/entities.js";
 
 // @Incomplete: Remove if the associated entity is removed
 

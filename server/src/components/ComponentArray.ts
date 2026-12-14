@@ -1,7 +1,7 @@
-import { ServerComponentType } from "../../../shared/dist/components.js";
-import { Entity, DamageSource, EntityType } from "../../../shared/dist/entities.js";
-import { Packet } from "../../../shared/dist/packets.js";
-import { Point, assert } from "../../../shared/dist/utils.js";
+import { ServerComponentType } from "../../../shared/src/components.js";
+import { Entity, DamageSource, EntityType } from "../../../shared/src/entities.js";
+import { Packet } from "../../../shared/src/packets.js";
+import { Point, assert } from "../../../shared/src/utils.js";
 import { EntityConfig } from "../components.js";
 import Layer from "../Layer.js";
 import { HitboxCollisionPair } from "../collision-detection.js";
@@ -438,6 +438,8 @@ export function sortComponentArrays(): void {
       [ServerComponentType.inguYetuksnoglurblidokowflea]: ComponentArrayPriority.medium,
       [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: ComponentArrayPriority.medium,
       [ServerComponentType.inguYetukLaser]: ComponentArrayPriority.medium,
+      [ServerComponentType.rock]: ComponentArrayPriority.medium,
+      [ServerComponentType.branch]: ComponentArrayPriority.medium,
       [ServerComponentType.health]: ComponentArrayPriority.high,
       // The transform component ticking must be done at the end so there is time for the positionIsDirty and hitboxesAreDirty flags to collect
       [ServerComponentType.transform]: ComponentArrayPriority.high

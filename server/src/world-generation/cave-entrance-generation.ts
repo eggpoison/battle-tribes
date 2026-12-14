@@ -3,12 +3,12 @@ import { createGuardianConfig } from "../entities/mobs/guardian.js";
 import { createEntity, getEntityType, surfaceLayer } from "../world.js";
 import { tileHasWallSubtile, setWallInSubtileDatas } from "./terrain-generation-utils.js";
 import Layer from "../Layer.js";
-import { Biome } from "../../../shared/dist/biomes.js";
-import { EntityType } from "../../../shared/dist/entities.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../../shared/dist/tiles.js";
-import { randAngle, lerp, randItem } from "../../../shared/dist/utils.js";
-import { SubtileType } from "../../../shared/dist/subtiles.js";
+import { Biome } from "../../../shared/src/biomes.js";
+import { EntityType } from "../../../shared/src/entities.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorldIncludingEdges, TileType } from "../../../shared/src/tiles.js";
+import { randAngle, lerp, randItem } from "../../../shared/src/utils.js";
+import { SubtileType } from "../../../shared/src/subtiles.js";
 
 const enum Vars {
    /** Minimum number of tiles in a mountain biome that will allow a cave to be generated */

@@ -1,8 +1,8 @@
-import { Biome } from "../../shared/dist/biomes.js";
-import { Entity, EntityType } from "../../shared/dist/entities.js";
-import { Settings } from "../../shared/dist/settings.js";
-import { getTileIndexIncludingEdges, TileType } from "../../shared/dist/tiles.js";
-import { assert } from "../../shared/dist/utils.js";
+import { Biome } from "../../shared/src/biomes.js";
+import { Entity, EntityType } from "../../shared/src/entities.js";
+import { Settings } from "../../shared/src/settings.js";
+import { getTileIndexIncludingEdges, TileType } from "../../shared/src/tiles.js";
+import { assert } from "../../shared/src/utils.js";
 import { EntityConfig } from "./components.js";
 import Layer from "./Layer.js";
 

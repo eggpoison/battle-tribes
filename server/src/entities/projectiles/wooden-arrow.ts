@@ -7,13 +7,13 @@ import { ProjectileComponent, ProjectileComponentArray } from "../../components/
 import { entityExists, getEntityType } from "../../world.js";
 import Tribe from "../../Tribe.js";
 import { applyKnockback, createHitbox, getHitboxVelocity, Hitbox } from "../../hitboxes.js";
-import { createRectangularBox, HitboxCollisionType } from "../../../../shared/dist/boxes.js";
-import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/dist/collision.js";
-import { AMMO_INFO_RECORD } from "../../../../shared/dist/components.js";
-import { Entity, EntityType, DamageSource } from "../../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../../shared/dist/entity-damage-types.js";
-import { ItemType } from "../../../../shared/dist/items/items.js";
-import { Point, angle, angleToPoint, polarVec2 } from "../../../../shared/dist/utils.js";
+import { createRectangularBox, HitboxCollisionType } from "../../../../shared/src/boxes.js";
+import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
+import { AMMO_INFO_RECORD } from "../../../../shared/src/components.js";
+import { Entity, EntityType, DamageSource } from "../../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../../shared/src/entity-damage-types.js";
+import { ItemType } from "../../../../shared/src/items/items.js";
+import { Point, angle, angleToPoint, polarVec2 } from "../../../../shared/src/utils.js";
 
 export function createWoodenArrowConfig(x: number, y: number, angle: number, tribe: Tribe, owner: Entity): EntityConfig {
    const transformComponent = new TransformComponent();

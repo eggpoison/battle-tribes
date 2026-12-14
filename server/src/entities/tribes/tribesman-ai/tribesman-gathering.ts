@@ -1,9 +1,9 @@
-import { Biome } from "../../../../../shared/dist/biomes.js";
-import { TribesmanAIType } from "../../../../../shared/dist/components.js";
-import { Entity, EntityType } from "../../../../../shared/dist/entities.js";
-import { InventoryName, ItemType, ITEM_INFO_RECORD, itemInfoIsConsumable, ItemTypeString } from "../../../../../shared/dist/items/items.js";
-import { PathfindingSettings, Settings } from "../../../../../shared/dist/settings.js";
-import { distance, assert, randItem } from "../../../../../shared/dist/utils.js";
+import { Biome } from "../../../../../shared/src/biomes.js";
+import { TribesmanAIType } from "../../../../../shared/src/components.js";
+import { Entity, EntityType } from "../../../../../shared/src/entities.js";
+import { InventoryName, ItemType, ITEM_INFO_RECORD, itemInfoIsConsumable, ItemTypeString } from "../../../../../shared/src/items/items.js";
+import { PathfindingSettings, Settings } from "../../../../../shared/src/settings.js";
+import { distance, assert, randItem } from "../../../../../shared/src/utils.js";
 import { HealthComponentArray } from "../../../components/HealthComponent.js";
 import { VACUUM_RANGE, tribeMemberCanPickUpItem } from "../tribe-member.js";
 import { InventoryComponent, InventoryComponentArray, addItem, countItemType, getInventory, inventoryHasItemType } from "../../../components/InventoryComponent.js";
@@ -26,7 +26,7 @@ import Layer from "../../../Layer.js";
 import { getBoxTile } from "../../../hitboxes.js";
 import { pathToEntityExists, pathfindTribesman, getFinalPath, continueCurrentPath, AIPathfindingComponentArray } from "../../../components/AIPathfindingComponent.js";
 import { createItem } from "../../../items.js";
-import { getTileIndexIncludingEdges, getTileX, getTileY } from "../../../../../shared/dist/tiles.js";
+import { getTileIndexIncludingEdges, getTileX, getTileY } from "../../../../../shared/src/tiles.js";
 
 // @Cleanup: unused?
 const tribesmanIsElegibleToHarvestEntityType = (tribesman: Entity, entityType: EntityType): boolean => {

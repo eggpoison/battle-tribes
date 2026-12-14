@@ -121,7 +121,9 @@ export const enum EntityType {
    tukmokSpur,
    inguYetuksnoglurblidokowflea,
    inguYetuksnoglurblidokowfleaSeekerHead,
-   inguYetukLaser
+   inguYetukLaser,
+   rock,
+   branch
 }
 
 export const EntityTypeString: Record<EntityType, string> = {
@@ -245,6 +247,8 @@ export const EntityTypeString: Record<EntityType, string> = {
    [EntityType.inguYetuksnoglurblidokowflea]: "Ingu-Yetuksnoglurblidokowflea",
    [EntityType.inguYetuksnoglurblidokowfleaSeekerHead]: "Ingu-Yetuksnoglurblidokowflea Seeker Head",
    [EntityType.inguYetukLaser]: "Ingu-Yetuk Laser",
+   [EntityType.rock]: "Rock",
+   [EntityType.branch]: "Branch",
 };
 
 export const NUM_ENTITY_TYPES = Object.keys(EntityTypeString).length;

@@ -1,5 +1,5 @@
-import { Entity } from "../../../shared/dist/entities.js";
-import { distance } from "../../../shared/dist/utils.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { distance } from "../../../shared/src/utils.js";
 import { moveEntityToEntity } from "../ai-shared.js";
 import { AIHelperComponent, AIHelperComponentArray } from "../components/AIHelperComponent.js";
 import { GuardianComponent, GuardianComponentArray } from "../components/GuardianComponent.js";

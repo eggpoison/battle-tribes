@@ -34,9 +34,9 @@ export interface Hitbox {
    accelY: number;
    readonly tethers: HitboxTether[];
 
-   /** The angle the hitbox had last frame render. Just used to interpolate hitbox rotations. That's why this isn't present in the server definition */
+   /** The angle the hitbox had last snapshot. Just used to interpolate hitbox rotations. That's why this isn't present in the server definition */
    // @MEMORY: If this is only used in interpolation, then why is this needed? Why not just use the value the hitbox had last snapshot?
-   previousAngle: number;
+   // previousAngle: number;
    previousRelativeAngle: number;
    angularAcceleration: number;
 
@@ -59,7 +59,6 @@ export function createHitbox(localID: number, entity: Entity, rootEntity: Entity
       previousPosX, previousPosY,
       accelX, accelY,
       tethers,
-      previousAngle: box.angle,
       previousRelativeAngle,
       angularAcceleration,
       mass,

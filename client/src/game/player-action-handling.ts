@@ -215,6 +215,16 @@ export function tickPlayerItems(): void {
 
    // @Cleanup: Copynpaste for the action completion all over here. solution: make currentActionIsFinished method on Limb class
 
+   // @SQUEAM
+   // const hlimb = getLimbByInventoryName(inventoryUseComponent, InventoryName.hotbar);
+   // const item = getPlayerInventorySelectedItem(InventoryName.hotbar);
+   // if (item !== null) {
+   //    const e = item.entities[0];
+   //    const transformComponent = TransformComponentArray.getComponent(e);
+   //    const hitbox = transformComponent.hitboxes[0];
+   //    console.log(hitbox.box.angle, hitbox.previousAngle);
+   // }
+
    for (let i = 0; i < 2; i++) {
       const inventoryName = i === 0 ? InventoryName.hotbar : InventoryName.offhand;
       const selectedItemSlot = i === 0 ? hotbarSelectedItemSlot : 1;

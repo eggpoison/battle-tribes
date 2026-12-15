@@ -183,7 +183,10 @@ const updateBoxFromData = (box: Box, data: Box): void => {
 }
 
 export function updateHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
-   hitbox.previousAngle = hitbox.box.angle;
+   // Special case: The held item displayed will be controlled client-side.
+   if (entityIsClientInventoryItem(hitbox.entity)) {
+      return;
+   }
    
    updateBoxFromData(hitbox.box, data.box);
 
@@ -244,9 +247,16 @@ const entityIsInventoryItem = (entity: Entity, inventory: Inventory): boolean =>
    return false;
 }
 
-export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
-   hitbox.previousAngle = hitbox.box.angle;
+const entityIsClientInventoryItem = (entity: Entity): boolean => {
+   // Special case: The held item displayed will be controlled client-side.
    
+   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);
+   const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
+   const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
+   return entityIsInventoryItem(entity, hotbarInventory) || entityIsInventoryItem(entity, offhandInventory);
+}
+
+export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    // Remove all previous tethers and add new ones
    hitbox.tethers.length = 0;
    for (const tether of data.tethers) {
@@ -267,8 +277,6 @@ export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    }
    hitbox.parent = findEntityHitbox(parentEntity, parentHitboxLocalID);
    assert(hitbox.parent !== hitbox);
-
-   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);
    
    // Add new children, remove old children, while keeping special client-side children
    for (let i = 0; i < hitbox.children.length; i++) {
@@ -276,10 +284,7 @@ export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
       // Old hitbox
       if (!data.children.some(childData => childData.entity === child.entity && childData.localID === child.localID)) {
          // Special case: The held item displayed will be controlled client-side.
-         // @COPYNPASTE
-         const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
-         const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
-         if (entityIsInventoryItem(child.entity, hotbarInventory) || entityIsInventoryItem(child.entity, offhandInventory)) {
+         if (entityIsClientInventoryItem(child.entity)) {
             continue;
          }
 
@@ -292,10 +297,7 @@ export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
       // New hitbox
       if (!hitbox.children.some(hitbox => hitbox.entity === childData.entity && hitbox.localID === childData.localID)) {
          // Special case: The held item displayed will be controlled client-side.
-         // @COPYNPASTE
-         const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
-         const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
-         if (entityIsInventoryItem(childData.entity, hotbarInventory) || entityIsInventoryItem(childData.entity, offhandInventory)) {
+         if (entityIsClientInventoryItem(childData.entity)) {
             continue;
          }
 

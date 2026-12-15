@@ -23,7 +23,7 @@ import Layer from "../../Layer";
 import { readHitboxFromData, updateHitboxFromData, updatePlayerHitboxFromData } from "../../networking/packet-hitboxes";
 import { playerIsLightspeed } from "../../event-handling";
 import { registerServerComponentArray } from "../component-registry";
-import { markFilthyRenderObject, unmarkFilthyRenderObject } from "../../rendering/render-part-matrices";
+import { markDirtyRenderObject, markFilthyRenderObject, unmarkFilthyRenderObject } from "../../rendering/render-part-matrices";
 
 export interface TransformComponentData {
    readonly traction: number;
@@ -180,6 +180,9 @@ const cleanHitboxIncludingChildrenTransform = (hitbox: Hitbox): void => {
    for (const childHitbox of hitbox.children) {
       cleanHitboxIncludingChildrenTransform(childHitbox);
    }
+
+   const renderObject = getEntityRenderObject(hitbox.entity);
+   markDirtyRenderObject(renderObject);
 }
 
 export function cleanEntityTransform(entity: Entity): void {
@@ -884,18 +887,29 @@ const propagateRootEntityChange = (hitbox: Hitbox, rootEntity: Entity): void => 
    }
 }
 
-export function attachHitboxRaw(hitbox: Hitbox, parentHitbox: Hitbox, isPartOfParent: boolean): void {
+export function attachHitboxRaw(hitbox: Hitbox, parentHitbox: Hitbox): void {
    assert(hitbox.rootEntity !== parentHitbox.rootEntity);
    assert(hitbox.parent === null);
    assert(!parentHitbox.children.includes(hitbox));
    
    propagateRootEntityChange(hitbox, parentHitbox.rootEntity);
    hitbox.parent = parentHitbox;
-   // setHitboxIsPartOfParent(hitbox, isPartOfParent);
    hitbox.parent.children.push(hitbox);
-   
-   // const entityTransformComponent = TransformComponentArray.getComponent(hitbox.entity);
-   // entityTransformComponent.isDirty = true;
-   // const parentTransformComponent = TransformComponentArray.getComponent(parentHitbox.entity);
-   // parentTransformComponent.isDirty = true;
+}
+
+/** Detatches a hitbox from its parent. */
+export function detachHitbox(hitbox: Hitbox): void {
+   if (hitbox.parent === null) {
+      return;
+   }
+
+   const idx = hitbox.parent.children.indexOf(hitbox);
+   assert(idx !== -1);
+   hitbox.parent.children.splice(idx, 1);
+            
+   hitbox.box.relativeAngle += hitbox.parent.box.angle;
+   hitbox.previousRelativeAngle += hitbox.parent.box.angle;
+
+   hitbox.parent = null;
+   propagateRootEntityChange(hitbox, hitbox.entity);
 }

@@ -2,13 +2,13 @@ import Tribe from "../Tribe.js";
 import WebSocket from "ws";
 import Layer from "../Layer.js";
 import { Hitbox } from "../hitboxes.js";
-import { HealData, ResearchOrbCompleteData, GameDataPacketOptions } from "../../../shared/dist/client-server-types.js";
-import { Entity } from "../../../shared/dist/entities.js";
-import { AttackEffectiveness } from "../../../shared/dist/entity-damage-types.js";
-import { EntityTickEvent } from "../../../shared/dist/entity-events.js";
-import { Settings } from "../../../shared/dist/settings.js";
-import { clamp, Point } from "../../../shared/dist/utils.js";
-import { getRenderChunkIndex, RenderChunkVars } from "../../../shared/dist/render-chunks.js";
+import { HealData, ResearchOrbCompleteData, GameDataPacketOptions } from "../../../shared/src/client-server-types.js";
+import { Entity } from "../../../shared/src/entities.js";
+import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
+import { EntityTickEvent } from "../../../shared/src/entity-events.js";
+import { Settings } from "../../../shared/src/settings.js";
+import { clamp, Point } from "../../../shared/src/utils.js";
+import { getRenderChunkIndex, RenderChunkVars } from "../../../shared/src/render-chunks.js";
 
 export interface HitData {
    readonly hitEntity: Entity;

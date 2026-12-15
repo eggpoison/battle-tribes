@@ -9,11 +9,11 @@ import { createTextCanvasContext, renderText } from "../text-canvas";
 import { loadTextureAtlas } from "../texture-atlases";
 import { loadTextures, TextureInfoCollection } from "../textures";
 import { gl, windowWidth, windowHeight, createTexture, createWebGLContext } from "../webgl";
-import { layers, getCurrentLayer, entityExists, getEntityRenderObject, getEntityType } from "../world";
+import { layers, getCurrentLayer, entityExists, getEntityRenderObject } from "../world";
 import { renderLightLevelsText } from "./light-levels-text-rendering";
 import { clearRenderChunks, createLayerRenderChunks } from "./render-chunks";
 import { resetRenderOrder, renderNextRenderables } from "./render-loop";
-import { getClientInterpEntities, getMatrixPosition, updateRenderPartMatrices } from "./render-part-matrices";
+import { getClientInterpEntities, updateRenderPartMatrices } from "./render-part-matrices";
 import { createUBOs, updateUBOs } from "./ubos";
 import { createHitboxShaders, renderHitboxes } from "./webgl/hitbox-wireframe-rendering";
 import { createBuildingBlockingTileShaders, renderBuildingBlockingTiles } from "./webgl/building-blocking-tiles-rendering";
@@ -58,7 +58,6 @@ import { IntermediateInitialisationInfo } from "../networking/packet-receiving";
 import { RenderChunkVars } from "../../../../shared/src/render-chunks";
 import { nerdVisionIsVisible } from "../../ui/game/dev/NerdVision";
 import { Entity } from "../../../../shared/src/entities";
-import { CowComponentArray } from "../entity-components/server-components/CowComponent";
 import { assert } from "../../../../shared/src/utils";
 
 export let gameFramebuffer: WebGLFramebuffer;
@@ -287,6 +286,7 @@ export function renderGame(clientInterp: number, serverInterp: number): void {
    // Must be done before the render part matrices so that the player is up-to-date
    updatePlayerDirection();
 
+   console.log("RENDERRRRR")
    updateRenderPartMatrices(clientInterp, serverInterp);
 
    refreshCameraPosition();
@@ -294,13 +294,6 @@ export function renderGame(clientInterp: number, serverInterp: number): void {
 
    // Requires the camera position
    updateUBOs();
-
-   const cow = CowComponentArray.activeEntities[0];
-   if (entityExists(cow)) {
-      const renderObject = getEntityRenderObject(cow);
-      const renderPart = renderObject.renderPartsByZIndex[0];
-      getMatrixPosition(renderPart.modelMatrix);
-   }
 
    // @Hack
    if (layers.indexOf(getCurrentLayer()) === 0) {

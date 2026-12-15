@@ -772,7 +772,6 @@ export function updateGameStateToSnapshot(snapshot: TickSnapshot): void {
    }
 
    for (const entity of snapshot.shelvedEntities) {
-      console.log("shelve");
       shelveEntity(entity);
    }
    

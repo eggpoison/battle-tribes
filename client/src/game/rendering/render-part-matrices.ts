@@ -15,6 +15,7 @@ import { EntitySnapshot } from "../networking/snapshot-processing";
 import { currentSnapshot, nextSnapshot } from "../networking/snapshots";
 import { getEntityServerComponentTypes, getServerComponentData } from "../entity-components/component-types";
 import { getRenderPartShakeAmount } from "../render-parts/render-part-shake-amounts";
+import { renderPartHasTag } from "../render-parts/render-part-tags";
 
 // // @HACK i've only kept this dirty array around for hacky reasons. when i make the rework where the client works off sent render parts this should go away.
 // const dirtyClientInterpEntities: Entity[] = [];
@@ -197,16 +198,18 @@ const matrixMultiplyByInterpolatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3
    }
    
    // Translation
-   const tx = lerp(currentHitboxData.box.posX, nextHitboxData.box.posX, interp);
-   const ty = lerp(currentHitboxData.box.posY, nextHitboxData.box.posY, interp);
-   translateMatrix(modelMatrix, tx, ty);
+   const x = lerp(currentHitboxData.box.posX, nextHitboxData.box.posX, interp);
+   const y = lerp(currentHitboxData.box.posY, nextHitboxData.box.posY, interp);
+   translateMatrix(modelMatrix, x, y);
 }
 
 const matrixMultiplyByCalculatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3x2, interp: number): void => {
    // Rotation
    // we don't want the relative angular velocity here, we want to interpolate the ACTUAL angle not the local thing.
    // @HACK? doing this check cuz it doesn't make sense for the player instance to have angular velocity cuz the angle is tightly controlled.
-   const angularVelocityTick = hitbox.entity === playerInstance ? 0 : getAngleDiff(hitbox.previousAngle, hitbox.box.angle);
+   // @INCOMPLETE since flat out removing .previousAngle
+   // const angularVelocityTick = hitbox.entity === playerInstance ? 0 : getAngleDiff(hitbox.previousAngle, hitbox.box.angle);
+   const angularVelocityTick = 0;
    // @Investigate: should it multiply by DT*DT, or just DT??
    const angle = hitbox.box.angle + (angularVelocityTick + hitbox.angularAcceleration * Settings.DT_S * Settings.DT_S) * interp;
    rotateMatrix(modelMatrix, angle);
@@ -218,13 +221,17 @@ const matrixMultiplyByCalculatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3x2
 
    // Translation
    getHitboxVelocity(hitbox);
-   const tx = hitbox.box.posX + _point.x * interp * Settings.DT_S;
-   const ty = hitbox.box.posY + _point.y * interp * Settings.DT_S;
-   translateMatrix(modelMatrix, tx, ty);
+   const x = hitbox.box.posX + _point.x * interp * Settings.DT_S;
+   const y = hitbox.box.posY + _point.y * interp * Settings.DT_S;
+   translateMatrix(modelMatrix, x, y);
 }
 
 const cleanClientInterpModelMatrix = (renderPart: RenderPart, clientInterp: number): void => {
    recalculateRenderPartModelMatrix(renderPart);
+
+   if (renderPartHasTag(renderPart, "Bat")) {
+      console.log("Update!!");
+   }
 
    // @Speed: If the thing doesn't inherit its' parents rotation, undo the rotation before the matrix is applied.
    // But would be faster to branch the whole logic based on the inheritParentRotation flag, instead of cancelling out the rotation step
@@ -347,6 +354,7 @@ export function updateRenderPartMatrices(clientInterp: number, serverInterp: num
 
       const renderObject = getEntityRenderObject(entity);
       if (renderObject.isDirty) {
+         console.log("player dirty!!")
          cleanClientInterpRenderObject(entity, renderObject, clientInterp);
          
          renderObject.isDirty = renderObject.isFilthy;

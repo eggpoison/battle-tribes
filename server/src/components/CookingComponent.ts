@@ -3,16 +3,16 @@ import { EntityType, Entity } from "../../../shared/src/entities.js";
 import { ItemType, InventoryName, ItemTypeString } from "../../../shared/src/items/items.js";
 import { Packet } from "../../../shared/src/packets.js";
 import { Settings } from "../../../shared/src/settings.js";
-import { CookingIngredientItemType, FuelSourceItemType } from "../../../shared/src/items/cooking-info.js";
 import { Bytes } from "../../../shared/src/constants.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { InventoryComponentArray, getInventory, consumeItemTypeFromInventory, addItemToInventory } from "./InventoryComponent.js";
 import { getEntityType } from "../world.js";
 import { registerDirtyEntity } from "../server/player-clients.js";
 import { createItemAndEntities } from "../items.js";
+import { assert } from "../../../shared/src/utils.js";
 
 export interface HeatingRecipe {
-   readonly ingredientType: CookingIngredientItemType;
+   readonly ingredientType: ItemType;
    readonly ingredientAmount: number;
    readonly productType: ItemType;
    readonly productAmount: number;
@@ -57,7 +57,7 @@ const HEATING_INFO: readonly HeatingRecipe[] = [
 ];
 
 /** The seconds of heating given by different item types */
-const FUEL_SOURCES: Record<FuelSourceItemType, number> = {
+const FUEL_SOURCES: Partial<Record<ItemType, number>> = {
    [ItemType.wood]: 5
 };
 
@@ -126,7 +126,8 @@ function onTick(entity: Entity): void {
                return;
             }
    
-            cookingComponent.remainingHeatSeconds += FUEL_SOURCES[fuel.type as keyof typeof FUEL_SOURCES];
+            assert(FUEL_SOURCES[fuel.type as keyof typeof FUEL_SOURCES]);
+            cookingComponent.remainingHeatSeconds += FUEL_SOURCES[fuel.type as keyof typeof FUEL_SOURCES]!;
             registerDirtyEntity(entity);
             consumeItemTypeFromInventory(entity, inventoryComponent, InventoryName.fuelInventory, fuel.type, 1);
          }

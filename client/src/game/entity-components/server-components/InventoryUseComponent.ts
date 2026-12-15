@@ -13,7 +13,7 @@ import { VisualRenderPart, RenderPart } from "../../render-parts/render-parts";
 import TexturedRenderPart from "../../render-parts/TexturedRenderPart";
 import RenderAttachPoint from "../../render-parts/RenderAttachPoint";
 import { EntityComponentData, entityExists, getEntityRenderObject, getEntityType, shelveEntity, unshelveEntity } from "../../world";
-import { attachHitboxRaw, TransformComponentArray } from "./TransformComponent";
+import { attachHitboxRaw, detachHitbox, TransformComponentArray } from "./TransformComponent";
 import ServerComponentArray from "../ServerComponentArray";
 import { Light } from "../../lights";
 import { getHumanoidRadius } from "./TribesmanComponent";
@@ -24,7 +24,7 @@ import { tickPlayerItems } from "../../player-action-handling";
 import { playSoundOnHitbox } from "../../sound";
 import { getEntityServerComponentTypes } from "../component-types";
 import { getServerComponentData } from "../component-types";
-import { getRenderThingsByTag } from "../../render-parts/render-part-tags";
+import { addRenderPartTag, getRenderThingsByTag } from "../../render-parts/render-part-tags";
 import { setRenderPartShakeAmount } from "../../render-parts/render-part-shake-amounts";
 import { currentSnapshot } from "../../networking/snapshots";
 import { registerServerComponentArray } from "../component-registry";
@@ -321,35 +321,34 @@ export function updatePlayerHeldItem(inventoryName: InventoryName, newHeldItem: 
    const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
    
    const existingHeldItemEntity = limb.heldItemEntity;
+
+   // If something was there already, get rid of it
+   if (existingHeldItemEntity !== (newHeldItem !== null ? newHeldItem.entities[0] : 0) && entityExists(existingHeldItemEntity)) {
+      shelveEntity(existingHeldItemEntity);
+      limb.heldItemEntity = 0;
+      
+      const itemTransformComponent = TransformComponentArray.getComponent(existingHeldItemEntity);
+      const itemHitbox = itemTransformComponent.hitboxes[0];
+      detachHitbox(itemHitbox);
+   }
+
    if (newHeldItem !== null) {
       const newHeldItemEntity = newHeldItem.entities[0];
       
-      // If something was there already, get rid of it
+      // Make a new one
       if (existingHeldItemEntity !== newHeldItemEntity) {
-         if (entityExists(existingHeldItemEntity)) {
-            shelveEntity(existingHeldItemEntity);
-         }
-         
          unshelveEntity(newHeldItemEntity);
 
          const itemTransformComponent = TransformComponentArray.getComponent(newHeldItemEntity);
          const itemHitbox = itemTransformComponent.hitboxes[0];
-         attachHitboxRaw(itemHitbox, getPlayerLimbHitbox(limb), false);
+         attachHitboxRaw(itemHitbox, getPlayerLimbHitbox(limb));
+
+         const o = getEntityRenderObject(newHeldItemEntity);
+         addRenderPartTag(o.renderPartsByZIndex[0], "Bat");
          
          limb.heldItemEntity = newHeldItemEntity;
       }
-   } else {
-      if (entityExists(existingHeldItemEntity)) {
-         shelveEntity(existingHeldItemEntity);
-         limb.heldItemEntity = 0;
-      }
    }
-   // @INCOMPLETE
-   // if (heldItem === null) {
-   //    limb.heldItemType = null;
-   // } else {
-   //    limb.heldItemType = heldItem.type;
-   // }
 }
 
 const getHeldItemEntity = (limb: LimbInfo): Entity | null => {

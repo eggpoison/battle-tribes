@@ -43,7 +43,7 @@ export abstract class ComponentArray<
    /** Called when the entity is spawned in, not when the client first becomes aware of the entity's existence. After the load function */
    public onSpawn?(entity: Entity): void;
    public onTick?(entity: Entity): void;
-   /** Called when a packet is skipped and there is no data to update from, so we must extrapolate all the game logic */
+   /** Called when a packet is skipped and there is no data to update from, so we must extrapolate all the game logic. Called every tick for the player instance. */
    public onUpdate?(entity: Entity): void;
    public onCollision?(entity: Entity, collidingEntity: Entity, pushedHitbox: Hitbox, pushingHitbox: Hitbox): void;
    public onHit?(entity: Entity, hitHitbox: Hitbox, hitPosition: Point, hitFlags: number): void;

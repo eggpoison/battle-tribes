@@ -17,6 +17,15 @@ const getTags = (renderPart: RenderPart): string[] | undefined => {
    return tagMap.get(renderPart);
 }
 
+export function renderPartHasTag(renderPart: RenderPart, tag: string): boolean {
+   const tags = tagMap.get(renderPart);
+   if (tags === undefined) {
+      return false;
+   }
+
+   return tags.includes(tag);
+}
+
 export function getRenderThingByTag(renderObject: EntityRenderObject, tag: string): RenderPart {
    for (const renderThing of renderObject.renderPartsByZIndex) {
       const tags = tagMap.get(renderThing);

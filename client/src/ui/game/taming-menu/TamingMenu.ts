@@ -6,7 +6,7 @@ import { getEntityType } from "../../../game/world";
 import NametagUnused from "../../../images/menus/taming-almanac/nametag-unused.png";
 import NametagUsed from "../../../images/menus/taming-almanac/nametag-used.png";
 import { Entity, EntityType, EntityTypeString, getEntityTypeInternalString } from "../../../../../shared/src/entities";
-import { assert } from "../../../../../shared/src/utils";
+import { assert, pluraliseWord } from "../../../../../shared/src/utils";
 import { shiftIsPressed } from "../../../game/event-handling";
 import { EntityTamingSpec, TamingSkill, TamingSkillID, TamingSkillNode, TamingTier } from "../../../../../shared/src/taming";
 import { getMenu, MenuType, openMenu } from "../../menus";
@@ -275,7 +275,7 @@ export function createTamingMenu(entity: Entity): void {
 
    if (nextTamingTierFoodCost !== undefined) {
       const eatProgressElem = document.createElement("span");
-      eatProgressElem.textContent = `${tamingComponent.foodEatenInTier}/${nextTamingTierFoodCost} ${CLIENT_ITEM_INFO_RECORD[tamingSpec.foodItemType].namePlural}`;
+      eatProgressElem.textContent = `${tamingComponent.foodEatenInTier}/${nextTamingTierFoodCost} ${pluraliseWord(CLIENT_ITEM_INFO_RECORD[tamingSpec.foodItemType].name)}`;
       progressCounterElem.appendChild(eatProgressElem);
 
       const foodItemImg = document.createElement("img");

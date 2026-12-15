@@ -89,7 +89,7 @@ export default function TextureAtlasStitchingPlugin(): Plugin {
          const outDir = path.resolve("public");
 
          const files: Dirent<string>[] = [];
-         const includedSubdirs = ["entities", "items", "armour", "gloves", "decorations", "projectiles", "miscellaneous/bow-charge-states", "scars"];
+         const includedSubdirs = ["entities", "armour", "gloves", "decorations", "projectiles", "miscellaneous/bow-charge-states", "scars"];
 
          for (const subdirectory of includedSubdirs) {
             const subdirFiles = fs.readdirSync(path.join(imageDir, subdirectory), { recursive: true, withFileTypes: true })

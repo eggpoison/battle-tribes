@@ -44,6 +44,9 @@ export function setLoadingScreenStateToInitialising(): void {
    textNode.data = TXT_INITIALISING;
 }
 
-export function setLoadingScreenStateToError(): void {
+export function setLoadingScreenStateToError(reason: string): void {
    loadingScreenElem.className = "is-error";
+
+   const reasonElem = document.getElementById("loading-error-reason")!;
+   reasonElem.textContent = reason;
 }

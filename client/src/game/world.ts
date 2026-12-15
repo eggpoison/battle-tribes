@@ -8,7 +8,7 @@ import { calculateRenderDepthFromLayer, getEntityRenderLayer } from "./render-la
 import { removeEntitySounds } from "./sound";
 import { currentSnapshot } from "./networking/snapshots";
 import { ENTITY_INTERMEDIATE_INFOS, EntityClientComponentData, EntityServerComponentData, getEntityComponentArrays, hasIntermediateInfo } from "./entity-components/component-types";
-import { deleteEntityRenderData } from "./rendering/webgl/entity-rendering";
+import { cleanupEntityRenderData } from "./rendering/webgl/entity-rendering";
 
 // @Cleanup: location
 /** Basically just all the component data used to create an entity. */
@@ -153,12 +153,12 @@ export function createEntity(spawnTicks: number, layer: Layer, creationInfo: Ent
    entityLayers[entity] = layer;
    entityRenderObjects[entity] = creationInfo.renderObject;
       
-   // @Incomplete: is this really the right place to do this? is onLoad even what i want?
-   // Call onLoad functions
+   // @Incomplete: is this really the right place to do this?
+   // Call onJoin functions
    for (let i = 0, len = componentArrays.length; i < len; i++) {
       const componentArray = componentArrays[i];
-      if (componentArray.onLoad !== undefined) {
-         componentArray.onLoad(entity);
+      if (componentArray.onJoin !== undefined) {
+         componentArray.onJoin(entity);
       }
    }
 
@@ -167,7 +167,7 @@ export function createEntity(spawnTicks: number, layer: Layer, creationInfo: Ent
       // Immediately fill the correct render object, because that is required for adding chunk-rendered entities to the world in addEntityToWorld
       // @HACK: interp!
       cleanEntityRenderParts(entity, renderObject, 0, 0, []);
-      layer.addEntityToRendering(entity, renderObject.renderLayer, renderObject.renderHeight);
+      layer.addEntityToRendering(entity);
    }
    
    // @Speed: awful to do it here for something that will happen exceedingly rarely in comparison to the normal case
@@ -189,7 +189,7 @@ export function destroyEntity(entity: Entity, isDeath: boolean): void {
    const renderObject = getEntityRenderObject(entity);
    
    const layer = getEntityLayer(entity);
-   layer.removeEntityFromRendering(entity, renderObject.renderLayer);
+   layer.removeEntityFromRendering(entity);
 
    const entityType = getEntityType(entity);
    const componentArrays = getEntityComponentArrays(entityType);
@@ -209,7 +209,7 @@ export function destroyEntity(entity: Entity, isDeath: boolean): void {
    removeEntitySounds(entity);
 
    unmarkDirtyRenderObject(renderObject);
-   deleteEntityRenderData(renderObject);
+   cleanupEntityRenderData(renderObject);
    
    // @Incomplete: commenting this out because removed entities should have their lights automatically
    //    removed by the light data update immediately after the entity data update, but i'm wondering if there
@@ -233,4 +233,43 @@ export function destroyEntity(entity: Entity, isDeath: boolean): void {
    delete entitySpawnTicks[entity];
    delete entityLayers[entity];
    delete entityRenderObjects[entity];
+}
+
+/** Takes an entity out of being interactable by the world, allowing it to return to the world at a later date. */
+export function shelveEntity(entity: Entity): void {
+   const entityType = getEntityType(entity);
+   const componentArrays = getEntityComponentArrays(entityType);
+   
+   // Deactivate components
+   for (let i = 0; i < componentArrays.length; i++) {
+      const componentArray = componentArrays[i];
+      
+      if (componentArray.onRemove !== undefined) {
+         componentArray.onRemove(entity);
+      }
+      
+      componentArray.queueComponentDeactivate(entity);
+   }
+   
+   const layer = getEntityLayer(entity);
+   layer.removeEntityFromRendering(entity);
+}
+
+export function unshelveEntity(entity: Entity): void {
+   const entityType = getEntityType(entity);
+   const componentArrays = getEntityComponentArrays(entityType);
+
+   // Reactivate components
+   for (let i = 0; i < componentArrays.length; i++) {
+      const componentArray = componentArrays[i];
+
+      if (componentArray.onJoin !== undefined) {
+         componentArray.onJoin(entity);
+      }
+      
+      componentArray.activateComponent(entity);
+   }
+
+   const layer = getEntityLayer(entity);
+   layer.addEntityToRendering(entity);
 }

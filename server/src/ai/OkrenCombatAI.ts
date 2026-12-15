@@ -119,7 +119,7 @@ const deployTongue = (okren: Entity, okrenHitbox: Hitbox, target: Entity): void 
    const tongueConfig = createOkrenTongueConfig(position.x, position.y, okrenHitbox.box.angle, okrenHitbox, target);
    const tongueTipHitbox = getConfigTransformComponent(tongueConfig.components).hitboxes[0];
    tongueConfig.attachInfo = createEntityConfigAttachInfo(tongueTipHitbox, okrenHitbox, true);
-   createEntity(tongueConfig, getEntityLayer(okren), 0);
+   createEntity(tongueConfig, getEntityLayer(okren));
 
    const tickEvent: EntityTickEvent = {
       type: EntityTickEventType.tongueLaunch,

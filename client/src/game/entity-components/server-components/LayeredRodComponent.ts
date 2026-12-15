@@ -267,8 +267,8 @@ function onCollision(entity: Entity, collidingEntity: Entity, affectedHitbox: Hi
       return;
    }
    
+   LayeredRodComponentArray.activateComponent(entity);
    const layeredRodComponent = LayeredRodComponentArray.getComponent(entity);
-   LayeredRodComponentArray.activateComponent(layeredRodComponent, entity);
    
    const directionFromCollidingEntity = angle(affectedHitbox.box.posX - collidingHitbox.box.posX, affectedHitbox.box.posY - collidingHitbox.box.posY);
 

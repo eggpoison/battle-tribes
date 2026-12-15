@@ -14,6 +14,7 @@ import { renderLayerIsChunkRendered, registerChunkRenderedEntity, removeChunkRen
 import { SolidTileRenderInfo } from "./rendering/webgl/solid-tile-rendering";
 import { TileShadowType } from "./rendering/webgl/tile-shadow-rendering";
 import { Tile } from "./Tile";
+import { getEntityRenderObject } from "./world";
 
 export default class Layer {
    public readonly idx: number;
@@ -164,19 +165,21 @@ export default class Layer {
       return direction;
    }
 
-   public addEntityToRendering(entity: Entity, renderLayer: RenderLayer, renderHeight: number): void {
-      if (renderLayerIsChunkRendered(renderLayer)) {
-         registerChunkRenderedEntity(entity, this, renderLayer);
+   public addEntityToRendering(entity: Entity): void {
+      const renderObject = getEntityRenderObject(entity);
+      if (renderLayerIsChunkRendered(renderObject.renderLayer)) {
+         registerChunkRenderedEntity(entity, this, renderObject.renderLayer);
       } else {
-         addRenderable(this, RenderableType.entity, entity, renderLayer, renderHeight);
+         addRenderable(this, RenderableType.entity, entity, renderObject.renderLayer, renderObject.renderHeight);
       }
    }
 
-   public removeEntityFromRendering(entity: Entity, renderLayer: RenderLayer): void {
-      if (renderLayerIsChunkRendered(renderLayer)) {
-         removeChunkRenderedEntity(entity, this, renderLayer);
+   public removeEntityFromRendering(entity: Entity): void {
+      const renderObject = getEntityRenderObject(entity);
+      if (renderLayerIsChunkRendered(renderObject.renderLayer)) {
+         removeChunkRenderedEntity(entity, this, renderObject.renderLayer);
       } else {
-         removeRenderable(this, entity, renderLayer);
+         removeRenderable(this, entity, renderObject.renderLayer);
       }
    }
 }

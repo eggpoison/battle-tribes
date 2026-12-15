@@ -28,7 +28,7 @@ export const SlimeSpitComponentArray = registerServerComponentArray(
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
 SlimeSpitComponentArray.populateIntermediateInfo = populateIntermediateInfo;
-SlimeSpitComponentArray.onLoad = onLoad;
+SlimeSpitComponentArray.onJoin = onJoin;
 SlimeSpitComponentArray.onTick = onTick;
 SlimeSpitComponentArray.onDie = onDie;
 
@@ -72,7 +72,7 @@ function getMaxRenderParts(): number {
    return 2;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    const transformComponent = TransformComponentArray.getComponent(entity);
    const hitbox = transformComponent.hitboxes[0];
    playSoundOnHitbox("slime-spit.mp3", 0.5, 1, entity, hitbox, false);

@@ -168,7 +168,7 @@ export function runSandBallingAI(entity: Entity, aiHelperComponent: AIHelperComp
 
       ballConfig.attachInfo = createEntityConfigAttachInfoWithTether(ballHitbox, entityHitbox, offsetMagnitude, 10, 0.4, false, false);
       
-      createEntity(ballConfig, getEntityLayer(entity), 0);
+      createEntity(ballConfig, getEntityLayer(entity));
 
       sandBallingAI.remainingBallTimeTicks = randInt(MIN_BALL_TIME_TICKS, MAX_BALL_TIME_TICKS);
    }

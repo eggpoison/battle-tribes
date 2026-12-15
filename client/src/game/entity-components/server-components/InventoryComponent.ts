@@ -1,10 +1,10 @@
 import { ServerComponentType } from "../../../../../shared/src/components";
 import { Entity } from "../../../../../shared/src/entities";
-import { Inventory, Item, InventoryName, ItemType } from "../../../../../shared/src/items/items";
+import { Inventory, Item, InventoryName, ItemType, copyItem } from "../../../../../shared/src/items/items";
 import { PacketReader } from "../../../../../shared/src/packets";
 import { assert } from "../../../../../shared/src/utils";
 import { playerInstance } from "../../player";
-import { EntityComponentData } from "../../world";
+import { destroyEntity, EntityComponentData, entityExists, shelveEntity, unshelveEntity } from "../../world";
 import ServerComponentArray from "../ServerComponentArray";
 import { InventoryUseComponentArray, getLimbByInventoryName } from "./InventoryUseComponent";
 import { getEntityServerComponentTypes } from "../component-types";
@@ -38,10 +38,19 @@ const readInventory = (reader: PacketReader): Inventory => {
       const id = reader.readNumber();
       const itemType: ItemType = reader.readNumber();
       const count = reader.readNumber();
+
+      const entities: Entity[] = [];
+      for (let i = 0; i < count; i++) {
+         const entity = reader.readNumber();
+         entities.push(entity);
+      }
+
       const nickname = reader.readString();
       const namer = reader.readString();
 
-      const item = new Item(itemType, count, id, nickname, namer);
+      const item = new Item(itemType, count, id, entities);
+      item.nickname = nickname;
+      item.namer = namer;
       inventory.addItem(item, itemSlot);
    }
 
@@ -92,17 +101,21 @@ const updateInventoryFromData = (inventory: Inventory, inventoryData: Inventory,
       // If there is a new item in the slot, add it
       const item = inventory.itemSlots[itemSlot];
       if (item === undefined || item.id !== itemData.id) {
-         const item = new Item(itemData.type, itemData.count, itemData.id, itemData.nickname, itemData.namer);
-         inventory.addItem(item, itemSlot);
+         if (item !== undefined) {
+            inventory.removeItem(1);
+         }
+         
+         const newItem = copyItem(itemData);
+         inventory.addItem(newItem, itemSlot);
 
          if (isSelected) {
             const inventoryElemInfo = getMenuInventoryElemInfo(entity, inventory.name);
             if (inventoryElemInfo !== null) {
                const itemSlotElem = getMenuItemSlotElem(inventoryElemInfo, itemSlot);
-               addItemToItemSlot(itemSlotElem, item.type, item.count);
+               addItemToItemSlot(itemSlotElem, newItem.type, newItem.count);
 
                if (inventoryElemInfo.menu.onItemAdd !== undefined) {
-                  inventoryElemInfo.menu.onItemAdd(itemSlot, item, inventory.name);
+                  inventoryElemInfo.menu.onItemAdd(itemSlot, newItem, inventory.name);
                }
             }
          }
@@ -127,22 +140,6 @@ const updateInventoryFromData = (inventory: Inventory, inventoryData: Inventory,
          }
       }
    }
-}
-
-export function updatePlayerHeldItem(inventoryName: InventoryName, heldItemSlot: number): void {
-   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);
-   const inventoryUseComponent = InventoryUseComponentArray.getComponent(playerInstance!);
-   
-   const inventory = getInventory(inventoryComponent, inventoryName)!;
-   const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
-   
-   const heldItem = inventory.getItem(heldItemSlot);
-   // @INCOMPLETE
-   // if (heldItem === null) {
-   //    limb.heldItemType = null;
-   // } else {
-   //    limb.heldItemType = heldItem.type;
-   // }
 }
 
 export function getInventory(inventoryComponent: InventoryComponent, inventoryName: InventoryName): Inventory | null {

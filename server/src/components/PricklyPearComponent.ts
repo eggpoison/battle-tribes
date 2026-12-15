@@ -44,7 +44,7 @@ const explode = (pricklyPear: Entity): void => {
       addHitboxVelocity(projectileHitbox, 520 * Math.sin(offsetDirection), 520 * Math.cos(offsetDirection));
       addHitboxAngularVelocity(projectileHitbox, randSign() * randFloat(2 * Math.PI, 3 * Math.PI));
       
-      createEntity(projectileConfig, layer, 0);
+      createEntity(projectileConfig, layer);
    }
 }
 
@@ -65,13 +65,13 @@ const drop = (pricklyPear: Entity): void => {
    const x = hitbox.box.posX + 8 * Math.sin(angleFromCactusToPear);
    const y = hitbox.box.posY + 8 * Math.cos(angleFromCactusToPear);
    
-   const itemConfig = createItemEntityConfig(x, y, hitbox.box.angle, createItem(ItemType.pricklyPear, 1, "", ""), null);
+   const itemConfig = createItemEntityConfig(x, y, hitbox.box.angle, ItemType.pricklyPear, 1);
 
    const itemTransformComponent = getConfigTransformComponent(itemConfig.components);
    const itemHitbox = itemTransformComponent.hitboxes[0];
    addHitboxVelocity(itemHitbox, 150 * Math.sin(angleFromCactusToPear), 150 * Math.cos(angleFromCactusToPear));
 
-   createEntity(itemConfig, layer, 0);
+   createEntity(itemConfig, layer);
 }
 
 function onTakeDamage(pricklyPear: Entity): void {

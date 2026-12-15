@@ -75,7 +75,7 @@ export function moveSeekerHeadToTarget(seekerHead: Entity, target: Entity): void
                addHitboxVelocity(laserHitbox, 800 * Math.sin(angle), 800 * Math.cos(angle));
                const velocity = getHitboxVelocity(hitbox);
                addHitboxVelocity(laserHitbox, velocity.x, velocity.y);
-               createEntity(config, getEntityLayer(seekerHead), 0);
+               createEntity(config, getEntityLayer(seekerHead));
             }
          }
       }

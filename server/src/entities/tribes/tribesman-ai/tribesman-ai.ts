@@ -6,7 +6,7 @@ import { distance, polarVec2, angle, getAbsAngleDiff } from "../../../../../shar
 import { getTechByID } from "../../../../../shared/src/techs.js";
 import { willStopAtDesiredDistance, getDistanceFromPointToEntity, getClosestAccessibleEntity } from "../../../ai-shared.js";
 import { HealthComponentArray } from "../../../components/HealthComponent.js";
-import { getInventory, addItemToInventory, consumeItemFromSlot, inventoryIsFull, InventoryComponentArray, hasInventory } from "../../../components/InventoryComponent.js";
+import { getInventory, inventoryIsFull, InventoryComponentArray, hasInventory, transferItem } from "../../../components/InventoryComponent.js";
 import { TribesmanAIComponentArray, TribesmanPathType } from "../../../components/TribesmanAIComponent.js";
 import { InventoryUseComponentArray, setLimbActions } from "../../../components/InventoryUseComponent.js";
 import { AIHelperComponentArray } from "../../../components/AIHelperComponent.js";
@@ -256,8 +256,7 @@ const grabBarrelFood = (tribesman: Entity, barrel: Entity): void => {
 
    const tribesmanInventoryComponent = InventoryComponentArray.getComponent(tribesman);
    const hotbarInventory = getInventory(tribesmanInventoryComponent, InventoryName.hotbar);
-   addItemToInventory(tribesman, hotbarInventory, food);
-   consumeItemFromSlot(tribesman, barrelInventory, foodItemSlot, 999);
+   transferItem(barrel, barrelInventory, tribesman, hotbarInventory, foodItemSlot);
 }
 
 const barrelHasFood = (barrel: Entity): boolean => {

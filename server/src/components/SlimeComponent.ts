@@ -121,7 +121,7 @@ const createSpit = (slime: Entity, slimeComponent: SlimeComponent): void => {
    const spitHitbox = getConfigTransformComponent(config.components).hitboxes[0];
    setHitboxVelocity(spitHitbox, 500 * Math.sin(slimeHitbox.box.angle), 500 * Math.cos(slimeHitbox.box.angle));
 
-   createEntity(config, getEntityLayer(slime), 0);
+   createEntity(config, getEntityLayer(slime));
 }
 
 // @Incomplete @Speed: Figure out why this first faster function seemingly gets called way less than the second one
@@ -394,7 +394,7 @@ const merge = (slime1: Entity, slime2: Entity): void => {
       const slimeComponent = getConfigComponent(config.components, componentTypes, ServerComponentType.slime);
       slimeComponent.orbSizes = orbSizes;
       
-      createEntity(config, getEntityLayer(slime1), 0);
+      createEntity(config, getEntityLayer(slime1));
       
       destroyEntity(slime1);
    } else {

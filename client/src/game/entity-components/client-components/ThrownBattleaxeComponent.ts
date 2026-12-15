@@ -31,7 +31,7 @@ function populateIntermediateInfo(renderObject: EntityRenderObject, entityCompon
          0,
          0,
          0, 0,
-         TextureIndex.items_large_stoneBattleaxe
+         TextureIndex.items_stoneBattleaxe
       )
    );
 }

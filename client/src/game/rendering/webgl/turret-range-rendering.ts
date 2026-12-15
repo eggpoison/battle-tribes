@@ -33,7 +33,7 @@ const TURRET_RANGE_INFO_RECORD: Partial<Record<ItemType, TurretRangeInfo>> = {
       range: 550,
       arc: Math.PI / 2
    },
-   [ItemType.sling_turret]: {
+   [ItemType.slingTurret]: {
       range: 400,
       arc: 2 * Math.PI
    }
@@ -135,7 +135,7 @@ const calculateVertices = (renderingInfo: TurretRangeRenderingInfo): readonly nu
 const getTurretItemType = (turret: Entity): ItemType => {
    switch (getEntityType(turret)) {
       case EntityType.ballista: return ItemType.ballista;
-      case EntityType.slingTurret: return ItemType.sling_turret;
+      case EntityType.slingTurret: return ItemType.slingTurret;
       default: throw new Error();
    }
 }
@@ -143,7 +143,7 @@ const getTurretItemType = (turret: Entity): ItemType => {
 const getRenderingInfo = (): TurretRangeRenderingInfo | null => {
    // @Cleanup: shouldn't call structure place info func. should have it passed in probably
    const playerSelectedItem = getPlayerSelectedItem();
-   if (playerSelectedItem !== null && (playerSelectedItem.type === ItemType.ballista || playerSelectedItem.type === ItemType.sling_turret)) {
+   if (playerSelectedItem !== null && (playerSelectedItem.type === ItemType.ballista || playerSelectedItem.type === ItemType.slingTurret)) {
       const playerTransformComponent = TransformComponentArray.getComponent(playerInstance!);
       const playerHitbox = playerTransformComponent.hitboxes[0];
 

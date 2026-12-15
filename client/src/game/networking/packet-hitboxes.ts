@@ -6,6 +6,9 @@ import { currentSnapshot } from "../networking/snapshots";
 import { Hitbox, HitboxTether, createHitbox, getHitboxByLocalID } from "../hitboxes";
 import { findEntityHitbox } from "../entity-components/server-components/TransformComponent";
 import { Bytes } from "../../../../shared/src/constants";
+import { Inventory, InventoryName } from "../../../../shared/src/items/items";
+import { getInventory, InventoryComponentArray } from "../entity-components/server-components/InventoryComponent";
+import { playerInstance } from "../player";
 
 const readCircularBoxFromData = (reader: PacketReader): CircularBox => {
    const x = reader.readNumber();
@@ -230,6 +233,17 @@ export function updateHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    hitbox.lastUpdateTicks = currentSnapshot.tick;
 }
 
+const entityIsInventoryItem = (entity: Entity, inventory: Inventory): boolean => {
+   for (const item of inventory.items) {
+      for (const itemEntity of item.entities) {
+         if (itemEntity === entity) {
+            return true;
+         }
+      }
+   }
+   return false;
+}
+
 export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    hitbox.previousAngle = hitbox.box.angle;
    
@@ -254,14 +268,43 @@ export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    hitbox.parent = findEntityHitbox(parentEntity, parentHitboxLocalID);
    assert(hitbox.parent !== hitbox);
 
-   // @Garbage
-   // @Copynpaste
-   hitbox.children.length = 0;
+   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);
+   
+   // Add new children, remove old children, while keeping special client-side children
+   for (let i = 0; i < hitbox.children.length; i++) {
+      const child = hitbox.children[i];
+      // Old hitbox
+      if (!data.children.some(childData => childData.entity === child.entity && childData.localID === child.localID)) {
+         // Special case: The held item displayed will be controlled client-side.
+         // @COPYNPASTE
+         const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
+         const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
+         if (entityIsInventoryItem(child.entity, hotbarInventory) || entityIsInventoryItem(child.entity, offhandInventory)) {
+            continue;
+         }
+
+         console.log("REMOVE");
+         hitbox.children.splice(i, 1);
+         i--;
+      }
+   }
    for (const childData of data.children) {
-      // @BUG: This will often find nothing for the first
-      const child = findEntityHitbox(childData.entity, childData.localID);
-      if (child !== null) {
-         hitbox.children.push(child);
+      // New hitbox
+      if (!hitbox.children.some(hitbox => hitbox.entity === childData.entity && hitbox.localID === childData.localID)) {
+         // Special case: The held item displayed will be controlled client-side.
+         // @COPYNPASTE
+         const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
+         const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
+         if (entityIsInventoryItem(childData.entity, hotbarInventory) || entityIsInventoryItem(childData.entity, offhandInventory)) {
+            continue;
+         }
+
+         // @BUG: This will often find nothing for the first
+         console.log("ADD", childData);
+         const child = findEntityHitbox(childData.entity, childData.localID);
+         if (child !== null) {
+            hitbox.children.push(child);
+         }
       }
    }
 

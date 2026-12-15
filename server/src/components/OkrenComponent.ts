@@ -305,7 +305,7 @@ function onTick(okren: Entity): void {
             const clawConfig = createOkrenClawConfig(okrenBodyHitbox.box.posX, okrenBodyHitbox.box.posY, 0, okrenComponent.size, OkrenClawGrowthStage.ONE, sideIsFlipped);
             const clawRootHitbox = getConfigTransformComponent(clawConfig.components).hitboxes[0];
             clawConfig.attachInfo = createEntityConfigAttachInfo(clawRootHitbox, okrenBodyHitbox, true);
-            createEntity(clawConfig, getEntityLayer(okren), 0);
+            createEntity(clawConfig, getEntityLayer(okren));
             okrenComponent.limbRegrowTimes[side] = LIMB_REGROW_TIME;
          } else {
             okrenComponent.limbRegrowTimes[side]--;

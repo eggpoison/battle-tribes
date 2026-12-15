@@ -218,7 +218,7 @@ export function spawnGuardians(): void {
 
             if (isValid) {
                const config = createGuardianConfig(x, y, randAngle(), tiles);
-               createEntity(config, surfaceLayer, 0);
+               createEntity(config, surfaceLayer);
                break;
             }
          }

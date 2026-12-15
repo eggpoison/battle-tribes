@@ -18,7 +18,6 @@ import { processAcquireTamingSkillPacket, processActivatePacket, processAnimalSt
 import { SpikesComponentArray } from "../components/SpikesComponent.js";
 import { TribeComponentArray } from "../components/TribeComponent.js";
 import { TransformComponentArray } from "../components/TransformComponent.js";
-import { forceMaxGrowAllIceSpikes } from "../components/IceSpikesComponent.js";
 import { sortComponentArrays } from "../components/ComponentArray.js";
 import { destroyFlaggedEntities, entityExists, getEntityLayer, pushEntityJoinBuffer, tickGameTime, tickEntities, generateLayers, markNearbyDestroyedEntities, createEntity, getGameTicks, tickIntervalHasPassed, surfaceLayer, layers, getEntityType, undergroundLayer } from "../world.js";
 import { resolveEntityCollisions } from "../collision-detection.js";
@@ -33,6 +32,8 @@ import { Hitbox } from "../hitboxes.js";
 import { generateDecorations } from "../world-generation/decoration-generation.js";
 import { createDevGameDataPacket } from "./dev-packets.js";
 import { spawnGuardians } from "../world-generation/cave-entrance-generation.js";
+import { Inventory, InventoryName } from "../../../shared/src/items/items.js";
+import { getInventory, InventoryComponentArray } from "../components/InventoryComponent.js";
 
 /*
 
@@ -59,6 +60,30 @@ const addHitboxHeirarchyToEntities = (playerClient: PlayerClient, entitiesToSend
    entitiesToSend.add(hitbox.entity);
    for (const child of hitbox.children) {
       addHitboxHeirarchyToEntities(playerClient, entitiesToSend, child);
+   }
+}
+
+export function entityIsPersistentShelved(player: Entity, entity: Entity): boolean {
+   // @SPEED
+
+   const inventoryComponent = InventoryComponentArray.getComponent(player);
+   
+   const entities = new Set<Entity>();
+   
+   const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
+   const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand);
+
+   addInventoryShelvedItemEntities(entities, hotbarInventory);
+   addInventoryShelvedItemEntities(entities, offhandInventory);
+
+   return entities.has(entity);
+}
+
+const addInventoryShelvedItemEntities = (visibleEntities: Set<Entity>, inventory: Inventory): void => {
+   for (const item of inventory.items) {
+      for (const entity of item.entities) {
+         visibleEntities.add(entity);
+      }
    }
 }
 
@@ -100,6 +125,17 @@ const getPlayerVisibleEntities = (playerClient: PlayerClient): Set<Entity> => {
             }
          }
       }
+   }
+
+   // Special case: Always add shelved item entities so the client can switch between them on their own whim
+   const player = playerClient.instance;
+   if (entityExists(player)) {
+      const inventoryComponent = InventoryComponentArray.getComponent(player);
+      const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
+      const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand);
+
+      addInventoryShelvedItemEntities(visibleEntities, hotbarInventory);
+      addInventoryShelvedItemEntities(visibleEntities, offhandInventory);
    }
 
    return visibleEntities;
@@ -159,9 +195,13 @@ class GameServer {
       generateReeds(surfaceLayer, riverMainTiles);
 
       spawnInitialEntities();
-      forceMaxGrowAllIceSpikes();
+      pushEntityJoinBuffer();
+      
+      console.log("Generating grass...");
       generateGrassStrands();
+      console.log("Generating decorations...");
       generateDecorations();
+      console.log("Spawning guardians...");
       spawnGuardians();
 
       Math.random = builtinRandomFunc;
@@ -210,7 +250,7 @@ class GameServer {
 
                if (!isSpectating) {
                   const config = createPlayerConfig(spawnPosition.x, spawnPosition.y, 0, tribe, playerClient);
-                  createEntity(config, layer, 0);
+                  createEntity(config, layer);
                }
                
                addPlayerClient(playerClient, surfaceLayer, spawnPosition.x, spawnPosition.y);
@@ -280,7 +320,7 @@ class GameServer {
                case ClientPacketType.terminalCommand:               processCommandPacket(playerClient, reader); break;
                case ClientPacketType.startEntityInteraction:        processStartEntityInteractionPacket(playerClient, reader); break;
                case ClientPacketType.endEntityInteraction:          processEndEntityInteractionPacket(playerClient, reader); break;
-               case ClientPacketType.pickupEntity:                  processPickupEntityPacket(playerClient, reader);
+               case ClientPacketType.pickupEntity:                  processPickupEntityPacket(playerClient, reader); break;
                default: {
                   console.log("Unknown packet type: " + packetType);
                }
@@ -300,7 +340,7 @@ class GameServer {
 
    private async tick(): Promise<void> {
       // These are done before each tick to account for player packets causing entities to be removed/added between ticks.
-      pushEntityJoinBuffer(false);
+      pushEntityJoinBuffer();
       markNearbyDestroyedEntities();
       destroyFlaggedEntities();
 
@@ -333,7 +373,7 @@ class GameServer {
          // @Bug @Incomplete: Called twice!!!!
          updateTribes();
          
-         pushEntityJoinBuffer(true);
+         pushEntityJoinBuffer();
       } else {
          // If not simulating, regularly broadcast as such to all players
          if (tickIntervalHasPassed(0.5)) {
@@ -417,11 +457,11 @@ class GameServer {
             }
          }
 
-         // Add removed entities - any entity that was previously visible but no longer.
-         const removedEntities: Entity[] = [];
+         // Add any entity that was previously visible but no longer.
+         const noLongerVisibleEntities: Entity[] = [];
          for (const entity of playerClient.visibleEntities) {
             if (!visibleEntities.has(entity)) {
-               removedEntities.push(entity);
+               noLongerVisibleEntities.push(entity);
             }
          }
 
@@ -459,7 +499,7 @@ class GameServer {
          
          // Send the game data to the player
          playerClient.visibleEntities = visibleEntities; // Done just before creating the game data packet, as adding the lights data requires .visibleEntities to be up-to-date.
-         const gameDataPacket = createGameDataPacket(playerClient, entitiesToSend, removedEntities, newRenderChunks, oldRenderChunks);
+         const gameDataPacket = createGameDataPacket(playerClient, entitiesToSend, noLongerVisibleEntities, newRenderChunks, oldRenderChunks);
          playerClient.socket.send(gameDataPacket);
 
          // @Cleanup: should these be here?
@@ -470,6 +510,7 @@ class GameServer {
          playerClient.hasPickedUpItem = false;
          playerClient.entityTickEvents = [];
          playerClient.visibleDirtiedEntities = [];
+         playerClient.shelvedEntities = [];
 
          if (playerClient.isDev) {
             const packet = createDevGameDataPacket(playerClient);

@@ -7,8 +7,9 @@
       "strict": true,
       "sourceMap": false,
       "removeComments": false,
+      "noEmit": true,
       "outDir": "./dist",
-      "rootDir": "./src"
+      "rootDir": "./src",
    },
    "references": [
      { "path": "../shared" }

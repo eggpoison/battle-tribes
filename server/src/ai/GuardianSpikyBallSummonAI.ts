@@ -49,7 +49,7 @@ const createSpikyBall = (guardian: Entity, targetX: number, targetY: number): vo
       setHitboxVelocity(spikyBallHitbox, vx, vy);
       addHitboxAngularVelocity(spikyBallHitbox, Math.PI);
       
-      createEntity(config, layer, 0);
+      createEntity(config, layer);
    }
 }
 

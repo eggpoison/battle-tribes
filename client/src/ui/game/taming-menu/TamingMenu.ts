@@ -1,4 +1,3 @@
-import CLIENT_ENTITY_INFO_RECORD from "../../../game/client-entity-info";
 import CLIENT_ITEM_INFO_RECORD, { getItemTypeImage } from "../../../game/client-item-info";
 import { sendForceCompleteTamingTierPacket, sendCompleteTamingTierPacket, sendForceAcquireTamingSkillPacket, sendAcquireTamingSkillPacket } from "../../../game/networking/packet-sending/packet-sending";
 import { playHeadSound } from "../../../game/sound";
@@ -6,7 +5,7 @@ import { getEntityTamingSpec } from "../../../game/taming-specs";
 import { getEntityType } from "../../../game/world";
 import NametagUnused from "../../../images/menus/taming-almanac/nametag-unused.png";
 import NametagUsed from "../../../images/menus/taming-almanac/nametag-used.png";
-import { Entity, EntityType } from "../../../../../shared/src/entities";
+import { Entity, EntityType, EntityTypeString, getEntityTypeInternalString } from "../../../../../shared/src/entities";
 import { assert } from "../../../../../shared/src/utils";
 import { shiftIsPressed } from "../../../game/event-handling";
 import { EntityTamingSpec, TamingSkill, TamingSkillID, TamingSkillNode, TamingTier } from "../../../../../shared/src/taming";
@@ -116,7 +115,7 @@ const createTamingSkillNode = (skillNode: TamingSkillNode, hasSkill: boolean, en
    skillIconWrapper.appendChild(skillBGElem);
 
    const ending = SKILL_ICON_NAMES[skill.id];
-   const entityInternalName = CLIENT_ENTITY_INFO_RECORD[getEntityType(entity)].internalName;
+   const entityInternalName = getEntityTypeInternalString(getEntityType(entity));
 
    const skillIconElem = document.createElement("img");
    skillIconElem.className = "skill-icon";
@@ -187,8 +186,6 @@ export function createTamingMenu(entity: Entity): void {
    const UNUSED_NAMETAG_IMG = NametagUnused;
    const USED_NAMETAG_IMG = NametagUsed;
 
-   const clientEntityInfo = CLIENT_ENTITY_INFO_RECORD[getEntityType(entity)];
-
    const tamingSpec = getEntityTamingSpec(entity);
    const nextTamingTierFoodCost: number | undefined = tamingSpec.tierFoodRequirements[(tamingComponent.tamingTier + 1) as TamingTier];
 
@@ -228,7 +225,7 @@ export function createTamingMenu(entity: Entity): void {
    rootElem.className = "menu";
 
    const titleElem = document.createElement("h1");
-   titleElem.textContent = `${clientEntityInfo.name}${tamingComponent.name !== "" ? tamingComponent.name : ""}`
+   titleElem.textContent = `${getEntityTypeInternalString(getEntityType(entity))}${tamingComponent.name !== "" ? tamingComponent.name : ""}`
    rootElem.appendChild(titleElem);
 
    if (tamingComponent.tamingTier > 0) {
@@ -366,7 +363,7 @@ function createTamingSkillTooltip(skillNode: TamingSkillNode, entityType: Entity
    rootElem.style.top = y + "px";
    rootElem.style.left = x + "px";
 
-   const entityName = CLIENT_ENTITY_INFO_RECORD[entityType].name.toLowerCase();
+   const entityName = EntityTypeString[entityType].toLowerCase();
    const description = skill.description.replace("[[CREATURE_NAME]]", entityName);
 
    const descriptionElem = document.createElement("p");

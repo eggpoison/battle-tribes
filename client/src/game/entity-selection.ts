@@ -15,7 +15,7 @@ import { PlanterBoxComponentArray } from "./entity-components/server-components/
 import { CraftingStationComponentArray } from "./entity-components/server-components/CraftingStationComponent";
 import { getLimbByInventoryName, InventoryUseComponentArray } from "./entity-components/server-components/InventoryUseComponent";
 import { calculateEntityTotalMass, getDistanceFromPointToEntity, TransformComponentArray } from "./entity-components/server-components/TransformComponent";
-import { sendMountCarrySlotPacket, sendPickUpEntityPacket, sendStructureInteractPacket, sendModifyBuildingPacket, sendSetCarryTargetPacket, sendSetAttackTargetPacket, sendOpenEntityInventoryPacket as sendStartEntityInteractionPacket, sendStructureUninteractPacket } from "./networking/packet-sending/packet-sending";
+import { sendMountCarrySlotPacket, sendPickUpEntityPacket, sendStructureInteractPacket, sendModifyBuildingPacket, sendSetCarryTargetPacket, sendSetAttackTargetPacket, sendOpenEntityInventoryPacket as sendStartEntityInteractionPacket, sendStructureUninteractPacket, sendPickupEntityPacket } from "./networking/packet-sending/packet-sending";
 import { EntityRenderObject } from "./EntityRenderObject";
 import { RideableComponentArray } from "./entity-components/server-components/RideableComponent";
 import TexturedRenderPart from "./render-parts/TexturedRenderPart";
@@ -563,7 +563,7 @@ const createInteractRenderObject = (interactAction: InteractAction): EntityRende
 const interactWithEntity = (entity: Entity, action: InteractAction): void => {
    switch (action.type) {
       case InteractActionType.pickup: {
-         // @Incomplete
+         sendPickupEntityPacket(entity);
          break;
       }
       case InteractActionType.openBuildMenu: {

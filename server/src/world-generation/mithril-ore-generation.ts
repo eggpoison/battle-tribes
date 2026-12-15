@@ -5,7 +5,7 @@ import { randInt, randFloat, randSign, angle } from "../../../shared/src/utils.j
 import { getEntitiesInRange } from "../ai-shared.js";
 import { createMithrilOreNodeConfig } from "../entities/resources/mithril-ore-node.js";
 import Layer from "../Layer.js";
-import { createEntityImmediate, getEntityType } from "../world.js";
+import { createEntity, getEntityType, pushEntityJoinBuffer } from "../world.js";
 
 const enum Vars {
    /** Number of spiky bastards attempted to be generated per subtile */
@@ -67,7 +67,8 @@ const spawnMithrilOre = (layer: Layer, x: number, y: number, direction: number, 
    const renderHeight = (2 - currentDepth) * 0.5 + Math.random() * 0.1;
 
    const config = createMithrilOreNodeConfig(x, y, direction + randFloat(-0.1, 0.1), size, variant, children, renderHeight);
-   const oreNode = createEntityImmediate(config, layer);
+   const oreNode = createEntity(config, layer);
+   pushEntityJoinBuffer()
    
    return oreNode;
 }

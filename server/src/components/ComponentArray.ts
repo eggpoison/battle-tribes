@@ -1,12 +1,11 @@
 import { ServerComponentType } from "../../../shared/src/components.js";
-import { Entity, DamageSource, EntityType } from "../../../shared/src/entities.js";
+import { Entity, DamageSource } from "../../../shared/src/entities.js";
 import { Packet } from "../../../shared/src/packets.js";
 import { Point, assert } from "../../../shared/src/utils.js";
 import { EntityConfig } from "../components.js";
 import Layer from "../Layer.js";
 import { HitboxCollisionPair } from "../collision-detection.js";
 import { Hitbox } from "../hitboxes.js";
-import { getEntityType } from "../world.js";
 
 const enum ComponentArrayPriority {
    low,
@@ -23,29 +22,23 @@ export function getComponentArrayRecord(): typeof ComponentArrayRecord {
 
 export class ComponentArray<Component extends object = object, T extends ServerComponentType = ServerComponentType> {
    public readonly componentType: ServerComponentType;
-   private readonly isActiveByDefault: boolean;
-   
+
+   public readonly isActiveByDefault: boolean;
+   /** The index at which the default-active-state components begin. */
+   public upperSectionIdx = 0;
+
    public components: Component[] = [];
 
+   /** Maps entity IDs to component indexes */
+   public entityToIndexMap: Partial<Record<Entity, number>> = {};
+   /** Maps component indexes to entity IDs */
+   public indexToEntityMap: Partial<Record<number, Entity>> = {};
+
    private componentBuffer: Component[] = [];
-   private componentBufferEntities: Entity[] = [];
-   public bufferedComponentJoinTicksRemaining: number[] = [];
-
-   /** Maps entity IDs to component indexes */
-   private entityToIndexMap: Partial<Record<Entity, number>> = {};
-   /** Maps component indexes to entity IDs */
-   private indexToEntityMap: Partial<Record<number, Entity>> = {};
-   
-   public activeComponents: Component[] = [];
-   public activeEntities: Entity[] = [];
-
-   /** Maps entity IDs to component indexes */
-   private activeEntityToIndexMap: Record<Entity, number> = {};
-   /** Maps component indexes to entity IDs */
-   private activeIndexToEntityMap: Record<number, Entity> = {};
+   public componentBufferEntities: Entity[] = [];
 
    private deactivateBuffer: number[] = [];
-
+   
    // @Cleanup: Layer should probs be in entity config
    // @Bug @Incomplete: This function shouldn't create an entity, as that will cause a crash. (Can't add components to the join buffer while iterating it). solution: make it not crash
    /** Called after all the components for an entity are created, before the entity is added to the join buffer. */
@@ -58,42 +51,27 @@ export class ComponentArray<Component extends object = object, T extends ServerC
    };
    /** Called whenever the entity collides with a wall */
    public onWallCollision?(entity: Entity): void;
-   /** Groups all collision events with any one colliding entity together.
-       Note: Called BEFORE the physics for the collision is applied. */
+   /** Groups all collision events with any one colliding entity together. Note: Called BEFORE the physics for the collision is applied. */
    public onEntityCollision?(affectedEntity: Entity, collidingEntity: Entity, collidingHitboxPairs: readonly HitboxCollisionPair[]): void;
    public onHitboxCollision?(affectedHitbox: Hitbox, collidingHitbox: Hitbox, collisionPoint: Point): void;
    /** Called immediately after an entity is marked for removal. */
    public preRemove?(entity: Entity): void;
-   /**
-    * Called just before the entity is removed from the world.
-    * Should be used to clean up all data related to the entity, so that the entity no longer exists in the world.
-   */
+   /** Called just before the entity is removed from the world. Should be used to clean up all data related to the entity, so that the entity no longer exists in the world. */
    public onRemove?(entity: Entity): void;
    // @Cleanup: make getDataLength not return an extra float length
    /** Returns the length of the data that would be added to the packet */
    public getDataLength: (entity: Entity, player: Entity | null) => number;
    public addDataToPacket: (packet: Packet, entity: Entity, player: Entity | null) => void;
 
-   /**
-    * Called when the entity takes damage.
-    * Only relevant for entities with health components
-   */
+   /** Called when the entity takes damage. Only relevant for entities with health components */
    public onTakeDamage?(entity: Entity, hitHitbox: Hitbox, attackingEntity: Entity | null, damageSource: DamageSource, damageTaken: number): void;
-
-   /**
-    * Called when the entity deals damage to another entity
-    * Only relevant for entities with health components
-   */
+   /** Called when the entity deals damage to another entity. Only relevant for entities with health components */
    public onDealDamage?(entity: Entity, attackedEntity: Entity, damageSource: DamageSource): void;
 
    public getDamageTakenMultiplier?(entity: Entity, hitHitbox: Hitbox): number;
    
-   /**
-    * Called when the entity is killed (their health is reduced to 0.)
-    * Only relevant for entities with health components
-   */
+   /** Called when the entity is killed (their health is reduced to 0.) Only relevant for entities with health components */
    public onDeath?(entity: Entity, attackingEntity: Entity | null, damageSource: DamageSource): void;
-
    /** Called when an entity with the component kills another entity (reduces their health to 0.) */
    public onKill?(entity: Entity, killedEntity: Entity): void;
    
@@ -111,94 +89,36 @@ export class ComponentArray<Component extends object = object, T extends ServerC
       ComponentArrayRecord[componentType] = this as any;
    }
    
-   public addComponentToBuffer(entity: Entity, component: Component, joinDelayTicks: number): void {
+   public addComponentToQueue(entity: Entity, component: Component): void {
       if (this.entityToIndexMap[entity] !== undefined) {
          throw new Error("Component added to same entity twice.");
       }
 
-      // Note: when a component is inserted, it should be inserted after all the existing entities with the same join delay ticks,
-      // otherwise it will break onJoin functions which create entities.
-
-      // Find a spot for the component
-      let insertIdx = this.bufferedComponentJoinTicksRemaining.length;
-      // @Speed
-      for (let i = 0; i < this.bufferedComponentJoinTicksRemaining.length; i++) {
-         if (this.bufferedComponentJoinTicksRemaining[i] > joinDelayTicks) {
-            insertIdx = i;
-            break;
-         }
-      }
-
-      this.componentBuffer.splice(insertIdx, 0, component);
-      this.componentBufferEntities.splice(insertIdx, 0, entity);
-      this.bufferedComponentJoinTicksRemaining.splice(insertIdx, 0, joinDelayTicks);
+      this.componentBuffer.push(component);
+      this.componentBufferEntities.push(entity);
    }
 
-   public addComponent(entity: Entity, component: Component): void {
-      // Put new entry at end and update the maps
-      const newIndex = this.components.length;
-      this.entityToIndexMap[entity] = newIndex;
-      this.indexToEntityMap[newIndex] = entity;
-      this.components.push(component);
-      
-      if (this.isActiveByDefault) {
-         // @HACK @HACK @HACK: so that grass doesn't bring the server to 1tps by updating transforms for grass every tick
-         if (this.componentType !== ServerComponentType.transform || getEntityType(entity) !== EntityType.grassStrand) {
-            this.activateComponent(entity);
-         }
-      }
-   }
-
-   public pushComponentsFromBuffer(): void {
+   public pushComponentQueue(): void {
       for (let i = 0; i < this.componentBuffer.length; i++) {
-         const ticksRemaining = this.bufferedComponentJoinTicksRemaining[i];
-         if (ticksRemaining > 0) {
-            break;
-         }
-         
          const entity = this.componentBufferEntities[i];
          const component = this.componentBuffer[i];
 
-         this.addComponent(entity, component);
+         // 
+         // Add the component.
+         // The component will automatically be considered active/inactive based on isActiveByDefault.
+         // 
+         
+         // Put new entry at end and update the maps
+         const newIndex = this.components.length;
+         this.entityToIndexMap[entity] = newIndex;
+         this.indexToEntityMap[newIndex] = entity;
+         this.components.push(component);
       }
    }
 
-   public tickJoinInfos(finalJoiningIdx: number | null): void {
-      const startIdx = finalJoiningIdx !== null ? finalJoiningIdx + 1 : 0;
-      for (let i = startIdx; i < this.componentBufferEntities.length; i++) {
-         const ticksRemaining = this.bufferedComponentJoinTicksRemaining[i];
-         this.bufferedComponentJoinTicksRemaining[i] = ticksRemaining - 1;
-      }
-   }
-
-   public getComponentBuffer(): readonly Component[] {
-      return this.componentBuffer;
-   }
-
-   public getComponentBufferIDs(): readonly number[] {
-      return this.componentBufferEntities;
-   }
-
-   public getFinalJoiningBufferIdx(): number | null {
-      let finalPushedIdx: number | null = null;
-      for (let i = 0; i < this.componentBufferEntities.length; i++) {
-         const ticksRemaining = this.bufferedComponentJoinTicksRemaining[i];
-         if (ticksRemaining > 0) {
-            break;
-         } else {
-            finalPushedIdx = i;
-         }
-      }
-      return finalPushedIdx;
-   }
-
-   public clearJoinedComponents(finalPushedIdx: number | null): void {
-      if (finalPushedIdx !== null) {
-         const numPushedEntities = finalPushedIdx + 1;
-         this.componentBuffer.splice(0, numPushedEntities);
-         this.componentBufferEntities.splice(0, numPushedEntities);
-         this.bufferedComponentJoinTicksRemaining.splice(0, numPushedEntities);
-      }
+   public clearComponentQueue(numPushed: number): void {
+      this.componentBuffer.splice(0, numPushed);
+      this.componentBufferEntities.splice(0, numPushed);
    }
 
    public getComponent(entity: Entity): Component {
@@ -215,65 +135,124 @@ export class ComponentArray<Component extends object = object, T extends ServerC
    }
 
    public removeComponent(entity: Entity): void {
-		// Copy element at end into deleted element's place to maintain density
-      const indexOfRemovedEntity = this.entityToIndexMap[entity]!;
-      this.components[indexOfRemovedEntity] = this.components[this.components.length - 1];
+      const idx = this.entityToIndexMap[entity]!;
 
-		// Update map to point to moved spot
-      const entityOfLastElement = this.indexToEntityMap[this.components.length - 1]!;
-      this.entityToIndexMap[entityOfLastElement] = indexOfRemovedEntity;
-      this.indexToEntityMap[indexOfRemovedEntity] = entityOfLastElement;
+      const isUpper = idx >= this.upperSectionIdx;
 
-      delete this.entityToIndexMap[entity];
-      delete this.indexToEntityMap[this.components.length - 1];
+      if (isUpper) {
+         // In upper part
 
-      this.components.pop();
+         // Replace with the final upper component
+         const replacementIdx = this.components.length - 1;
+         
+         if (replacementIdx !== idx) {
+            // Copy element at end into deleted element's place to maintain density
+            this.components[idx] = this.components[replacementIdx];
 
-      if (this.activeEntityToIndexMap[entity] !== undefined) {
-         // @HACK: so that grass doesn't bring the server to 1tps by updating transforms for grass every tick
-         if (this.componentType !== ServerComponentType.transform || getEntityType(entity) !== EntityType.grassStrand) {
-            this.deactivateComponent(entity);
+            // Update map to point to moved spot
+            const replacementEntity = this.indexToEntityMap[replacementIdx]!;
+            this.entityToIndexMap[replacementEntity] = idx;
+            this.indexToEntityMap[idx] = replacementEntity;
+
+            delete this.entityToIndexMap[entity];
+            delete this.indexToEntityMap[replacementIdx];
          }
+      } else {
+         // In lower part
+
+         // Replace with the final lower component
+         const replacementIdx = this.upperSectionIdx - 1;
+         if (idx !== replacementIdx) {
+            // Copy element at end into deleted element's place to maintain density
+            this.components[idx] = this.components[replacementIdx];
+
+            // Update map to point to moved spot
+            const replacementEntity = this.indexToEntityMap[replacementIdx]!;
+            this.entityToIndexMap[replacementEntity] = idx;
+            this.indexToEntityMap[idx] = replacementEntity;
+         }
+
+         this.upperSectionIdx--;
+
+         // Move the final upper component to where the replacement was
+         
+         this.components[replacementIdx] = this.components[this.components.length - 1];
+
+         // Update map to point to moved spot
+         const finalEntity = this.indexToEntityMap[this.components.length - 1]!;
+         this.entityToIndexMap[finalEntity] = replacementIdx;
+         this.indexToEntityMap[replacementIdx] = finalEntity;
+
+         // The component's entity is removed, and the final index is removed.
+         delete this.entityToIndexMap[entity];
+         delete this.indexToEntityMap[this.components.length - 1];
       }
+      
+      this.components.pop();
    }
 
    public hasComponent(entity: Entity): boolean {
       return this.entityToIndexMap[entity] !== undefined;
    }
 
-   public activateComponent(entity: Entity): void {
-      if (this.activeEntityToIndexMap[entity] !== undefined) {
-         return;
-      }
-
-      const idx = this.entityToIndexMap[entity]!;
-      const component = this.components[idx];
+   private swapComponents(idx: number, entity: Entity, newIdx: number): void {
+      const swappedEntity = this.indexToEntityMap[newIdx];
+      assert(swappedEntity);
       
-      // Put new entry at end and update the maps
-      const newIndex = this.activeComponents.length;
-      this.activeEntityToIndexMap[entity] = newIndex;
-      this.activeIndexToEntityMap[newIndex] = entity;
-      this.activeComponents.push(component);
+      const component = this.components[idx];
+      const swappedComponent = this.components[newIdx];
+      
+      // Swap with the new slot and update the maps
+      this.components[newIdx] = component;
+      this.components[idx] = swappedComponent;
+      this.entityToIndexMap[entity] = newIdx;
+      this.entityToIndexMap[swappedEntity] = idx;
+      this.indexToEntityMap[newIdx] = entity;
+      this.indexToEntityMap[idx] = swappedEntity;
+   }
 
-      this.activeEntities.push(entity);
+   private swapComponentSection(entity: Entity, shouldBeActive: boolean): void {
+      const idx = this.entityToIndexMap[entity]!;
+
+      if (shouldBeActive === this.isActiveByDefault) {
+         // Should be moved into the upper part
+
+         // Don't do anything if the component is already there
+         if (idx >= this.upperSectionIdx) {
+            return;
+         }
+
+         this.upperSectionIdx--;
+         const newIndex = this.upperSectionIdx;
+
+         if (idx !== newIndex) {
+            this.swapComponents(idx, entity, newIndex);
+         }
+      } else {
+         // Should be moved into the lower part
+
+         // Don't do anything if the component is already there
+         if (idx < this.upperSectionIdx) {
+            return;
+         }
+
+         // Swap with whatever's at the lowest upper section idx currently. Then increment the section idx
+            
+         const newIndex = this.upperSectionIdx;
+         this.upperSectionIdx++;
+
+         if (idx !== newIndex) {
+            this.swapComponents(idx, entity, newIndex);
+         }
+      }
+   }
+
+   public activateComponent(entity: Entity): void {
+      this.swapComponentSection(entity, true);
    }
 
    private deactivateComponent(entity: Entity): void {
-      // Copy element at end into deleted element's place to maintain density
-      const indexOfRemovedEntity = this.activeEntityToIndexMap[entity];
-      this.activeComponents[indexOfRemovedEntity] = this.activeComponents[this.activeComponents.length - 1];
-      this.activeEntities[indexOfRemovedEntity] = this.activeEntities[this.activeComponents.length - 1];
-
-      // Update map to point to moved spot
-      const entityOfLastElement = this.activeIndexToEntityMap[this.activeComponents.length - 1];
-      this.activeEntityToIndexMap[entityOfLastElement] = indexOfRemovedEntity;
-      this.activeIndexToEntityMap[indexOfRemovedEntity] = entityOfLastElement;
-
-      delete this.activeEntityToIndexMap[entity];
-      delete this.activeIndexToEntityMap[this.activeComponents.length - 1];
-
-      this.activeComponents.pop();
-      this.activeEntities.pop();
+      this.swapComponentSection(entity, false);
    }
 
    /** Queues a component to be deactivated */
@@ -325,7 +304,7 @@ export function sortComponentArrays(): void {
       [ServerComponentType.iceSpikes]: ComponentArrayPriority.medium,
       [ServerComponentType.inventory]: ComponentArrayPriority.medium,
       [ServerComponentType.inventoryUse]: ComponentArrayPriority.medium,
-      [ServerComponentType.item]: ComponentArrayPriority.medium,
+      [ServerComponentType.itemEntity]: ComponentArrayPriority.medium,
       [ServerComponentType.fleshSwordItem]: ComponentArrayPriority.medium,
       [ServerComponentType.pebblum]: ComponentArrayPriority.medium,
       [ServerComponentType.player]: ComponentArrayPriority.medium,
@@ -397,7 +376,6 @@ export function sortComponentArrays(): void {
       [ServerComponentType.automatonAssembler]: ComponentArrayPriority.medium,
       [ServerComponentType.mithrilAnvil]: ComponentArrayPriority.medium,
       [ServerComponentType.rideable]: ComponentArrayPriority.medium,
-      [ServerComponentType.heldItem]: ComponentArrayPriority.medium,
       [ServerComponentType.slingTurretRock]: ComponentArrayPriority.medium,
       [ServerComponentType.taming]: ComponentArrayPriority.medium,
       [ServerComponentType.loot]: ComponentArrayPriority.medium,  
@@ -439,7 +417,8 @@ export function sortComponentArrays(): void {
       [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: ComponentArrayPriority.medium,
       [ServerComponentType.inguYetukLaser]: ComponentArrayPriority.medium,
       [ServerComponentType.rock]: ComponentArrayPriority.medium,
-      [ServerComponentType.branch]: ComponentArrayPriority.medium,
+      [ServerComponentType.stick]: ComponentArrayPriority.medium,
+      [ServerComponentType.flintRock]: ComponentArrayPriority.medium,
       [ServerComponentType.health]: ComponentArrayPriority.high,
       // The transform component ticking must be done at the end so there is time for the positionIsDirty and hitboxesAreDirty flags to collect
       [ServerComponentType.transform]: ComponentArrayPriority.high

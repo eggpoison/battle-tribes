@@ -160,7 +160,7 @@ const summonPebblums = (golem: Entity, golemComponent: GolemComponent, target: E
       const pebblumComponent = getConfigComponent(config.components, componentTypes, ServerComponentType.pebblum);
       pebblumComponent.targetEntityID = target;
 
-      const pebblum = createEntity(config, layer, 0);
+      const pebblum = createEntity(config, layer);
       
       golemComponent.summonedPebblumIDs.push(pebblum);
    }

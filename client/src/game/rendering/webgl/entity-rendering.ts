@@ -275,7 +275,7 @@ export function createEntityRenderData(maxRenderParts: number): EntityRenderData
    };
 }
 
-export function deleteEntityRenderData(renderObject: EntityRenderObject): void {
+export function cleanupEntityRenderData(renderObject: EntityRenderObject): void {
    if (renderObject.vao !== null) {
       gl.deleteVertexArray(renderObject.vao);
       gl.deleteBuffer(renderObject.vertexBuffer);

@@ -15,7 +15,6 @@ import { HealthComponent } from "./components/HealthComponent.js";
 import { HutComponent } from "./components/HutComponent.js";
 import { InventoryComponent } from "./components/InventoryComponent.js";
 import { InventoryUseComponent } from "./components/InventoryUseComponent.js";
-import { ItemComponent } from "./components/ItemComponent.js";
 import { PlanterBoxComponent } from "./components/PlanterBoxComponent.js";
 import { PlayerComponent } from "./components/PlayerComponent.js";
 import { ResearchBenchComponent } from "./components/ResearchBenchComponent.js";
@@ -128,13 +127,14 @@ import { InguYetuksnoglurblidokowfleaComponent } from "./components/InguYetuksno
 import { InguYetuksnoglurblidokowfleaSeekerHeadComponent } from "./components/InguYetuksnoglurblidokowfleaSeekerHeadComponent.js";
 import { InguYetukLaserComponent } from "./components/InguYetukLaserComponent.js";
 import { RiverSteppingStoneComponent } from "./components/RiverSteppingStoneComponent.js";
-import { HeldItemComponent } from "./components/HeldItemComponent.js";
 import { HitboxAngularTether } from "./tethers.js";
 import { ServerComponentType } from "../../shared/src/components.js";
 import { EntityType } from "../../shared/src/entities.js";
 import { EdibleComponent } from "./components/EdibleComponent.js";
 import { RockComponent } from "./components/RockComponent.js";
-import { BranchComponent } from "./components/BranchComponent.js";
+import { StickComponent } from "./components/StickComponent.js";
+import { ItemEntityComponent } from "./components/ItemEntityComponent.js";
+import { FlintRockComponent } from "./components/FlintRockComponent.js";
 
 // @Cleanup @Robustness: find better way to do this
 // @Cleanup: see if you can remove the arrow functions
@@ -156,7 +156,7 @@ interface ComponentTypeMap {
    [ServerComponentType.inventoryUse]: InventoryUseComponent,
    [ServerComponentType.zombie]: ZombieComponent,
    [ServerComponentType.player]: PlayerComponent,
-   [ServerComponentType.item]: ItemComponent,
+   [ServerComponentType.itemEntity]: ItemEntityComponent,
    [ServerComponentType.fleshSwordItem]: FleshSwordItemComponent,
    [ServerComponentType.tombstone]: TombstoneComponent,
    [ServerComponentType.tree]: TreeComponent,
@@ -229,7 +229,6 @@ interface ComponentTypeMap {
    [ServerComponentType.automatonAssembler]: AutomatonAssemblerComponent,
    [ServerComponentType.mithrilAnvil]: MithrilAnvilComponent,
    [ServerComponentType.rideable]: RideableComponent,
-   [ServerComponentType.heldItem]: HeldItemComponent,
    [ServerComponentType.slingTurretRock]: SlingTurretRockComponent,
    [ServerComponentType.taming]: TamingComponent,
    [ServerComponentType.loot]: LootComponent,
@@ -271,7 +270,8 @@ interface ComponentTypeMap {
    [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: InguYetuksnoglurblidokowfleaSeekerHeadComponent,
    [ServerComponentType.inguYetukLaser]: InguYetukLaserComponent,
    [ServerComponentType.rock]: RockComponent,
-   [ServerComponentType.branch]: BranchComponent,
+   [ServerComponentType.stick]: StickComponent,
+   [ServerComponentType.flintRock]: FlintRockComponent,
 }
 
 export interface LightCreationInfo {

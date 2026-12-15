@@ -48,7 +48,7 @@ function onTick(dustfleaEgg: Entity): void {
       const transformComponent = TransformComponentArray.getComponent(dustfleaEgg);
       const hitbox = transformComponent.hitboxes[0];
       const dustfleaConfig = createDustfleaConfig(hitbox.box.posX, hitbox.box.posY, hitbox.box.angle);
-      createEntity(dustfleaConfig, getEntityLayer(dustfleaEgg), 0);
+      createEntity(dustfleaConfig, getEntityLayer(dustfleaEgg));
       destroyEntity(dustfleaEgg);
    }
 }

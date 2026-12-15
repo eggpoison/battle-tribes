@@ -1,5 +1,5 @@
 import { Entity } from "../../../../shared/src/entities";
-import { Point } from "../../../../shared/src/utils";
+import { assert, Point } from "../../../../shared/src/utils";
 import { EntityComponentData } from "../world";
 import { Hitbox } from "../hitboxes";
 import { ComponentTint, EntityRenderObject } from "../EntityRenderObject";
@@ -34,12 +34,11 @@ export abstract class ComponentArray<
    private readonly removeBuffer: Entity[] = [];
 
    // In reality this is just all information beyond its config which the component wishes to expose to other components
-   // This is a separate layer so that, for example, components can immediately get render parts without having to wait for onLoad (introducing polymorphism)
+   // This is a separate layer so that, for example, components can immediately get render parts without having to wait for onJoin (introducing polymorphism)
    public populateIntermediateInfo?(renderObject: EntityRenderObject, entityComponentData: EntityComponentData): ComponentIntermediateInfo;
    public readonly createComponent: (entityComponentData: EntityComponentData, intermediateInfo: Readonly<ComponentIntermediateInfo>, renderObject: EntityRenderObject) => Component;
    public readonly getMaxRenderParts: (entityComponentData: EntityComponentData) => number;
    /** Called once when the entity is being created, just after all the components are created from their data */
-   public onLoad?(entity: Entity): void;
    public onJoin?(entity: Entity): void;
    /** Called when the entity is spawned in, not when the client first becomes aware of the entity's existence. After the load function */
    public onSpawn?(entity: Entity): void;
@@ -73,7 +72,7 @@ export abstract class ComponentArray<
       this.entities.push(entity);
 
       if (this.isActiveByDefault) {
-         this.activateComponent(component, entity);
+         this.activateComponent(entity);
       }
    }
 
@@ -160,11 +159,15 @@ export abstract class ComponentArray<
       return this.activeEntityToIndexMap[entity] !== undefined;
    }
 
-   public activateComponent(component: Component, entity: Entity): void {
+   public activateComponent(entity: Entity): void {
       // Don't activate if already active
       if (this.componentIsActive(entity)) {
          return;
       }
+      
+      const idx = this.entityToIndexMap[entity];
+      assert(idx !== undefined);
+      const component = this.components[idx];
       
       // Put new entry at end and update the maps
       const newIndex = this.activeComponents.length;

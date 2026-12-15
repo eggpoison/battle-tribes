@@ -405,7 +405,7 @@ export default class Tribe {
       const componentTypes = getEntityComponentTypes(getEntityType(hut));
       const tribesmanAIComponent = getConfigComponent(config.components, componentTypes, ServerComponentType.tribesmanAI);
       tribesmanAIComponent.hut = hut;
-      createEntity(config, getEntityLayer(hut), 0);
+      createEntity(config, getEntityLayer(hut));
    }
 
    /** Destroys the tribe and all its associated buildings */

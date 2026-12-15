@@ -81,9 +81,9 @@ export function goPlaceBuilding(tribesman: Entity, hotbarInventory: Inventory, t
                const inventoryComponent = InventoryComponentArray.getComponent(tribesman);
                // @Hack: this is shit, only checks for wooden pickaxe, but it's just a start. improve layer.
                const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
-               if (!inventoryHasItemType(hotbarInventory, ItemType.wooden_pickaxe)) {
+               if (!inventoryHasItemType(hotbarInventory, ItemType.woodenPickaxe)) {
                   const tribeComponent = TribeComponentArray.getComponent(tribesman);
-                  const assignment = planToGetItem(tribeComponent.tribe, ItemType.wooden_pickaxe, 1);
+                  const assignment = planToGetItem(tribeComponent.tribe, ItemType.woodenPickaxe, 1);
                   
                   const aiAssignmentComponent = AIAssignmentComponentArray.getComponent(tribesman);
                   addAssignmentPart(aiAssignmentComponent, assignment);
@@ -132,7 +132,7 @@ export function goPlaceBuilding(tribesman: Entity, hotbarInventory: Inventory, t
          
          const placeInfo = calculateEntityPlaceInfo(virtualBuilding.position, virtualBuilding.rotation, virtualBuilding.entityType, layer);
          const entityConfig = createStructureConfig(tribe, virtualBuilding.entityType, placeInfo.position.x, placeInfo.position.y, placeInfo.angle, placeInfo.connections);
-         createEntity(entityConfig, layer, 0);
+         createEntity(entityConfig, layer);
 
          if (Math.random() < TITLE_REWARD_CHANCES.BUILDER_REWARD_CHANCE) {
             awardTitle(tribesman, TribesmanTitle.builder);

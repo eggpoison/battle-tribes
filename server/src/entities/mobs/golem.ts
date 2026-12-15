@@ -30,7 +30,7 @@ const ROCK_MASSIVE_MASS = 2.25;
 export const GOLEM_WAKE_TIME_TICKS = Math.floor(2.5 * Settings.TICK_RATE);
 
 registerEntityLootOnDeath(EntityType.golem, {
-   itemType: ItemType.living_rock,
+   itemType: ItemType.livingRock,
    getAmount: () => randInt(10, 20)
 });
 

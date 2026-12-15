@@ -1,4 +1,4 @@
-import { AnimalStaffItemInfo, ArmourItemInfo, Item, ITEM_INFO_RECORD, ITEM_TYPE_RECORD, itemInfoIsTool, ItemType } from "../../../../../shared/src/items/items";
+import { AnimalStaffItemInfo, ArmourItemInfo, Item, ITEM_INFO_RECORD, ITEM_TYPE_RECORD, itemInfoIsTool } from "../../../../../shared/src/items/items";
 import { assert } from "../../../../../shared/src/utils";
 import CLIENT_ITEM_INFO_RECORD from "../../../game/client-item-info";
 
@@ -32,12 +32,6 @@ const createItemTooltip = (item: Item): void => {
    if (itemInfoIsTool(item.type, itemInfo)) {
       const damageTextElem = document.createElement("p");
       damageTextElem.textContent = "Damage: " + itemInfo.damage;
-      rootElem.appendChild(damageTextElem);
-   }
-   // @SQUEAM
-   if (item.type === ItemType.mrpebbles) {
-      const damageTextElem = document.createElement("p");
-      damageTextElem.textContent = "Damage: 1";
       rootElem.appendChild(damageTextElem);
    }
 

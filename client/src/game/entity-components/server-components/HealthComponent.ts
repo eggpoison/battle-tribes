@@ -111,7 +111,7 @@ function onHit(entity: Entity, _hitbox: Hitbox, _hitPosition: Point, hitFlags: n
    const isDamagingHit = (hitFlags & HitFlags.NON_DAMAGING_HIT) === 0;
    if (isDamagingHit) {
       healthComponent.secondsSinceLastHit = 0;
-      HealthComponentArray.activateComponent(healthComponent, entity);
+      HealthComponentArray.activateComponent(entity);
    }
 
    // @Hack

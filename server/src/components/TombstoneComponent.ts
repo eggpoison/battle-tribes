@@ -77,7 +77,7 @@ const spawnZombie = (tombstone: Entity, tombstoneComponent: TombstoneComponent):
    
    // Spawn zombie
    const config = createZombieConfig(tombstoneComponent.zombieSpawnPositionX, tombstoneComponent.zombieSpawnPositionY, randAngle(), isGolden, tombstone);
-   createEntity(config, getEntityLayer(tombstone), 0);
+   createEntity(config, getEntityLayer(tombstone));
 
    tombstoneComponent.numZombies++;
    tombstoneComponent.isSpawningZombie = false;
@@ -133,7 +133,7 @@ function preRemove(tombstone: Entity): void {
    const tombstoneHitbox = tombstoneTransformComponent.hitboxes[0];
 
    const config = createZombieConfig(tombstoneHitbox.box.posX, tombstoneHitbox.box.posY, randAngle(), isGolden, tombstone);
-   createEntity(config, getEntityLayer(tombstone), 0);
+   createEntity(config, getEntityLayer(tombstone));
 }
 
 function getDataLength(entity: Entity): number {

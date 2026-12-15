@@ -9,7 +9,7 @@ import { VACUUM_RANGE, tribeMemberCanPickUpItem } from "../tribe-member.js";
 import { InventoryComponent, InventoryComponentArray, addItem, countItemType, getInventory, inventoryHasItemType } from "../../../components/InventoryComponent.js";
 import { tribeMemberShouldEscape } from "./tribesman-escaping.js";
 import { getHumanoidRadius } from "./tribesman-ai-utils.js";
-import { ItemComponentArray } from "../../../components/ItemComponent.js";
+import { ItemEntityComponentArray } from "../../../components/ItemEntityComponent.js";
 import { TribesmanAIComponentArray, TribesmanPathType } from "../../../components/TribesmanAIComponent.js";
 import { PathfindFailureDefault } from "../../../pathfinding.js";
 import { AIHelperComponentArray } from "../../../components/AIHelperComponent.js";
@@ -25,7 +25,7 @@ import { LocalBiome } from "../../../world-generation/terrain-generation-utils.j
 import Layer from "../../../Layer.js";
 import { getBoxTile } from "../../../hitboxes.js";
 import { pathToEntityExists, pathfindTribesman, getFinalPath, continueCurrentPath, AIPathfindingComponentArray } from "../../../components/AIPathfindingComponent.js";
-import { createItem } from "../../../items.js";
+import { createItem, createItemAndEntities } from "../../../items.js";
 import { getTileIndexIncludingEdges, getTileX, getTileY } from "../../../../../shared/src/tiles.js";
 
 // @Cleanup: unused?
@@ -38,7 +38,7 @@ const tribesmanIsElegibleToHarvestEntityType = (tribesman: Entity, entityType: E
          const inventoryComponent = InventoryComponentArray.getComponent(tribesman);
          const hotbar = getInventory(inventoryComponent, InventoryName.hotbar);
 
-         return inventoryHasItemType(hotbar, ItemType.stone_sword);
+         return inventoryHasItemType(hotbar, ItemType.stoneSword);
       }
       // @Temporary
       case EntityType.treePlanted: {
@@ -173,8 +173,8 @@ const tribesmanGetItemPickupTarget = (tribesman: Entity, visibleItemEntities: re
       //    continue;
       // }
 
-      const itemComponent = ItemComponentArray.getComponent(itemEntity);
-      if (itemComponent.item.type !== gatheredItemType || !tribeMemberCanPickUpItem(tribesman, itemComponent.item.type)) {
+      const itemComponent = ItemEntityComponentArray.getComponent(itemEntity);
+      if (itemComponent.itemType !== gatheredItemType || !tribeMemberCanPickUpItem(tribesman, itemComponent.itemType)) {
          continue;
       }
 
@@ -302,7 +302,7 @@ export function workOnGatherPlan(tribesman: Entity, gatherPlan: AIGatherItemPlan
       const numItemsInInventory = countItemType(inventoryComponent, gatheredItemType);
 
       const numToGive = gatherPlan.amount - numItemsInInventory;
-      addItem(tribesman, inventoryComponent, createItem(gatheredItemType, numToGive, "", ""));
+      addItem(tribesman, inventoryComponent, createItemAndEntities(gatheredItemType, numToGive));
       return;
    }
    

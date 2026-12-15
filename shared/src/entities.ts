@@ -27,7 +27,7 @@ export const enum EntityType {
    krumblid,
    fish,
    itemEntity,
-   fleshSwordItemEntity,
+   fleshSword,
    woodenArrow,
    ballistaWoodenBolt,
    ballistaRock,
@@ -87,7 +87,6 @@ export const enum EntityType {
    cogwalker,
    automatonAssembler,
    mithrilAnvil,
-   heldItem,
    moss,
    floorSign,
    desertBushLively,
@@ -123,7 +122,8 @@ export const enum EntityType {
    inguYetuksnoglurblidokowfleaSeekerHead,
    inguYetukLaser,
    rock,
-   branch
+   stick,
+   flintRock
 }
 
 export const EntityTypeString: Record<EntityType, string> = {
@@ -152,7 +152,7 @@ export const EntityTypeString: Record<EntityType, string> = {
    [EntityType.krumblid]: "krumblid",
    [EntityType.fish]: "fish",
    [EntityType.itemEntity]: "Item Entity",
-   [EntityType.fleshSwordItemEntity]: "Flesh Sword Item Entity",
+   [EntityType.fleshSword]: "Flesh Sword Item Entity",
    [EntityType.woodenArrow]: "woodenArrow",
    [EntityType.ballistaWoodenBolt]: "ballistaWoodenBolt",
    [EntityType.ballistaRock]: "ballistaRock",
@@ -212,7 +212,6 @@ export const EntityTypeString: Record<EntityType, string> = {
    [EntityType.cogwalker]: "Cogwalker",
    [EntityType.automatonAssembler]: "Automaton Assembler",
    [EntityType.mithrilAnvil]: "Mithril Anvil",
-   [EntityType.heldItem]: "Held Item",
    [EntityType.moss]: "Moss",
    [EntityType.floorSign]: "Floor Sign",
    [EntityType.desertBushLively]: "Desert Bush Lively",
@@ -248,10 +247,15 @@ export const EntityTypeString: Record<EntityType, string> = {
    [EntityType.inguYetuksnoglurblidokowfleaSeekerHead]: "Ingu-Yetuksnoglurblidokowflea Seeker Head",
    [EntityType.inguYetukLaser]: "Ingu-Yetuk Laser",
    [EntityType.rock]: "Rock",
-   [EntityType.branch]: "Branch",
+   [EntityType.stick]: "Stick",
+   [EntityType.flintRock]: "Flint Rock",
 };
 
 export const NUM_ENTITY_TYPES = Object.keys(EntityTypeString).length;
+
+export function getEntityTypeInternalString(entityType: EntityType): string {
+   return EntityTypeString[entityType].toLowerCase().replace(" ", "-");
+}
 
 export function getEntityTypeFromString(entityTypeString: string): EntityType | null {
    for (let entityType: EntityType = 0; entityType < NUM_ENTITY_TYPES; entityType++) {

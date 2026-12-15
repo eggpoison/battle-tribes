@@ -69,7 +69,8 @@ class PlayerClient {
    public visibleEntities = new Set<Entity>();
    public visibleDirtiedEntities: Entity[] = [];
    public visibleRemovedEntities: Entity[] = [];
-   public visibleDestroyedEntities: number[] = [];
+   public visibleDestroyedEntities: Entity[] = [];
+   public shelvedEntities: Entity[] = [];
 
    public viewedSpawnDistribution = -1;
 

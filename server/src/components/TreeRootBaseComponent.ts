@@ -87,7 +87,7 @@ function onJoin(entity: Entity): void {
       const y = treeRootHitbox.box.posY + offsetY;
 
       const config = createTreeRootSegmentConfig(x, y, offsetDirection + randFloat(-0.1, 0.1), entity);
-      createEntity(config, layer, 0);
+      createEntity(config, layer);
 
       spawnOffsetDirections.push(offsetDirection);
       
@@ -96,15 +96,17 @@ function onJoin(entity: Entity): void {
 }
 
 function preRemove(entity: Entity): void {
-   const transformComponent = TransformComponentArray.getComponent(entity);
-   const treeRootHitbox = transformComponent.hitboxes[0];
+   // @temp
+   
+   // const transformComponent = TransformComponentArray.getComponent(entity);
+   // const treeRootHitbox = transformComponent.hitboxes[0];
 
-   // Respawn the tree root after a while
-   const config = createTreeRootBaseConfig(treeRootHitbox.box.posX, treeRootHitbox.box.posY, randAngle());
-   createEntity(config, getEntityLayer(entity), randInt(60, 90) * Settings.TICK_RATE);
+   // // Respawn the tree root after a while
+   // const config = createTreeRootBaseConfig(treeRootHitbox.box.posX, treeRootHitbox.box.posY, randAngle());
+   // createEntity(config, getEntityLayer(entity), randInt(60, 90) * Settings.TICK_RATE);
 
-   const treeRootBaseComponent = TreeRootBaseComponentArray.getComponent(entity);
-   for (const segment of treeRootBaseComponent.segments) {
-      destroyEntity(segment);
-   }
+   // const treeRootBaseComponent = TreeRootBaseComponentArray.getComponent(entity);
+   // for (const segment of treeRootBaseComponent.segments) {
+   //    destroyEntity(segment);
+   // }
 }

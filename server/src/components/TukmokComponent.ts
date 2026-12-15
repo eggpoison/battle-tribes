@@ -11,7 +11,7 @@ import { AttackingEntitiesComponentArray } from "./AttackingEntitiesComponent.js
 import { ComponentArray } from "./ComponentArray.js";
 import { addHungerEnergy, getEntityFullness } from "./HungerComponent.js";
 import { hitEntityWithoutDamage } from "./HealthComponent.js";
-import { ItemComponentArray } from "./ItemComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { getAvailableCarrySlot, mountCarrySlot, RideableComponentArray } from "./RideableComponent.js";
 import { getRiderTargetPosition, TamingComponentArray } from "./TamingComponent.js";
 import { attachHitbox, detachHitbox, TransformComponent, TransformComponentArray } from "./TransformComponent.js";
@@ -154,8 +154,8 @@ const getTargetLeafItem = (tukmok: Entity, aiHelperComponent: AIHelperComponent)
          continue;
       }
 
-      const itemComponent = ItemComponentArray.getComponent(entity);
-      if (itemComponent.item.type !== ItemType.leaf) {
+      const itemComponent = ItemEntityComponentArray.getComponent(entity);
+      if (itemComponent.itemType !== ItemType.leaf) {
          continue;
       }
 
@@ -558,10 +558,10 @@ function onTick(tukmok: Entity): void {
 
                         const leafPosition = new Point(trunkHeadHitbox.box.posX, trunkHeadHitbox.box.posY).offset(20, trunkHeadHitbox.box.angle);
 
-                        const leafItemConfig = createItemEntityConfig(leafPosition.x, leafPosition.y, randAngle(), createItem(ItemType.leaf, 1, "", ""), null);
+                        const leafItemConfig = createItemEntityConfig(leafPosition.x, leafPosition.y, randAngle(), ItemType.leaf, 1);
                         const leafHitbox = getConfigTransformComponent(leafItemConfig.components).hitboxes[0];
                         leafItemConfig.attachInfo = createEntityConfigAttachInfo(leafHitbox, trunkHeadHitbox, false);
-                        createEntity(leafItemConfig, getEntityLayer(tukmok), 0);
+                        createEntity(leafItemConfig, getEntityLayer(tukmok));
 
                         detachHitbox(trunkHeadHitbox);
                      }

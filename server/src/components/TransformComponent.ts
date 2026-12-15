@@ -340,7 +340,7 @@ export function updateEntityTransform(entity: Entity): void {
    transformComponent.isDirty = false;
 }
 
-export const TransformComponentArray = new ComponentArray<TransformComponent>(ServerComponentType.transform, true, getDataLength, addDataToPacket);
+export const TransformComponentArray = new ComponentArray<TransformComponent>(ServerComponentType.transform, false, getDataLength, addDataToPacket);
 TransformComponentArray.onInitialise = onInitialise;
 TransformComponentArray.onJoin = onJoin;
 TransformComponentArray.onTick = {
@@ -494,21 +494,23 @@ const applyHitboxKinematics = (hitbox: Hitbox, transformComponent: TransformComp
          }
       }
    }
-
-   if (dx !== 0 || dy !== 0 || hitbox.accelX !== 0 || hitbox.accelY !== 0) {
-      transformComponent.isDirty = true;
-   }
    
    hitbox.previousPosX = posX;
    hitbox.previousPosY = posY;
 
    // Verlet integration update:
    // new position = current position + (damped implicit velocity) + acceleration * (dt^2)
-   box.posX += dx + hitbox.accelX * Settings.DT_S * Settings.DT_S;
-   box.posY += dy + hitbox.accelY * Settings.DT_S * Settings.DT_S;
+   const addX = dx + hitbox.accelX * Settings.DT_S * Settings.DT_S;
+   const addY = dy + hitbox.accelY * Settings.DT_S * Settings.DT_S;
+   box.posX += addX;
+   box.posY += addY;
 
    hitbox.accelX = 0;
    hitbox.accelY = 0;
+
+   if (addX !== 0 || addY !== 0) {
+      transformComponent.isDirty = true;
+   }
 }
 
 const dirtifyPathfindingNodes = (entity: Entity, transformComponent: TransformComponent): void => {
@@ -659,14 +661,9 @@ function onTick(entity: Entity): void {
    if (transformComponent.isDirty) {
       cleanEntityTransform(entity, transformComponent);
       registerDirtyEntity(entity);
+   } else {
+      TransformComponentArray.queueComponentDeactivate(entity);
    }
-
-   // @Speed: what if the hitboxes don't change?
-   // @HACK (just for carried entities, so that they get sent to the client too)
-   // @BUG I JUST COMMENTED THIS OUT!!
-   // if (transformComponent.rootHitboxes.length > 0) {
-   //    registerDirtyEntity(entity);
-   // }
 }
 
 function preRemove(entity: Entity): void {

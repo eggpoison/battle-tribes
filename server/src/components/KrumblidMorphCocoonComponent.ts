@@ -62,7 +62,7 @@ function onTick(cocoon: Entity): void {
          tamingComponent.tameTribe = tribe;
       }
       
-      createEntity(okrenConfig, getEntityLayer(cocoon), 0);
+      createEntity(okrenConfig, getEntityLayer(cocoon));
    } else if (stage !== krumblidMorphCocoonComponent.stage) {
       krumblidMorphCocoonComponent.stage = stage;
 

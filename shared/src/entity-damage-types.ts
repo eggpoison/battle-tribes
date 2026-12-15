@@ -123,7 +123,7 @@ const ENTITY_DAMAGE_INFO_RECORD: Record<EntityType, EntityDamageInfo> = {
       effectiveDamageTypes: [],
       stoppedDamageTypes: []
    },
-   [EntityType.fleshSwordItemEntity]: {
+   [EntityType.fleshSword]: {
       effectiveDamageTypes: [],
       stoppedDamageTypes: []
    },
@@ -363,10 +363,6 @@ const ENTITY_DAMAGE_INFO_RECORD: Record<EntityType, EntityDamageInfo> = {
       effectiveDamageTypes: [DamageType.weapon],
       stoppedDamageTypes: []
    },
-   [EntityType.heldItem]: {
-      effectiveDamageTypes: [],
-      stoppedDamageTypes: []
-   },
    [EntityType.moss]: {
       effectiveDamageTypes: [],
       stoppedDamageTypes: []
@@ -507,7 +503,11 @@ const ENTITY_DAMAGE_INFO_RECORD: Record<EntityType, EntityDamageInfo> = {
       effectiveDamageTypes: [DamageType.weapon],
       stoppedDamageTypes: []
    },
-   [EntityType.branch]: {
+   [EntityType.stick]: {
+      effectiveDamageTypes: [DamageType.weapon],
+      stoppedDamageTypes: []
+   },
+   [EntityType.flintRock]: {
       effectiveDamageTypes: [DamageType.weapon],
       stoppedDamageTypes: []
    }
@@ -526,7 +526,7 @@ const getItemDamageTypes = (itemType: ItemType | null): readonly DamageType[] =>
       case "crossbow":
       case "glove":
       case "healing":
-      case "material":
+      case "stackable":
       case "placeable":
       case "shield":
       case "slingshot":

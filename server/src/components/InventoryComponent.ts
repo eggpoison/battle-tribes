@@ -1,11 +1,11 @@
 import { Bytes } from "../../../shared/src/constants.js";
 import { createItemEntityConfig } from "../entities/item-entity.js";
 import { ComponentArray } from "./ComponentArray.js";
-import { createItem } from "../items.js";
-import { ItemComponentArray, itemEntityCanBePickedUp } from "./ItemComponent.js";
+import { createItem, createItemAndEntities } from "../items.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { getRandomPositionInEntity, TransformComponentArray } from "./TransformComponent.js";
 import { addInventoryDataToPacket, getInventoryDataLength } from "../server/packet-sending.js";
-import { createEntity, destroyEntity, getEntityLayer } from "../world.js";
+import { createEntity, destroyEntity, getEntityLayer, unshelveEntity } from "../world.js";
 import { registerDirtyEntity } from "../server/player-clients.js";
 import { ServerComponentType } from "../../../shared/src/components.js";
 import { Entity } from "../../../shared/src/entities.js";
@@ -48,8 +48,9 @@ const dropInventory = (entity: Entity, inventory: Inventory, dropRange: number):
       position.x += spawnOffsetMagnitude * Math.sin(spawnOffsetDirection);
       position.y += spawnOffsetMagnitude * Math.cos(spawnOffsetDirection);
       
-      const config = createItemEntityConfig(position.x, position.y, randAngle(), item, null);
-      createEntity(config, getEntityLayer(entity), 0);
+      // @INCOMPLETE
+      const entity = item.entities[0];
+      unshelveEntity(entity);
    }
 }
 
@@ -124,35 +125,36 @@ export function getItemTypeSlot(inventory: Inventory, itemType: ItemType): numbe
    return null;
 }
 
+// @INCOMPLETE
 /**
  * Attempts to pick up an item and add it to the inventory
  * @param itemEntity The dropped item to attempt to pick up
  * @returns Whether some non-zero amount of the item was picked up or not
  */
-export function pickupItemEntity(pickingUpEntity: Entity, itemEntity: Entity): boolean {
-   if (!itemEntityCanBePickedUp(itemEntity, pickingUpEntity)) return false;
+// export function pickupItemEntity(pickingUpEntity: Entity, itemEntity: Entity): boolean {
+//    if (!itemEntityCanBePickedUp(itemEntity, pickingUpEntity)) return false;
    
-   const inventoryComponent = InventoryComponentArray.getComponent(pickingUpEntity);
-   const itemComponent = ItemComponentArray.getComponent(itemEntity);
+//    const inventoryComponent = InventoryComponentArray.getComponent(pickingUpEntity);
+//    const itemComponent = ItemEntityComponentArray.getComponent(itemEntity);
 
-   for (const inventory of inventoryComponent.accessibleInventories) {
-      const amountPickedUp = addItemToInventory(pickingUpEntity, inventory, itemComponent.item);
-      itemComponent.item.count -= amountPickedUp;
+//    for (const inventory of inventoryComponent.accessibleInventories) {
+//       const amountPickedUp = addItemToInventory(pickingUpEntity, inventory, itemComponent.item);
+//       itemComponent.item.count -= amountPickedUp;
 
-      // When all of the item stack is picked up, don't attempt to add to any other inventories.
-      if (itemComponent.item.count === 0) {
-         break;
-      }
-   }
+//       // When all of the item stack is picked up, don't attempt to add to any other inventories.
+//       if (itemComponent.item.count === 0) {
+//          break;
+//       }
+//    }
 
-   // If all of the item was added, destroy it
-   if (itemComponent.item.count === 0) {
-      destroyEntity(itemEntity);
-      return true;
-   }
+//    // If all of the item was added, destroy it
+//    if (itemComponent.item.count === 0) {
+//       destroyEntity(itemEntity);
+//       return true;
+//    }
 
-   return false;
-}
+//    return false;
+// }
 
 /**
  * Adds as much of an item as possible to any/all available inventories.
@@ -173,7 +175,7 @@ export function addItem(entity: Entity, inventoryComponent: InventoryComponent, 
 }
 
 /**
- * Adds as much of an item as possible to a specific inventory.
+ * Adds as much of an item as possible to a specific inventory. Any excess is destroyed.
  * @returns The number of items added to the inventory
  */
 export function addItemToInventory(entity: Entity, inventory: Inventory, item: Item): number {
@@ -194,6 +196,12 @@ export function addItemToInventory(entity: Entity, inventory: Inventory, item: I
             const maxAddAmount = Math.min(stackSize - currentItem.count, remainingAmountToAdd);
             
             currentItem.count += maxAddAmount;
+            for (let i = 0; i < maxAddAmount; i++) {
+               const entity = item.entities[0];
+               item.entities.splice(0, 1);
+               currentItem.entities.splice(0, 0, entity);
+            }
+
             remainingAmountToAdd -= maxAddAmount;
             amountAdded += maxAddAmount;
             if (maxAddAmount > 0) {
@@ -216,7 +224,16 @@ export function addItemToInventory(entity: Entity, inventory: Inventory, item: I
             addAmount = 1;
          }
 
-         const newItem = createItem(item.type, addAmount, item.nickname, item.namer);
+         const entities: Entity[] = [];
+         for (let i = 0; i < addAmount; i++) {
+            const entity = item.entities[0];
+            item.entities.splice(0, 1);
+            entities.splice(0, 0, entity);
+         }
+
+         const newItem = createItem(item.type, addAmount, entities);
+         newItem.nickname = item.nickname;
+         newItem.namer = item.namer;
          inventory.addItem(newItem, itemSlot);
 
          amountAdded += addAmount;
@@ -269,7 +286,11 @@ export function addItemToSlot(entity: Entity, inventoryComponent: InventoryCompo
       }
    } else {
       amountAdded = amount;
-      inventory.addItem(createItem(item.type, item.count, item.nickname, item.namer), itemSlot);
+      const newItem = createItemAndEntities(item.type, item.count);
+      newItem.nickname = item.nickname;
+      newItem.namer = item.namer;
+
+      inventory.addItem(newItem, itemSlot);
       registerDirtyEntity(entity);
    }
 
@@ -313,6 +334,55 @@ export function consumeItemType(entity: Entity, inventoryComponent: InventoryCom
    }
 }
 
+const getItemSlotRemainingSpace = (itemType: ItemType, item: Item | undefined): number => {
+   if (item === undefined) {
+      return itemIsStackable(itemType) ? (ITEM_INFO_RECORD[itemType] as StackableItemInfo).stackSize : 1;
+   }
+
+   return itemIsStackable(itemType) ? (ITEM_INFO_RECORD[itemType] as StackableItemInfo).stackSize - item.count : 0;
+}
+
+export function transferItem(srcEntity: Entity, srcInventory: Inventory, destEntity: Entity, destInventory: Inventory, srcItemSlot: number, amount?: number): void {
+   const item = srcInventory.itemSlots[srcItemSlot];
+   if (item === undefined) return;
+
+   let remainingTransferAmount = Math.min(amount || item.count, item.count);
+   
+   for (let itemSlot = 1; itemSlot <= destInventory.width * destInventory.height; itemSlot++) {
+      let destItem = destInventory.itemSlots[itemSlot];
+
+      const availableSpace = getItemSlotRemainingSpace(item.type, destItem);
+      if (availableSpace > 0) {
+         const transferAmount = Math.min(availableSpace, remainingTransferAmount);
+         
+         if (destItem === undefined) {
+            destItem = createItem(item.type, 0, []);
+            destInventory.addItem(destItem, itemSlot);
+         }
+         
+         destItem.count += transferAmount;
+         item.count -= transferAmount;
+         remainingTransferAmount -= transferAmount;
+         for (let i = 0; i < transferAmount; i++) {
+            const entity = item.entities[0];
+            item.entities.splice(0, 1);
+            destItem!.entities.splice(0, 0, entity);
+         }
+
+         registerDirtyEntity(srcEntity);
+         registerDirtyEntity(destEntity);
+
+         if (item.count === 0) {
+            srcInventory.removeItem(srcItemSlot);
+         }
+
+         if (remainingTransferAmount === 0) {
+            return;
+         }
+      }
+   }
+}
+
 /**
  * @returns The amount of items consumed
  */
@@ -320,6 +390,8 @@ export function consumeItemFromSlot(entity: Entity, inventory: Inventory, itemSl
    const item = inventory.itemSlots[itemSlot];
    if (item === undefined) return 0;
 
+   for (let i = 0; i < Math.min(amount, item.count); i++) {
+   }
    item.count -= amount;
    registerDirtyEntity(entity);
 
@@ -395,16 +467,14 @@ export function createInventoryComponentTally(inventoryComponent: InventoryCompo
    return tally;
 }
 
-export function hasSpaceForRecipe(inventoryComponent: InventoryComponent, recipe: CraftingRecipe, outputInventoryName: InventoryName): boolean {
-   // Don't craft if there isn't space
-   const outputInventory = getInventory(inventoryComponent, outputInventoryName);
-   for (let itemSlot = 1; itemSlot <= outputInventory.width * outputInventory.height; itemSlot++) {
-      const item = outputInventory.itemSlots[itemSlot];
+export function inventoryHasSpaceForItem(inventory: Inventory, itemType: ItemType, amount: number): boolean {
+   for (let itemSlot = 1; itemSlot <= inventory.width * inventory.height; itemSlot++) {
+      const item = inventory.itemSlots[itemSlot];
       if (item === undefined) {
          return true;
       }
 
-      if (item.type === recipe.product && itemIsStackable(recipe.product) && item.count + recipe.yield <= getItemStackSize(item.type)) {
+      if (item.type === itemType && itemIsStackable(itemType) && item.count + amount <= getItemStackSize(item.type)) {
          return true;
       }
    }
@@ -413,7 +483,8 @@ export function hasSpaceForRecipe(inventoryComponent: InventoryComponent, recipe
 }
 
 export function inventoryComponentCanAffordRecipe(inventoryComponent: InventoryComponent, recipe: CraftingRecipe, outputInventoryName: InventoryName): boolean {
-   if (!hasSpaceForRecipe(inventoryComponent, recipe, outputInventoryName)) {
+   const outputInventory = getInventory(inventoryComponent, outputInventoryName);
+   if (!inventoryHasSpaceForItem(outputInventory, recipe.product, recipe.yield)) {
       return false;
    }
 
@@ -435,7 +506,7 @@ export function craftRecipe(entity: Entity, inventoryComponent: InventoryCompone
 
    // Add product to output inventory
    const outputInventory = getInventory(inventoryComponent, outputInventoryName);
-   addItemToInventory(entity, outputInventory, createItem(recipe.product, recipe.yield, "", ""));
+   addItemToInventory(entity, outputInventory, createItemAndEntities(recipe.product, recipe.yield));
 }
 
 function getDataLength(entity: Entity): number {

@@ -8,11 +8,13 @@ import { TransformComponent, TransformComponentArray } from "./entity-components
 import { getHitboxVelocity, Hitbox } from "./hitboxes";
 import { addTickCallback } from "./tick-callbacks";
 import { playerInstance } from "./player";
-import { InventoryUseComponentArray } from "./entity-components/server-components/InventoryUseComponent";
+import { getLimbByInventoryName, InventoryUseComponentArray } from "./entity-components/server-components/InventoryUseComponent";
 import { createTranslationMatrix, matrixMultiplyInPlace } from "./rendering/matrices";
 import { getMatrixPosition } from "./rendering/render-part-matrices";
 import { playHeadSound } from "./sound";
 import { tickIntervalHasPassed } from "./networking/snapshots";
+import { InventoryName } from "../../../shared/src/items/items";
+import { getEntityRenderObject } from "./world";
 
 // @Cleanup: Standardise all these functions to just take the stuff necessary to create them, then have the places which call them modify the returned particle
 
@@ -2276,8 +2278,12 @@ export function createControlCommandParticles(commandType: AnimalStaffCommandTyp
    }
    
    const inventoryUseComponent = InventoryUseComponentArray.getComponent(playerInstance);
-
-   const activeItemRenderPart = inventoryUseComponent.activeItemRenderParts[0]!;
+   const inventoryName = InventoryName.hotbar; // @Hack
+   const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
+   const heldItemEntity = limb.heldItemEntity;
+   
+   const renderObject = getEntityRenderObject(heldItemEntity);
+   const activeItemRenderPart = renderObject.renderPartsByZIndex[0];
 
    const originMatrix = createTranslationMatrix(14, 14);
    matrixMultiplyInPlace(activeItemRenderPart.modelMatrix, originMatrix);

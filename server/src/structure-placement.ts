@@ -1,7 +1,7 @@
 import { getEntitiesInRange } from "./ai-shared.js";
 import { getHitboxesCollidingEntities } from "./collision-detection.js";
 import { EntityConfig, getConfigTransformComponent } from "./components.js";
-import { ItemComponentArray } from "./components/ItemComponent.js";
+import { ItemEntityComponentArray } from "./components/ItemEntityComponent.js";
 import { TransformComponentArray } from "./components/TransformComponent.js";
 import { createBallistaConfig } from "./entities/structures/ballista.js";
 import { createBarrelConfig } from "./entities/structures/barrel.js";
@@ -216,7 +216,7 @@ const structurePlaceIsValid = (hitboxes: readonly Hitbox[], layer: Layer): boole
          continue;
       }
       
-      if (!ItemComponentArray.hasComponent(entity)) {
+      if (!ItemEntityComponentArray.hasComponent(entity)) {
          return false;
       }
    }

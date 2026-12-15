@@ -24,7 +24,7 @@ export const GuardianSpikyBallComponentArray = registerServerComponentArray(
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
 GuardianSpikyBallComponentArray.populateIntermediateInfo = populateIntermediateInfo;
-GuardianSpikyBallComponentArray.onLoad = onLoad;
+GuardianSpikyBallComponentArray.onJoin = onJoin;
 GuardianSpikyBallComponentArray.onDie = onDie;
 
 function decodeData(): GuardianSpikyBallComponentData {
@@ -53,7 +53,7 @@ function getMaxRenderParts(): number {
    return 1;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    const transformComponent = TransformComponentArray.getComponent(entity);
    const hitbox = transformComponent.hitboxes[0];
    playSoundOnHitbox("guardian-spiky-ball-spawn.mp3", 0.4, 1, entity, hitbox, false);

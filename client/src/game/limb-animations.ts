@@ -156,7 +156,7 @@ export function createMedicineAnimationParticles(entity: Entity, limbIdx: number
 const getCustomItemRenderPartTextureIndex = (entity: Entity, state: CustomItemState): TextureIndex => {
    switch (state) {
       case CustomItemState.usingMedicine: {
-         return CLIENT_ITEM_INFO_RECORD[ItemType.herbal_medicine].entityTextureIndex;
+         return CLIENT_ITEM_INFO_RECORD[ItemType.herbalMedicine].entityTextureIndex;
       }
       case CustomItemState.crafting: {
          const tribesmanComponent = TribesmanAIComponentArray.getComponent(entity);
@@ -181,7 +181,7 @@ const getCustomItemRenderPartOpacity = (entity: Entity, state: CustomItemState):
          }
          assert(lastEatTicks !== undefined);
          
-         const useInfo = ITEM_INFO_RECORD[ItemType.herbal_medicine] as ConsumableItemInfo;
+         const useInfo = ITEM_INFO_RECORD[ItemType.herbalMedicine] as ConsumableItemInfo;
 
          const ticksSpentUsingMedicine = currentSnapshot.tick - lastEatTicks;
          const useProgress = ticksSpentUsingMedicine / secondsToTicks(useInfo.consumeTime);

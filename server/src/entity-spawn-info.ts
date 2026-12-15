@@ -46,6 +46,7 @@ export interface EntitySpawnEvent {
    readonly doStrictCollisionCheck?: boolean;
    readonly createEntity: (x: number, y: number, angle: number, firstEntityConfig: readonly EntityConfig[] | null, layer: Layer) => readonly EntityConfig[] | null;
    readonly customSpawnIsValidFunc?: (spawnInfo: EntitySpawnEvent, spawnOriginX: number, spawnOriginY: number) => boolean;
+   readonly spawnCallback?: (entity: Entity) => void;
 }
 
 // @Incomplete!

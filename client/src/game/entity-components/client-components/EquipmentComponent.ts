@@ -31,19 +31,19 @@ declare module "../component-registry" {
 
 // @Cleanup: copy the file name frmo the client item info thing
 const ARMOUR_TEXTURE_INDEXES_12x12: Record<ArmourItemType, TextureIndex> = {
-   [ItemType.leather_armour]: TextureIndex.armour_leatherArmour12x12,
+   [ItemType.leatherArmour]: TextureIndex.armour_leatherArmour12x12,
    [ItemType.frostArmour]: TextureIndex.armour_frostArmour12x12,
-   [ItemType.meat_suit]: TextureIndex.armour_meatSuit12x12,
-   [ItemType.fishlord_suit]: TextureIndex.armour_fishlordSuit12x12,
-   [ItemType.leaf_suit]: TextureIndex.armour_leafSuit12x12,
+   [ItemType.meatSuit]: TextureIndex.armour_meatSuit12x12,
+   [ItemType.fishlordSuit]: TextureIndex.armour_fishlordSuit12x12,
+   [ItemType.leafSuit]: TextureIndex.armour_leafSuit12x12,
    [ItemType.mithrilArmour]: TextureIndex.armour_mithrilArmour12x12,
    [ItemType.crabplateArmour]: TextureIndex.armour_crabplateArmour12x12,
    [ItemType.winterskinArmour]: TextureIndex.armour_winterskinArmour12x12,
 };
 
 const GLOVES_TEXTURE_INDEX_RECORD: Record<GloveItemType, TextureIndex> = {
-   [ItemType.gathering_gloves]: TextureIndex.gloves_gatheringGloves,
-   [ItemType.gardening_gloves]: TextureIndex.gloves_gardeningGloves
+   [ItemType.gatheringGloves]: TextureIndex.gloves_gatheringGloves,
+   [ItemType.gardeningGloves]: TextureIndex.gloves_gardeningGloves
 };
 
 const getArmourTextureIndex = (entityType: EntityType, tribeType: TribeType, itemType: ArmourItemType): TextureIndex => {
@@ -70,7 +70,7 @@ export const EquipmentComponentArray = registerClientComponentArray(
    ClientComponentType.equipment,
    new ClientComponentArray(true, createComponent, getMaxRenderParts)
 );
-EquipmentComponentArray.onLoad = onLoad;
+EquipmentComponentArray.onJoin = onJoin;
 EquipmentComponentArray.onTick = onTick;
 
 function createComponent(): EquipmentComponent {
@@ -85,7 +85,7 @@ function getMaxRenderParts(): number {
    return 3;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    const equipmentComponent = EquipmentComponentArray.getComponent(entity);
    updateArmourRenderPart(equipmentComponent, entity);
    updateGloveRenderParts(equipmentComponent, entity);

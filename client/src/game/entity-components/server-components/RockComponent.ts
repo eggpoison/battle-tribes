@@ -3,11 +3,14 @@ import ServerComponentArray from "../ServerComponentArray";
 import { EntityRenderObject } from "../../EntityRenderObject";
 import TexturedRenderPart from "../../render-parts/TexturedRenderPart";
 import { EntityComponentData } from "../../world";
-import { getTransformComponentData } from "../component-types";
+import { getEntityServerComponentTypes, getServerComponentData, getTransformComponentData } from "../component-types";
 import { registerServerComponentArray } from "../component-registry";
 import { TextureIndex } from "../../../texture-index";
+import { PacketReader } from "../../../../../shared/src/packets";
 
-export interface RockComponentData {}
+export interface RockComponentData {
+   readonly type: number;
+}
 
 export interface RockComponent {}
 
@@ -21,20 +24,26 @@ export const RockComponentArray = registerServerComponentArray(
 );
 RockComponentArray.populateIntermediateInfo = populateIntermediateInfo;
 
-function decodeData(): RockComponentData {
-   return {};
+function decodeData(reader: PacketReader): RockComponentData {
+   const type = reader.readNumber();
+   return {
+      type: type
+   };
 }
 
 function populateIntermediateInfo(renderObject: EntityRenderObject, entityComponentData: EntityComponentData): void {
    const transformComponentData = getTransformComponentData(entityComponentData.serverComponentData);
    const hitbox = transformComponentData.hitboxes[0];
 
+   const serverComponentTypes = getEntityServerComponentTypes(entityComponentData.entityType);
+   const rockComponentData = getServerComponentData(entityComponentData.serverComponentData, serverComponentTypes, ServerComponentType.rock);
+
    const renderPart = new TexturedRenderPart(
       hitbox,
       0,
       0,
       0, 0,
-      TextureIndex.entities_rock_rock1
+      TextureIndex.entities_rock_rock1 + rockComponentData.type
    );
    renderObject.attachRenderPart(renderPart);
 }

@@ -3,7 +3,7 @@ import { getTileIndexIncludingEdges, TileIndex, tileIsInWorldIncludingEdges, Til
 import { distance } from "../../../shared/src/utils.js";
 import Layer from "../Layer.js";
 import { createGrassStrandConfig } from "../entities/grass-strand.js";
-import { createEntityImmediate, surfaceLayer } from "../world.js";
+import { createEntity, surfaceLayer } from "../world.js";
 
 const enum Vars {
    /** Average number of grass strands per tile in a fully humidified area. */
@@ -79,8 +79,8 @@ const isValidGrassPosition = (layer: Layer, x: number, y: number): boolean => {
 export function generateGrassStrands(): void {
    // @Speed
    // @Incomplete: generate in edges
-   for (let tileX = 0; tileX < Settings.WORLD_SIZE_TILES; tileX++) {
-      for (let tileY = 0; tileY < Settings.WORLD_SIZE_TILES; tileY++) {
+   for (let tileY = 0; tileY < Settings.WORLD_SIZE_TILES; tileY++) {
+      for (let tileX = 0; tileX < Settings.WORLD_SIZE_TILES; tileX++) {
          const tileIndex = getTileIndexIncludingEdges(tileX, tileY);
          const tileType = surfaceLayer.getTileType(tileIndex);
          if (tileType !== TileType.grass && tileType !== TileType.sandyDirt && tileType !== TileType.sandyDirtDark) {
@@ -102,7 +102,8 @@ export function generateGrassStrands(): void {
             // grass tiles which border a water tile?
             if (isValidGrassPosition(surfaceLayer, x, y)) {
                const config = createGrassStrandConfig(x, y, 0, tileType);
-               createEntityImmediate(config, surfaceLayer);
+               // Even though it isn't used for other grasses, this still needs to be done to 
+               createEntity(config, surfaceLayer);
             }
          }
       }

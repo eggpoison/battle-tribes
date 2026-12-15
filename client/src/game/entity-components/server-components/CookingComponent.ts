@@ -31,7 +31,7 @@ export const CookingComponentArray = registerServerComponentArray(
    ServerComponentType.cooking,
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
-CookingComponentArray.onLoad = onLoad;
+CookingComponentArray.onJoin = onJoin;
 CookingComponentArray.onTick = onTick;
 CookingComponentArray.updateFromData = updateFromData;
 
@@ -95,7 +95,7 @@ function getMaxRenderParts(): number {
    return 0;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    const cookingComponent = CookingComponentArray.getComponent(entity);
    updateLight(cookingComponent, entity);
 }

@@ -9,7 +9,7 @@ import { ComponentArray } from "./ComponentArray.js";
 import { InventoryComponentArray, getInventory, consumeItemTypeFromInventory, addItemToInventory } from "./InventoryComponent.js";
 import { getEntityType } from "../world.js";
 import { registerDirtyEntity } from "../server/player-clients.js";
-import { createItem } from "../items.js";
+import { createItemAndEntities } from "../items.js";
 
 export interface HeatingRecipe {
    readonly ingredientType: CookingIngredientItemType;
@@ -23,25 +23,25 @@ export interface HeatingRecipe {
 
 const HEATING_INFO: readonly HeatingRecipe[] = [
    {
-      ingredientType: ItemType.raw_beef,
+      ingredientType: ItemType.rawBeef,
       ingredientAmount: 1,
-      productType: ItemType.cooked_beef,
+      productType: ItemType.cookedBeef,
       productAmount: 1,
       cookTime: 5,
       usableHeatingEntityTypes: [EntityType.campfire, EntityType.furnace]
    },
    {
-      ingredientType: ItemType.meat_suit,
+      ingredientType: ItemType.meatSuit,
       ingredientAmount: 1,
-      productType: ItemType.cooked_beef,
+      productType: ItemType.cookedBeef,
       productAmount: 5,
       cookTime: 5,
       usableHeatingEntityTypes: [EntityType.campfire, EntityType.furnace]
    },
    {
-      ingredientType: ItemType.raw_fish,
+      ingredientType: ItemType.rawFish,
       ingredientAmount: 1,
-      productType: ItemType.cooked_fish,
+      productType: ItemType.cookedFish,
       productAmount: 1,
       cookTime: 5,
       usableHeatingEntityTypes: [EntityType.campfire, EntityType.furnace]
@@ -140,9 +140,9 @@ function onTick(entity: Entity): void {
             // Remove from ingredient inventory and add to output inventory
 
             consumeItemTypeFromInventory(entity, inventoryComponent, InventoryName.ingredientInventory, cookingComponent.currentRecipe.ingredientType, cookingComponent.currentRecipe.ingredientAmount);
-
+            
             const outputInventory = getInventory(inventoryComponent, InventoryName.outputInventory);
-            addItemToInventory(entity, outputInventory, createItem(cookingComponent.currentRecipe.productType, cookingComponent.currentRecipe.productAmount, "", ""));
+            addItemToInventory(entity, outputInventory, createItemAndEntities(cookingComponent.currentRecipe.productType, cookingComponent.currentRecipe.productAmount));
 
             cookingComponent.heatingTimer = 0;
             cookingComponent.currentRecipe = null;

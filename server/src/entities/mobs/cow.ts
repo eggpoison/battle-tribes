@@ -82,7 +82,7 @@ registerEntityTamingSpec(EntityType.cow, {
 });
 
 registerEntityLootOnDeath(EntityType.cow, {
-   itemType: ItemType.raw_beef,
+   itemType: ItemType.rawBeef,
    getAmount: () => randInt(2, 3)
 });
 registerEntityLootOnDeath(EntityType.cow, {

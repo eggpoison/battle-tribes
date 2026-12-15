@@ -116,8 +116,8 @@ export class EntityRenderObject {
          return;
       }
       
-      // Remove from the root array
-      this.renderPartsByZIndex.splice(this.renderPartsByZIndex.indexOf(renderPart), 1);
+      this.renderPartsByZIndex.splice(idx, 1);
+      markDirtyRenderObject(this);
    }
 }
 

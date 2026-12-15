@@ -147,7 +147,7 @@ const removeGrassBlocker = (blocker: GrassBlocker, i: number): void => {
    for (const grassInfo of blocker.destroyedGrasses) {
       const tileType = blocker.layer.getTileTypeAtPosition(grassInfo.position.x, grassInfo.position.y);
       const config = createGrassStrandConfig(grassInfo.position.x, grassInfo.position.y, grassInfo.angle, tileType);
-      createEntity(config, blocker.layer, 0);
+      createEntity(config, blocker.layer);
    }
 }
 

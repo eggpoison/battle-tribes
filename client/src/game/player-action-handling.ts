@@ -19,8 +19,8 @@ import { createCookingComponentData } from "./entity-components/server-component
 import { createFireTorchComponentData } from "./entity-components/server-components/FireTorchComponent";
 import { createFurnaceComponentData } from "./entity-components/server-components/FurnaceComponent";
 import { HealthComponentArray, createHealthComponentData } from "./entity-components/server-components/HealthComponent";
-import { InventoryComponentArray, getInventory, updatePlayerHeldItem, createInventoryComponentData } from "./entity-components/server-components/InventoryComponent";
-import { InventoryUseComponentArray, getLimbByInventoryName, LimbInfo, getLimbConfiguration, getCurrentLimbState, getPlayerLimbHitbox, getHeldItemType } from "./entity-components/server-components/InventoryUseComponent";
+import { InventoryComponentArray, getInventory, createInventoryComponentData } from "./entity-components/server-components/InventoryComponent";
+import { InventoryUseComponentArray, getLimbByInventoryName, updatePlayerHeldItem, LimbInfo, getLimbConfiguration, getCurrentLimbState, getPlayerLimbHitbox } from "./entity-components/server-components/InventoryUseComponent";
 import { createResearchBenchComponentData } from "./entity-components/server-components/ResearchBenchComponent";
 import { createSlurbTorchComponentData } from "./entity-components/server-components/SlurbTorchComponent";
 import { createSpikesComponentData } from "./entity-components/server-components/SpikesComponent";
@@ -44,7 +44,6 @@ import { calculateEntityPlaceInfo } from "./structure-placement";
 import { playerTribe } from "./tribes";
 import { getEntityLayer, getCurrentLayer, EntityComponentData, createEntityCreationInfo } from "./world";
 import { cursorWorldPos, setCameraVelocity } from "./camera";
-import { HeldItemComponentArray } from "./entity-components/server-components/HeldItemComponent";
 import { getEntityServerComponentTypes, getServerComponentData } from "./entity-components/component-types";
 import { getPlayerInputVector, playerIsLightspeed } from "./event-handling";
 import { Hotbar_updateSelectedItemSlot } from "../ui/game/inventories/Hotbar";
@@ -153,22 +152,8 @@ export function getInstancePlayerAction(inventoryName: InventoryName): LimbActio
 }
 
 export function playerIsHoldingPlaceableItem(): boolean {
-   if (playerInstance === null) {
-      return false;
-   }
-
-   const inventoryUseComponent = InventoryUseComponentArray.getComponent(playerInstance);
-
-   // @Garbage!!
-   for (const inventoryName of [InventoryName.hotbar, InventoryName.offhand]) {
-      const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
-      const heldItemType = getHeldItemType(playerInstance, limb);
-      if (heldItemType !== null && ITEM_TYPE_RECORD[heldItemType] === "placeable") {
-         return true;
-      }
-   }
-
-   return false;
+   const selectedItem = getPlayerSelectedItem();
+   return selectedItem !== null && ITEM_TYPE_RECORD[selectedItem.type] === "placeable";
 }
 
 /** Distract blind target. Now, discombobulate. */
@@ -184,12 +169,12 @@ const itemIsResting = (inventoryName: InventoryName): boolean => {
 }
 
 export function cancelAttack(limb: LimbInfo, limbConfiguration: LimbConfiguration): void {
-   const heldItemType = getHeldItemType(playerInstance!, limb);
-   const attackInfo = getItemAttackInfo(heldItemType);
+   const item = getPlayerInventorySelectedItem(limb.inventoryName);
+   const attackInfo = getItemAttackInfo(item?.type || null);
 
    limb.action = LimbAction.returnAttackToRest;
    limb.currentActionElapsedTicks = 0;
-   limb.currentActionDurationTicks = attackInfo.attackTimings.returnTimeTicks * getAttackTimeMultiplier(heldItemType);
+   limb.currentActionDurationTicks = attackInfo.attackTimings.returnTimeTicks * getAttackTimeMultiplier(item?.type || null);
 
    limb.currentActionStartLimbState = limb.currentActionEndLimbState;
    // @Speed: Garbage collection
@@ -235,7 +220,9 @@ export function tickPlayerItems(): void {
       const selectedItemSlot = i === 0 ? hotbarSelectedItemSlot : 1;
       
       const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
-      const heldItemType = getHeldItemType(playerInstance, limb);
+
+      const heldItem = getPlayerInventorySelectedItem(inventoryName);
+      const heldItemType = heldItem?.type || null;
 
       if (limb.currentActionPauseTicksRemaining > 0) {
          limb.currentActionPauseTicksRemaining--;
@@ -316,7 +303,7 @@ export function tickPlayerItems(): void {
       if (limb.action === LimbAction.moveLimbFromQuiver && limb.currentActionElapsedTicks >= limb.currentActionDurationTicks) {
          const startLimbState = getCurrentLimbState(limb);
          // @Hack
-         const itemInfo = ITEM_INFO_RECORD[ItemType.wooden_bow] as BowItemInfo;
+         const itemInfo = ITEM_INFO_RECORD[ItemType.woodenBow] as BowItemInfo;
          
          limb.action = LimbAction.pullBackArrow;
          limb.currentActionElapsedTicks = 0;
@@ -399,8 +386,10 @@ export function tickPlayerItems(): void {
       // @Incomplete: Double-check there isn't a tick immediately after depressing the button where this hasn't registered in the limb yet
       // If blocking but not right clicking, return to rest
       if (limb.action === LimbAction.block && !rightMouseButtonIsPressed) {
-         const heldItemComponent = HeldItemComponentArray.getComponent(limb.heldItemEntity);
-         const hasBlocked = heldItemComponent.hasBlocked;
+         // const heldItemComponent = HeldItemComponentArray.getComponent(limb.heldItemEntity);
+         // const hasBlocked = heldItemComponent.hasBlocked;
+         // @TEMPORARY
+         const hasBlocked = Math.random()<2?false:true;
 
          const initialLimbState = getCurrentLimbState(limb);
 
@@ -539,7 +528,8 @@ const tryToSwing = (inventoryName: InventoryName): boolean => {
    const inventoryUseComponent = InventoryUseComponentArray.getComponent(playerInstance);
 
    const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
-   const heldItemType = getHeldItemType(playerInstance, limb);
+   const item = getPlayerInventorySelectedItem(inventoryName);
+   const heldItemType = item?.type || null;
    const attackInfo = getItemAttackInfo(heldItemType);
 
    // Shield-bash
@@ -660,13 +650,21 @@ export function getPlayerSelectedItem(): Item | null {
 }
 
 /** Gets the selected item slot for an arbitrary inventory */
-export function getPlayerSelectedItemSlot(inventoryName: InventoryName): number | null {
+export function getPlayerInventorySelectedItem(inventoryName: InventoryName): Item | null {
+   if (playerInstance === null) {
+      return null;
+   }
+
+   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance);
+   
    switch (inventoryName) {
       case InventoryName.hotbar: {
-         return hotbarSelectedItemSlot;
+         const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
+         return hotbarInventory.getItem(hotbarSelectedItemSlot);
       }
       case InventoryName.offhand: {
-         return 1;
+         const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
+         return offhandInventory.getItem(1);
       }
       default: {
          return null;
@@ -986,7 +984,8 @@ const onItemStartUse = (itemType: ItemType, itemInventoryName: InventoryName, it
       if (limb.action === LimbAction.none) {
          if (!itemIsResting(itemInventoryName)) {
             const initialLimbState = getCurrentLimbState(limb);
-            const heldItemType = getHeldItemType(playerInstance, limb);
+            const item = getPlayerInventorySelectedItem(itemInventoryName);
+            const heldItemType = item?.type || null;
             
             limb.action = LimbAction.engageBlock;
             limb.currentActionElapsedTicks = 0;
@@ -1158,15 +1157,15 @@ export function playBowFireSound(sourceEntity: Entity, bowItemType: ItemType): v
    const hitbox = transformComponent.hitboxes[0];
 
    switch (bowItemType) {
-      case ItemType.wooden_bow: {
+      case ItemType.woodenBow: {
          playSoundOnHitbox("bow-fire.mp3", 0.4, 1, sourceEntity, hitbox, false);
          break;
       }
-      case ItemType.reinforced_bow: {
+      case ItemType.reinforcedBow: {
          playSoundOnHitbox("reinforced-bow-fire.mp3", 0.2, 1, sourceEntity, hitbox, false);
          break;
       }
-      case ItemType.ice_bow: {
+      case ItemType.iceBow: {
          playSoundOnHitbox("ice-bow-fire.mp3", 0.4, 1, sourceEntity, hitbox, false);
          break;
       }
@@ -1289,8 +1288,8 @@ export function selectItemSlot(itemSlot: number): void {
    if (previousItem !== undefined) {
       onItemDeselect(previousItem.type, false);
    }
-   const newItem = hotbarInventory.itemSlots[itemSlot];
-   if (newItem !== undefined) {
+   const newItem = hotbarInventory.getItem(itemSlot);
+   if (newItem !== null) {
       onItemSelect(newItem.type);
 
       // @Temporary
@@ -1305,24 +1304,7 @@ export function selectItemSlot(itemSlot: number): void {
    hotbarUseInfo.selectedItemSlot = itemSlot;
 
    // Update the held item type
-   updatePlayerHeldItem(InventoryName.hotbar, itemSlot);
-
-   // @Incomplete
-   // @Cleanup: Copy and paste, and shouldn't be here
-   // if (Player.instance !== null) {
-   //    if (definiteGameState.hotbar.itemSlots.hasOwnProperty(latencyGameState.selectedHotbarItemSlot)) {
-   //       Player.instance.rightActiveItem = definiteGameState.hotbar.itemSlots[latencyGameState.selectedHotbarItemSlot];
-   //       // Player.instance.updateBowChargeTexture();
-   //    } else {
-   //       Player.instance.rightActiveItem = null;
-   //    }
-   //    if (definiteGameState.offhandInventory.itemSlots.hasOwnProperty(1)) {
-   //       Player.instance.leftActiveItem = definiteGameState.offhandInventory.itemSlots[1];
-   //    } else {
-   //       Player.instance.leftActiveItem = null;
-   //    }
-   //    // Player.instance!.updateHands();
-   // }
+   updatePlayerHeldItem(InventoryName.hotbar, newItem);
 }
 
 const tickItem = (itemType: ItemType): void => {

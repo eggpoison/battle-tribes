@@ -46,7 +46,7 @@ export const SpikesComponentArray = registerServerComponentArray(
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
 SpikesComponentArray.populateIntermediateInfo = populateIntermediateInfo;
-SpikesComponentArray.onLoad = onLoad;
+SpikesComponentArray.onJoin = onJoin;
 SpikesComponentArray.updateFromData = updateFromData;
 
 export function createSpikesComponentData(): SpikesComponentData {
@@ -129,7 +129,7 @@ function updateLeafRenderParts(spikesComponent: SpikesComponent): void {
    }
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    const spikesComponent = SpikesComponentArray.getComponent(entity);
    updateLeafRenderParts(spikesComponent);
 }

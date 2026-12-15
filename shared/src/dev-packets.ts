@@ -22,7 +22,7 @@ const SUMMON_DATA_RECORD = {
       itemSlots: 0 as Partial<Record<InventoryName, ItemSlots>>
    },
    [ServerComponentType.inventoryUse]: {},
-   [ServerComponentType.item]: {},
+   [ServerComponentType.itemEntity]: {},
    [ServerComponentType.fleshSwordItem]: {},
    [ServerComponentType.pebblum]: {},
    [ServerComponentType.player]: {},
@@ -97,7 +97,6 @@ const SUMMON_DATA_RECORD = {
    [ServerComponentType.automatonAssembler]: {},
    [ServerComponentType.mithrilAnvil]: {},
    [ServerComponentType.rideable]: {},
-   [ServerComponentType.heldItem]: {},
    [ServerComponentType.slingTurretRock]: {},
    [ServerComponentType.taming]: {},
    [ServerComponentType.loot]: {},
@@ -139,7 +138,8 @@ const SUMMON_DATA_RECORD = {
    [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: {},
    [ServerComponentType.inguYetukLaser]: {},
    [ServerComponentType.rock]: {},
-   [ServerComponentType.branch]: {},
+   [ServerComponentType.stick]: {},
+   [ServerComponentType.flintRock]: {},
 } satisfies Record<ServerComponentType, object>;
 
 export type ComponentSummonData<T extends ServerComponentType> = typeof SUMMON_DATA_RECORD[T];

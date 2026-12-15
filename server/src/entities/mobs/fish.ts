@@ -31,7 +31,7 @@ const enum Vars {
 }
 
 registerEntityLootOnDeath(EntityType.fish, {
-   itemType: ItemType.raw_fish,
+   itemType: ItemType.rawFish,
    getAmount: () => 1
 });
 

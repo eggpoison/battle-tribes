@@ -1,4 +1,4 @@
-import { createRectangularBox, HitboxCollisionType, HitboxTag, setBoxPivotType, PivotPointType, boxIsFlipped, BoxFlagBit } from "../../../../shared/src/boxes.js";
+import { createRectangularBox, HitboxCollisionType, HitboxTag, PivotPointType } from "../../../../shared/src/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
 import { EntityType } from "../../../../shared/src/entities.js";
 import { Point } from "../../../../shared/src/utils.js";
@@ -125,8 +125,8 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    const bigArmSegmentHitbox = createHitbox(transformComponent, null, createRectangularBox(x + bigArmSegmentOffset.x, y + bigArmSegmentOffset.y, bigArmSegmentOffset.x, bigArmSegmentOffset.y, Math.PI * 0.3, bigArmSegmentSize.x, bigArmSegmentSize.y), 2 * 2, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(bigArmSegmentHitbox, HitboxTag.okrenBigArmSegment);
    setHitboxFlipX(bigArmSegmentHitbox, sideIsFlipped);
-   bigArmSegmentHitbox.box.pivotX = -2;
-   bigArmSegmentHitbox.box.pivotY = -38;
+   bigArmSegmentHitbox.box.absolutePivotX = -2;
+   bigArmSegmentHitbox.box.absolutePivotY = -38;
    addHitboxToTransformComponent(transformComponent, bigArmSegmentHitbox);
 
    const mediumArmSegmentSize = getOkrenClawMediumArmSegmentSize(size, growthStage);
@@ -144,8 +144,7 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    //    case OkrenAgeStage.ancient:  mediumArmPivotY = -38; break;
    // }
    // mediumArmSegmentHitbox.box.pivot = createAbsolutePivotPoint(0, mediumArmPivotY);
-   mediumArmSegmentHitbox.box.pivotY = -0.5;
-   setBoxPivotType(mediumArmSegmentHitbox.box, PivotPointType.normalised);
+   mediumArmSegmentHitbox.box.normalisedPivotY = -0.5;
    addHitboxToTransformComponent(transformComponent, mediumArmSegmentHitbox);
    
    const slashingArmSegmentSize = getOkrenClawSlashingArmSegmentSize(size, growthStage);
@@ -163,9 +162,8 @@ export function createOkrenClawConfig(x: number, y: number, angle: number, size:
    //    case OkrenAgeStage.ancient:  smallArmPivotPoint = createAbsolutePivotPoint(-4, -40); break;
    // }
    // slashingArmSegmentHitbox.box.pivot = smallArmPivotPoint;
-   slashingArmSegmentHitbox.box.pivotX = -0.1;
-   slashingArmSegmentHitbox.box.pivotY = -0.5;
-   setBoxPivotType(slashingArmSegmentHitbox.box, PivotPointType.normalised);
+   slashingArmSegmentHitbox.box.normalisedPivotX = -0.1;
+   slashingArmSegmentHitbox.box.normalisedPivotY = -0.5;
    addHitboxToTransformComponent(transformComponent, slashingArmSegmentHitbox);
 
    const statusEffectComponent = new StatusEffectComponent(0);

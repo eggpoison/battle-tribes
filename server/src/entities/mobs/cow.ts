@@ -1,5 +1,5 @@
 import { Biome } from "../../../../shared/src/biomes.js";
-import { createRectangularBox, HitboxCollisionType, HitboxTag, createCircularBox, setBoxPivotType, PivotPointType } from "../../../../shared/src/boxes.js";
+import { createRectangularBox, HitboxCollisionType, HitboxTag, createCircularBox } from "../../../../shared/src/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
 import { EntityType, Entity, CowSpecies } from "../../../../shared/src/entities.js";
 import { ItemType } from "../../../../shared/src/items/items.js";
@@ -24,7 +24,6 @@ import { LootComponent, registerEntityLootOnDeath } from "../../components/LootC
 import { applyAcceleration, applyAccelerationFromGround, createHitbox, setHitboxTag, turnHitboxToAngle } from "../../hitboxes.js";
 import { addHitboxAngularTether, tetherHitboxes } from "../../tethers.js";
 import { findAngleAlignment } from "../../ai-shared.js";
-import { DustfleaHibernateAI } from "../../ai/DustfleaHibernateAI.js";
 
 registerEntityTamingSpec(EntityType.cow, {
    maxTamingTier: 3,
@@ -144,8 +143,7 @@ export function createCowConfig(x: number, y: number, angle: number, species: Co
    // @Hack(ish): head initial angle is set to the angle too cuz it's not a direct child
    const headHitbox = createHitbox(transformComponent, null, createCircularBox(x + headOffset.x, y + headOffset.y, headOffset.x, headOffset.y, angle, 30), 0.5, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(headHitbox, HitboxTag.cowHead);
-   headHitbox.box.pivotY = -0.5;
-   setBoxPivotType(headHitbox.box, PivotPointType.normalised);
+   headHitbox.box.normalisedPivotY = -0.5;
    addHitboxToTransformComponent(transformComponent, headHitbox);
 
    tetherHitboxes(headHitbox, bodyHitbox, idealHeadDist, 150, 2);

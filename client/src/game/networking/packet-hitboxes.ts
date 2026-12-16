@@ -18,16 +18,22 @@ const readCircularBoxFromData = (reader: PacketReader): CircularBox => {
    const angle = reader.readNumber();
    const offsetX = reader.readNumber();
    const offsetY = reader.readNumber();
-   const pivotPosX = reader.readNumber();
-   const pivotPosY = reader.readNumber();
+
+   const absolutePivotX = reader.readNumber();
+   const absolutePivotY = reader.readNumber();
+   const normalisedPivotX = reader.readNumber();
+   const normalisedPivotY = reader.readNumber();
+
    const flags = reader.readNumber();
 
    const radius = reader.readNumber();
 
    const box = createCircularBox(x, y, offsetX, offsetY, relativeAngle, radius);
    box.angle = angle;
-   box.pivotX = pivotPosX;
-   box.pivotY = pivotPosY;
+   box.absolutePivotX = absolutePivotX;
+   box.absolutePivotY = absolutePivotY;
+   box.normalisedPivotX = normalisedPivotX;
+   box.normalisedPivotY = normalisedPivotY;
    box.flags = flags;
    return box;
 }
@@ -43,8 +49,12 @@ const readRectangularBoxFromData = (reader: PacketReader): RectangularBox => {
    const angle = reader.readNumber();
    const offsetX = reader.readNumber();
    const offsetY = reader.readNumber();
-   const pivotPosX = reader.readNumber();
-   const pivotPosY = reader.readNumber();
+
+   const absolutePivotX = reader.readNumber();
+   const absolutePivotY = reader.readNumber();
+   const normalisedPivotX = reader.readNumber();
+   const normalisedPivotY = reader.readNumber();
+
    const flags = reader.readNumber();
 
    const width = reader.readNumber();
@@ -52,8 +62,10 @@ const readRectangularBoxFromData = (reader: PacketReader): RectangularBox => {
 
    const box = createRectangularBox(x, y, offsetX, offsetY, relativeAngle, width, height);
    box.angle = angle;
-   box.pivotX = pivotPosX;
-   box.pivotY = pivotPosY;
+   box.absolutePivotX = absolutePivotX;
+   box.absolutePivotY = absolutePivotY;
+   box.normalisedPivotX = normalisedPivotX;
+   box.normalisedPivotY = normalisedPivotY;
    box.flags = flags;
    return box;
 }
@@ -151,8 +163,10 @@ const updateCircularBoxFromData = (box: CircularBox, data: CircularBox): void =>
    box.angle = data.angle;
    box.offsetX = data.offsetX;
    box.offsetY = data.offsetY;
-   box.pivotX = data.pivotX;
-   box.pivotY = data.pivotY;
+   box.absolutePivotX = data.absolutePivotX;
+   box.absolutePivotY = data.absolutePivotY;
+   box.normalisedPivotX = data.normalisedPivotX;
+   box.normalisedPivotY = data.normalisedPivotY;
    box.flags = data.flags;
    box.radius = data.radius;
 }
@@ -164,8 +178,10 @@ const updateRectangularBoxFromData = (box: RectangularBox, data: RectangularBox)
    box.angle = data.angle;
    box.offsetX = data.offsetX;
    box.offsetY = data.offsetY;
-   box.pivotX = data.pivotX;
-   box.pivotY = data.pivotY;
+   box.absolutePivotX = data.absolutePivotX;
+   box.absolutePivotY = data.absolutePivotY;
+   box.normalisedPivotX = data.normalisedPivotX;
+   box.normalisedPivotY = data.normalisedPivotY;
    box.flags = data.flags;
    box.width = data.width;
    box.height = data.height;
@@ -236,7 +252,7 @@ export function updateHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    hitbox.lastUpdateTicks = currentSnapshot.tick;
 }
 
-const entityIsInventoryItem = (entity: Entity, inventory: Inventory): boolean => {
+export function entityIsInventoryItem(entity: Entity, inventory: Inventory): boolean {
    for (const item of inventory.items) {
       for (const itemEntity of item.entities) {
          if (itemEntity === entity) {
@@ -247,7 +263,7 @@ const entityIsInventoryItem = (entity: Entity, inventory: Inventory): boolean =>
    return false;
 }
 
-const entityIsClientInventoryItem = (entity: Entity): boolean => {
+export function entityIsClientInventoryItem(entity: Entity): boolean {
    // Special case: The held item displayed will be controlled client-side.
    
    const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);

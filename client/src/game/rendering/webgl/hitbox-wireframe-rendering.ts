@@ -1,6 +1,6 @@
 import { Entity } from "../../../../../shared/src/entities";
 import { _point, Point, polarVec2, rotatePointAroundOrigin } from "../../../../../shared/src/utils";
-import { Box, boxIsCircular, getRelativePivotPos, HitboxCollisionType } from "../../../../../shared/src/boxes";
+import { Box, boxIsCircular, HitboxCollisionType } from "../../../../../shared/src/boxes";
 import { CollisionGroup, getEntityCollisionGroup } from "../../../../../shared/src/collision-groups";
 import { Bytes } from "../../../../../shared/src/constants";
 import { createWebGLProgram, gl } from "../../webgl";
@@ -274,12 +274,25 @@ export function renderHitboxes(layer: Layer): void {
          
          const box = hitbox.box;
          addBoxVertices(vertices, box, adjustment, r, g, b);
-
-         // note: position is already pivoted so we don't have to add the rotated relative pivot
-         const unrotatedRelativePivotPos = getRelativePivotPos(box, box.angle);
-         const pivotPointX = box.posX + unrotatedRelativePivotPos.x;
-         const pivotPointY = box.posY + unrotatedRelativePivotPos.y;
-         addRectVertices(vertices, pivotPointX, pivotPointY, 4, 4, 0, 0, 0, 1);
+         
+         // @Copynpaste from shared
+         let width: number;
+         let height: number;
+         if (boxIsCircular(box)) {
+            width = box.radius * 2;
+            height = box.radius * 2;
+         } else {
+            width = box.width;
+            height = box.height;
+         }
+         
+         const pivotX = box.absolutePivotX + box.normalisedPivotX * width;
+         const pivotY = box.absolutePivotY + box.normalisedPivotY * height;
+               
+         rotatePointAroundOrigin(pivotX, pivotY, hitbox.parent?.box.angle ?? 0)
+         const pivotPosX = box.posX + _point.x;
+         const pivotPosY = box.posY + _point.y;
+         addRectVertices(vertices, pivotPosX, pivotPosY, 4, 4, 0, 0, 0, 1);
       }
    }
 

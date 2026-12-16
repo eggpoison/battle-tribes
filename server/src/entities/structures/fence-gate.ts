@@ -9,7 +9,7 @@ import { FenceGateComponent } from "../../components/FenceGateComponent.js";
 import { VirtualStructure } from "../../tribesman-ai/building-plans/TribeBuildingLayer.js";
 import { createHitbox, Hitbox, setHitboxIsNonGrassBlocking, setHitboxIsStatic, setHitboxTag } from "../../hitboxes.js";
 import { StructureConnection } from "../../structure-placement.js";
-import { createRectangularBox, HitboxCollisionType, HitboxTag, setBoxPivotType, PivotPointType } from "../../../../shared/src/boxes.js";
+import { createRectangularBox, HitboxCollisionType, HitboxTag } from "../../../../shared/src/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
 import { EntityType } from "../../../../shared/src/entities.js";
 import { StatusEffect } from "../../../../shared/src/status-effects.js";
@@ -39,9 +39,8 @@ export function createFenceGateConfig(x: number, y: number, angle: number, tribe
    setHitboxTag(hitbox, HitboxTag.fenceGateDoor);
    setHitboxIsStatic(hitbox);
    setHitboxIsNonGrassBlocking(hitbox);
-   hitbox.box.pivotX = -0.5;
-   hitbox.box.pivotY = 0.5;
-   setBoxPivotType(hitbox.box, PivotPointType.normalised);
+   hitbox.box.normalisedPivotX = -0.5;
+   hitbox.box.normalisedPivotY = 0.5;
    addHitboxToTransformComponent(transformComponent, hitbox);
 
    const healthComponent = new HealthComponent(5);

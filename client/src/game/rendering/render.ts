@@ -286,7 +286,6 @@ export function renderGame(clientInterp: number, serverInterp: number): void {
    // Must be done before the render part matrices so that the player is up-to-date
    updatePlayerDirection();
 
-   console.log("RENDERRRRR")
    updateRenderPartMatrices(clientInterp, serverInterp);
 
    refreshCameraPosition();

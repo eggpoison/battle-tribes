@@ -18,7 +18,7 @@ import ServerComponentArray from "../ServerComponentArray";
 import { Light } from "../../lights";
 import { getHumanoidRadius } from "./TribesmanComponent";
 import { playerInstance } from "../../player";
-import { getHitboxVelocity, Hitbox } from "../../hitboxes";
+import { getHitboxVelocity, Hitbox, setHitboxRelativeAngle } from "../../hitboxes";
 import { tickIntervalHasPassed } from "../../networking/snapshots";
 import { tickPlayerItems } from "../../player-action-handling";
 import { playSoundOnHitbox } from "../../sound";
@@ -108,7 +108,7 @@ const HAND_RESTING_ROTATION = 0;
 const ITEM_RESTING_ROTATION = 0;
 
 const BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_woodenBow,
+   TextureIndex.entities_itemEntity_woodenBow,
    TextureIndex.miscellaneous_bowChargeStates_woodenBowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_woodenBowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_woodenBowCharge3,
@@ -117,7 +117,7 @@ const BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
 ];
 
 const REINFORCED_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_reinforcedBow,
+   TextureIndex.entities_itemEntity_reinforcedBow,
    TextureIndex.miscellaneous_bowChargeStates_reinforcedBowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_reinforcedBowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_reinforcedBowCharge3,
@@ -126,7 +126,7 @@ const REINFORCED_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
 ];
 
 const ICE_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_iceBow,
+   TextureIndex.entities_itemEntity_iceBow,
    TextureIndex.miscellaneous_bowChargeStates_iceBowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_iceBowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_iceBowCharge3,
@@ -135,7 +135,7 @@ const ICE_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
 ];
 
 const CROSSBOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_crossbow,
+   TextureIndex.entities_itemEntity_crossbow,
    TextureIndex.miscellaneous_bowChargeStates_crossbowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_crossbowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_crossbowCharge3,
@@ -343,9 +343,14 @@ export function updatePlayerHeldItem(inventoryName: InventoryName, newHeldItem: 
          const itemHitbox = itemTransformComponent.hitboxes[0];
          attachHitboxRaw(itemHitbox, getPlayerLimbHitbox(limb));
 
-         const o = getEntityRenderObject(newHeldItemEntity);
-         addRenderPartTag(o.renderPartsByZIndex[0], "Bat");
-         
+         itemHitbox.box.offsetX = 0;
+         itemHitbox.box.offsetY = 0;
+         // itemHitbox.box.absolutePivotX = 8;
+         // itemHitbox.box.absolutePivotY = 12;
+         itemHitbox.box.normalisedPivotX = -0.5;
+         itemHitbox.box.normalisedPivotY = -0.5;
+         setHitboxRelativeAngle(itemHitbox, -0.3 + 0.3);
+
          limb.heldItemEntity = newHeldItemEntity;
       }
    }

@@ -730,7 +730,7 @@ function onTick(entity: Entity): void {
       if ((armour.type === ItemType.frostArmour || armour.type === ItemType.winterskinArmour) && tile.type === TileType.snow) {
          transformComponent.ignoredTileSpeedMultipliers = TUNDRA_IGNORED_TILE_MOVE_SPEEDS;
       // If fishlord suit is equipped, move at normal speed on snow tiles
-      } else if (armour.type === ItemType.fishlord_suit && tile.type === TileType.water) {
+      } else if (armour.type === ItemType.fishlordSuit && tile.type === TileType.water) {
          transformComponent.ignoredTileSpeedMultipliers = FISH_SUIT_IGNORED_TILE_MOVE_SPEEDS;
       }
    }
@@ -837,7 +837,7 @@ function onHit(entity: Entity, hitbox: Hitbox, hitPosition: Point): void {
    const inventoryComponent = InventoryComponentArray.getComponent(entity);
    const armourInventory = getInventory(inventoryComponent, InventoryName.armourSlot)!;
    const armour = armourInventory.itemSlots[1];
-   if (armour !== undefined && armour.type === ItemType.leaf_suit) {
+   if (armour !== undefined && armour.type === ItemType.leafSuit) {
       for (let i = 0; i < 3; i++) {
          const moveDirection = randAngle();
 

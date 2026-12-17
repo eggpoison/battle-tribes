@@ -58,7 +58,7 @@ function preRemove(spit: Entity): void {
       const spitHitbox = transformComponent.hitboxes[0];
 
       const config = createSpitPoisonAreaConfig(spitHitbox.box.posX, spitHitbox.box.posY, randAngle());
-      createEntity(config, getEntityLayer(spit), 0);
+      createEntity(config, getEntityLayer(spit));
    }
 }
 

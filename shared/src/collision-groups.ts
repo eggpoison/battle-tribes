@@ -75,7 +75,7 @@ const ENTITY_COLLISION_GROUP_RECORD: Record<EntityType, CollisionGroup> = {
    [EntityType.krumblid]: CollisionGroup.default,
    [EntityType.fish]: CollisionGroup.default,
    [EntityType.itemEntity]: CollisionGroup.default,
-   [EntityType.fleshSwordItemEntity]: CollisionGroup.default,
+   [EntityType.fleshSword]: CollisionGroup.default,
    [EntityType.woodenArrow]: CollisionGroup.default,
    [EntityType.ballistaWoodenBolt]: CollisionGroup.default,
    [EntityType.ballistaRock]: CollisionGroup.default,
@@ -135,7 +135,6 @@ const ENTITY_COLLISION_GROUP_RECORD: Record<EntityType, CollisionGroup> = {
    [EntityType.cogwalker]: CollisionGroup.default,
    [EntityType.automatonAssembler]: CollisionGroup.boring,
    [EntityType.mithrilAnvil]: CollisionGroup.boring,
-   [EntityType.heldItem]: CollisionGroup.default,
    [EntityType.moss]: CollisionGroup.decoration,
    [EntityType.floorSign]: CollisionGroup.boring,
    [EntityType.desertBushLively]: CollisionGroup.boring,
@@ -170,8 +169,9 @@ const ENTITY_COLLISION_GROUP_RECORD: Record<EntityType, CollisionGroup> = {
    [EntityType.inguYetuksnoglurblidokowflea]: CollisionGroup.default,
    [EntityType.inguYetuksnoglurblidokowfleaSeekerHead]: CollisionGroup.default,
    [EntityType.inguYetukLaser]: CollisionGroup.default,
-   [EntityType.rock]: CollisionGroup.default,
-   [EntityType.branch]: CollisionGroup.default,
+   [EntityType.rock]: CollisionGroup.boring,
+   [EntityType.stick]: CollisionGroup.boring,
+   [EntityType.flintRock]: CollisionGroup.boring,
 };
 
 export function getEntityCollisionGroup(entityType: EntityType): CollisionGroup {

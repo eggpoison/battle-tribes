@@ -5,9 +5,10 @@ import { Hitbox } from "./hitboxes.js";
 import { getBoxCollisionResult, Box, calculateBoxBounds, _bounds } from "../../shared/src/boxes.js";
 import { CollisionGroup, collisionGroupsCanCollide } from "../../shared/src/collision-groups.js";
 import { CollisionResult } from "../../shared/src/collision.js";
-import { Entity } from "../../shared/src/entities.js";
+import { Entity, EntityType } from "../../shared/src/entities.js";
 import { Settings } from "../../shared/src/settings.js";
 import { collisionBitsAreCompatible } from "../../shared/src/hitbox-collision.js";
+import { getEntityType } from "./world.js";
 
 export const enum CollisionVars {
    NO_COLLISION = 0xFFFF

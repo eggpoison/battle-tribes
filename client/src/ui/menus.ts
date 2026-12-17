@@ -1,10 +1,9 @@
 import { Entity, LimbAction } from "../../../shared/src/entities";
 import { InventoryName, Item, ITEM_TYPE_RECORD } from "../../../shared/src/items/items";
 import { assert } from "../../../shared/src/utils";
-import { updatePlayerHeldItem } from "../game/entity-components/server-components/InventoryComponent";
-import { LimbInfo, InventoryUseComponentArray, inventoryUseComponentHasLimbInfo, getLimbByInventoryName } from "../game/entity-components/server-components/InventoryUseComponent";
+import { LimbInfo, InventoryUseComponentArray, inventoryUseComponentHasLimbInfo, getLimbByInventoryName, updatePlayerHeldItem } from "../game/entity-components/server-components/InventoryUseComponent";
 import { playerInstance } from "../game/player";
-import { getPlayerSelectedItemSlot, onItemDeselect, onItemSelect } from "../game/player-action-handling";
+import { getPlayerInventorySelectedItem, onItemDeselect, onItemSelect } from "../game/player-action-handling";
 import { createAnimalStaffOptions, destroyAnimalStaffOptions } from "./game/AnimalStaffOptions";
 import { createItemsTab, destroyItemsTab } from "./game/dev/tabs/ItemsTab";
 import { createHeldItemElem, destroyHeldItemElem } from "./game/HeldItem";
@@ -127,16 +126,16 @@ const MENU_RECORD = {
       isCloseable: false,
       isAutoClosing: false,
       onItemAdd: (itemSlot: number, item: Item, inventoryName: InventoryName): void => {// @INCOMPLETE
-         if (itemSlot === getPlayerSelectedItemSlot(inventoryName)) {
+         if (item === getPlayerInventorySelectedItem(inventoryName)) {
             onItemSelect(item.type);
-            updatePlayerHeldItem(inventoryName, itemSlot);
+            updatePlayerHeldItem(inventoryName, item);
             
             validatePlayerAction(inventoryName, item);
          }
       },
       onItemRemove: (itemSlot: number, item: Item, inventoryName: InventoryName): void => {// @INCOMPLETE
-         if (itemSlot === getPlayerSelectedItemSlot(inventoryName)) {
-            updatePlayerHeldItem(inventoryName, itemSlot);
+         if (item === getPlayerInventorySelectedItem(inventoryName)) {
+            updatePlayerHeldItem(inventoryName, item);
             onItemDeselect(item.type, inventoryName === InventoryName.offhand);
             
             validatePlayerAction(inventoryName, null);

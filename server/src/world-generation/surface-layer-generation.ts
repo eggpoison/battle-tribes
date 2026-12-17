@@ -52,7 +52,9 @@ import { createKrumblidConfig } from "../entities/mobs/krumblid.js";
 import { createOkrenConfig } from "../entities/desert/okren.js";
 import { getEntityComponentTypes } from "../entity-component-types.js";
 import { createRockConfig } from "../entities/plains/rock.js";
-import { createBranchConfig } from "../entities/plains/branch.js";
+import { createStickConfig } from "../entities/plains/stick.js";
+import { forceMaxGrowIceSpike } from "../components/IceSpikesComponent.js";
+import { createFlintRockConfig } from "../entities/plains/flint-rock.js";
 
 const enum Vars {
    TRIBESMAN_SPAWN_EXCLUSION_RANGE = 1200
@@ -545,7 +547,7 @@ export function generateSurfaceTerrain(depth: number): Layer {
       biome: Biome.grasslands,
       tileTypes: [TileType.grass],
       onlySpawnsInNight: false,
-      minSpawnDistance: 75,
+      minSpawnDistance: 0,
       spawnDistribution: createRawSpawnDistribution(8, 0.02),
       balanceSpawnDistribution: true,
       doStrictTileTypeCheck: false,
@@ -554,18 +556,33 @@ export function generateSurfaceTerrain(depth: number): Layer {
       }
    });
    registerNewSpawnInfo({
-      entityTypes: [EntityType.branch],
+      entityTypes: [EntityType.stick],
       layer: surfaceLayer,
       spawnRate: 0.013,
       biome: Biome.grasslands,
       tileTypes: [TileType.grass],
       onlySpawnsInNight: false,
-      minSpawnDistance: 75,
+      minSpawnDistance: 0,
       spawnDistribution: createRawSpawnDistribution(8, 0.02),
       balanceSpawnDistribution: true,
       doStrictTileTypeCheck: false,
       createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
-         return [createBranchConfig(x, y, angle)];
+         return [createStickConfig(x, y, angle)];
+      }
+   });
+   registerNewSpawnInfo({
+      entityTypes: [EntityType.flintRock],
+      layer: surfaceLayer,
+      spawnRate: 0.013,
+      biome: Biome.grasslands,
+      tileTypes: [TileType.grass],
+      onlySpawnsInNight: false,
+      minSpawnDistance: 0,
+      spawnDistribution: createRawSpawnDistribution(8, 0.01),
+      balanceSpawnDistribution: true,
+      doStrictTileTypeCheck: false,
+      createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
+         return [createFlintRockConfig(x, y, angle)];
       }
    });
    // @TEMPORARY cuz they're messing up my shot!!!!
@@ -673,7 +690,8 @@ export function generateSurfaceTerrain(depth: number): Layer {
       doStrictTileTypeCheck: false,
       createEntity: (x: number, y: number, angle: number): readonly EntityConfig[] | null => {
          return [createIceSpikesConfig(x, y, angle, 0)];
-      }
+      },
+      spawnCallback: forceMaxGrowIceSpike
    });
    registerNewSpawnInfo({
       entityTypes: [EntityType.tundraRock],

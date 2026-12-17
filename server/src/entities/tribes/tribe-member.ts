@@ -20,7 +20,7 @@ import { createEntity, destroyEntity, getEntityLayer, getEntityType, getGameTick
 import { awardTitle, hasTitle, TribesmanComponentArray } from "../../components/TribesmanComponent.js";
 import { calculateEntityPlaceInfo, createStructureConfig } from "../../structure-placement.js";
 import { getHitboxVelocity, addHitboxVelocity } from "../../hitboxes.js";
-import { createItem } from "../../items.js";
+import { createItem, createItemAndEntities } from "../../items.js";
 import { copyLimbState } from "../../../../shared/src/attack-patterns.js";
 import { BlueprintType, BuildingMaterial, MATERIAL_TO_ITEM_MAP } from "../../../../shared/src/components.js";
 import { Entity, EntityType, LimbAction } from "../../../../shared/src/entities.js";
@@ -281,7 +281,7 @@ export function useItem(tribeMember: Entity, item: Item, inventoryName: Inventor
             } else {
                entityConfig = createStructureConfig(tribeComponent.tribe, placeInfo.entityType, placeInfo.position.x, placeInfo.position.y, placeInfo.angle, placeInfo.connections);
             }
-            createEntity(entityConfig, getEntityLayer(tribeMember), 0);
+            createEntity(entityConfig, getEntityLayer(tribeMember));
 
             const inventory = getInventory(inventoryComponent, InventoryName.hotbar);
             consumeItemFromSlot(tribeMember, inventory, itemSlot, 1);
@@ -322,12 +322,12 @@ export function useItem(tribeMember: Entity, item: Item, inventoryName: Inventor
 
          let arrowConfig: EntityConfig;
          switch (item.type) {
-            case ItemType.wooden_bow:
-            case ItemType.reinforced_bow: {
+            case ItemType.woodenBow:
+            case ItemType.reinforcedBow: {
                arrowConfig = createWoodenArrowConfig(spawnX, spawnY, angle, tribeComponent.tribe, tribeMember);
                break;
             }
-            case ItemType.ice_bow: {
+            case ItemType.iceBow: {
                arrowConfig = createIceArrowConfig(spawnX, spawnY, angle, tribeComponent.tribe, tribeMember);
                break;
             }
@@ -344,7 +344,7 @@ export function useItem(tribeMember: Entity, item: Item, inventoryName: Inventor
          arrowVel.add(polarVec2(itemInfo.projectileSpeed, angle));
          addHitboxVelocity(arrowHitbox, arrowVel.x, arrowVel.y);
          
-         createEntity(arrowConfig, getEntityLayer(tribeMember), 0);
+         createEntity(arrowConfig, getEntityLayer(tribeMember));
 
          const holdingLimb = inventoryUseComponent.getLimbInfo(InventoryName.hotbar);
          const startHoldingLimbState = getCurrentLimbState(holdingLimb);
@@ -405,7 +405,7 @@ export function useItem(tribeMember: Entity, item: Item, inventoryName: Inventor
          const arrowHitbox = getConfigTransformComponent(config.components).hitboxes[0];
          addHitboxVelocity(arrowHitbox, itemInfo.projectileSpeed * Math.sin(tribeMemberHitbox.box.angle), itemInfo.projectileSpeed * Math.cos(tribeMemberHitbox.box.angle));
 
-         createEntity(config, getEntityLayer(tribeMember), 0);
+         createEntity(config, getEntityLayer(tribeMember));
 
          delete useInfo.crossbowLoadProgressRecord[itemSlot];
          
@@ -441,7 +441,7 @@ export function useItem(tribeMember: Entity, item: Item, inventoryName: Inventor
          spearVel.add(polarVec2(velocityMagnitude, tribeMemberHitbox.box.angle));
          addHitboxVelocity(spearProjectileHitbox, spearVel.x, spearVel.y);
 
-         createEntity(config, getEntityLayer(tribeMember), 0);
+         createEntity(config, getEntityLayer(tribeMember));
 
          consumeItemFromSlot(tribeMember, inventory, itemSlot, 1);
 
@@ -480,7 +480,7 @@ export function useItem(tribeMember: Entity, item: Item, inventoryName: Inventor
          vel.add(polarVec2(velocityMagnitude, tribeMemberHitbox.box.angle));
          addHitboxVelocity(battleaxeProjectileHitbox, vel.x, vel.y);
 
-         createEntity(config, getEntityLayer(tribeMember), 0);
+         createEntity(config, getEntityLayer(tribeMember));
 
          useInfo.lastBattleaxeChargeTicks = getGameTicks();
          useInfo.thrownBattleaxeItemID = item.id;
@@ -623,7 +623,7 @@ export function placeBlueprint(tribeMember: Entity, structure: Entity, blueprint
          const tribeComponent = TribeComponentArray.getComponent(tribeMember);
 
          const config = createBlueprintEntityConfig(posX, posY, dynamicRotation, tribeComponent.tribe, blueprintType, 0, null, []);
-         createEntity(config, getEntityLayer(tribeMember), 0);
+         createEntity(config, getEntityLayer(tribeMember));
          
          destroyEntity(structure);
          break;
@@ -648,7 +648,7 @@ export function placeBlueprint(tribeMember: Entity, structure: Entity, blueprint
          const tribeComponent = TribeComponentArray.getComponent(tribeMember);
 
          const config = createBlueprintEntityConfig(structureHitbox.box.posX, structureHitbox.box.posY, structureHitbox.box.angle, tribeComponent.tribe, blueprintType, 0, null, []);
-         createEntity(config, getEntityLayer(tribeMember), 0);
+         createEntity(config, getEntityLayer(tribeMember));
          
          consumeItemType(tribeMember, inventoryComponent, upgradeMaterialItemType, 5);
 
@@ -669,7 +669,7 @@ export function placeBlueprint(tribeMember: Entity, structure: Entity, blueprint
          const tribeComponent = TribeComponentArray.getComponent(tribeMember);
 
          const config = createBlueprintEntityConfig(structureHitbox.box.posX, structureHitbox.box.posY, structureHitbox.box.angle, tribeComponent.tribe, blueprintType, structure, null, []);
-         createEntity(config, getEntityLayer(tribeMember), 0);
+         createEntity(config, getEntityLayer(tribeMember));
 
          consumeItemType(tribeMember, inventoryComponent, ItemType.rock, 25);
          consumeItemType(tribeMember, inventoryComponent, ItemType.wood, 15);
@@ -696,7 +696,7 @@ export function placeBlueprint(tribeMember: Entity, structure: Entity, blueprint
          const tribeComponent = TribeComponentArray.getComponent(tribeMember);
 
          const config = createBlueprintEntityConfig(structureHitbox.box.posX, structureHitbox.box.posY, rotation, tribeComponent.tribe, blueprintType, 0, null, structureComponent.connections);
-         createEntity(config, getEntityLayer(tribeMember), 0);
+         createEntity(config, getEntityLayer(tribeMember));
 
          consumeItemType(tribeMember, inventoryComponent, ItemType.wood, 5);
 
@@ -732,8 +732,14 @@ export function throwItem(tribesman: Entity, inventoryName: InventoryName, itemS
    const dropPositionX = tribesmanHitbox.box.posX + Vars.ITEM_THROW_OFFSET * Math.sin(throwDirection);
    const dropPositionY = tribesmanHitbox.box.posY + Vars.ITEM_THROW_OFFSET * Math.cos(throwDirection);
 
+   // @INCOMPLETE!!
+   
    // Create the item entity
-   const config = createItemEntityConfig(dropPositionX, dropPositionY, randAngle(), createItem(item.type, amountRemoved, item.nickname, item.namer), tribesman);
+   const newItem = createItemAndEntities(item.type, amountRemoved);
+   newItem.nickname = item.nickname;
+   newItem.namer = item.namer;
+   // @BUG
+   const config = createItemEntityConfig(dropPositionX, dropPositionY, randAngle(), item.type, amountRemoved);
 
    // Throw the dropped item away from the player
    const tribesmanVelocity = getHitboxVelocity(tribesmanHitbox);
@@ -743,7 +749,7 @@ export function throwItem(tribesman: Entity, inventoryName: InventoryName, itemS
    vel.add(polarVec2(Vars.ITEM_THROW_FORCE, throwDirection));
    addHitboxVelocity(itemHitbox, vel.x, vel.y);
 
-   createEntity(config, getEntityLayer(tribesman), 0);
+   createEntity(config, getEntityLayer(tribesman));
 
    if (TribesmanAIComponentArray.hasComponent(tribesman)) {
       const tribesmanComponent = TribesmanAIComponentArray.getComponent(tribesman);

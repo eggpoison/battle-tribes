@@ -84,7 +84,7 @@ function onTick(inguYetu: Entity): void {
       if (getHitboxTag(hitbox) === HitboxTag.yetukDustfleaDispensionPort) {
          if (Math.random() < 1 * Settings.DT_S) {
             const config = createDustfleaConfig(hitbox.box.posX, hitbox.box.posY, randAngle());
-            createEntity(config, getEntityLayer(inguYetu), 0);
+            createEntity(config, getEntityLayer(inguYetu));
          }
       }
    }

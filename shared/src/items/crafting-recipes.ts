@@ -33,7 +33,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       aiCraftTimeTicks: Vars.SLOW_CRAFT_TIME
    },
    {
-      product: ItemType.wooden_sword,
+      product: ItemType.woodenSword,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 15
@@ -41,7 +41,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME
    },
    {
-      product: ItemType.wooden_pickaxe,
+      product: ItemType.woodenPickaxe,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 10
@@ -49,7 +49,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME
    },
    {
-      product: ItemType.wooden_axe,
+      product: ItemType.woodenAxe,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 10
@@ -57,7 +57,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME
    },
    {
-      product: ItemType.wooden_hammer,
+      product: ItemType.woodenHammer,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 10
@@ -65,7 +65,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME
    },
    {
-      product: ItemType.stone_sword,
+      product: ItemType.stoneSword,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 5,
@@ -75,7 +75,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.stone_pickaxe,
+      product: ItemType.stonePickaxe,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 5,
@@ -85,7 +85,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.stone_axe,
+      product: ItemType.stoneAxe,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 5,
@@ -95,7 +95,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.stone_hammer,
+      product: ItemType.stoneHammer,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 5,
@@ -105,7 +105,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.leather_backpack,
+      product: ItemType.leatherBackpack,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.leather]: 5
@@ -114,10 +114,10 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.flesh_sword,
+      product: ItemType.fleshSword,
       yield: 1,
       ingredients: createTallyFromRecord({
-         [ItemType.raw_beef]: 10,
+         [ItemType.rawBeef]: 10,
          [ItemType.slimeball]: 10,
          [ItemType.eyeball]: 1
       }),
@@ -125,7 +125,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.slime
    },
    {
-      product: ItemType.tribe_totem,
+      product: ItemType.tribeTotem,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 40
@@ -134,7 +134,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.worker_hut,
+      product: ItemType.workerHut,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 20,
@@ -179,7 +179,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME
    },
    {
-      product: ItemType.wooden_bow,
+      product: ItemType.woodenBow,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 20
@@ -197,7 +197,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.stonecarvingTable
    },
    {
-      product: ItemType.reinforced_bow,
+      product: ItemType.reinforcedBow,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 40,
@@ -207,7 +207,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.stonecarvingTable
    },
    {
-      product: ItemType.ice_bow,
+      product: ItemType.iceBow,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.frostcicle]: 20
@@ -216,21 +216,21 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.frostshaper
    },
    {
-      product: ItemType.meat_suit,
+      product: ItemType.meatSuit,
       yield: 1,
       ingredients: createTallyFromRecord({
-         [ItemType.raw_beef]: 15,
-         [ItemType.cactus_spine]: 10
+         [ItemType.rawBeef]: 15,
+         [ItemType.cactusSpine]: 10
       }),
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME,
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.fishlord_suit,
+      product: ItemType.fishlordSuit,
       yield: 1,
       ingredients: createTallyFromRecord({
-         [ItemType.raw_fish]: 64,
-         [ItemType.cactus_spine]: 1
+         [ItemType.rawFish]: 64,
+         [ItemType.cactusSpine]: 1
       }),
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME,
       craftingStation: EntityType.workbench
@@ -262,7 +262,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.research_bench,
+      product: ItemType.researchBench,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 30,
@@ -273,17 +273,17 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.stone_battleaxe,
+      product: ItemType.stoneBattleaxe,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 15,
-         [ItemType.living_rock]: 25
+         [ItemType.livingRock]: 25
       }),
       aiCraftTimeTicks: Vars.NORMAL_CRAFT_TIME,
       craftingStation: EntityType.stonecarvingTable
    },
    {
-      product: ItemType.wooden_spikes,
+      product: ItemType.woodenSpikes,
       yield: 3,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 10
@@ -292,10 +292,10 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.punji_sticks,
+      product: ItemType.punjiSticks,
       yield: 1,
       ingredients: createTallyFromRecord({
-         [ItemType.wooden_spikes]: 1,
+         [ItemType.woodenSpikes]: 1,
          [ItemType.slimeball]: 1,
          [ItemType.poop]: 2
       }),
@@ -303,7 +303,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.sling_turret,
+      product: ItemType.slingTurret,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 20,
@@ -323,7 +323,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.stonecarvingTable
    },
    {
-      product: ItemType.wooden_wall,
+      product: ItemType.woodenWall,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 4
@@ -332,7 +332,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.wooden_fence,
+      product: ItemType.woodenFence,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 2
@@ -341,7 +341,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.herbal_medicine,
+      product: ItemType.herbalMedicine,
       yield: 2,
       ingredients: createTallyFromRecord({
          [ItemType.leaf]: 10,
@@ -352,7 +352,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.leaf_suit,
+      product: ItemType.leafSuit,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.leaf]: 40
@@ -361,7 +361,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.gathering_gloves,
+      product: ItemType.gatheringGloves,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.leather]: 7
@@ -370,7 +370,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.gardening_gloves,
+      product: ItemType.gardeningGloves,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.leather]: 10,
@@ -380,7 +380,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.planter_box,
+      product: ItemType.planterBox,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 20
@@ -389,7 +389,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       craftingStation: EntityType.workbench
    },
    {
-      product: ItemType.healing_totem,
+      product: ItemType.healingTotem,
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.wood]: 40,
@@ -413,7 +413,7 @@ export const CRAFTING_RECIPES: readonly CraftingRecipe[] = [
       yield: 1,
       ingredients: createTallyFromRecord({
          [ItemType.frostcicle]: 15,
-         [ItemType.yeti_hide]: 1
+         [ItemType.yetiHide]: 1
       }),
       aiCraftTimeTicks: Vars.SLOW_CRAFT_TIME,
       craftingStation: EntityType.workbench

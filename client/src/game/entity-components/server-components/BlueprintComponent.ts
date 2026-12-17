@@ -424,7 +424,7 @@ export const BlueprintComponentArray = registerServerComponentArray(
    ServerComponentType.blueprint,
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
-BlueprintComponentArray.onLoad = onLoad;
+BlueprintComponentArray.onJoin = onJoin;
 BlueprintComponentArray.onSpawn = onSpawn;
 BlueprintComponentArray.updateFromData = updateFromData;
 BlueprintComponentArray.onDie = onDie;
@@ -552,7 +552,7 @@ function getMaxRenderParts(entityComponentData: EntityComponentData): number {
    return 2 * BLUEPRINT_PROGRESS_TEXTURE_SOURCES[blueprintComponentData.blueprintType].length;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    updatePartialTexture(entity);
    
    const blueprintComponent = BlueprintComponentArray.getComponent(entity);

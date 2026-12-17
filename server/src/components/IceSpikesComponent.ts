@@ -92,7 +92,7 @@ const grow = (iceSpikes: Entity): void => {
       const iceSpikesComponent = IceSpikesComponentArray.getComponent(iceSpikes);
 
       const config = createIceSpikesConfig(x, y, randAngle(), iceSpikesComponent.rootIceSpike);
-      createEntity(config, layer, 0);
+      createEntity(config, layer);
       
       const rootIceSpikesComponent = IceSpikesComponentArray.getComponent(iceSpikesComponent.rootIceSpike);
       rootIceSpikesComponent.numChildrenIceSpikes++;
@@ -125,7 +125,7 @@ function getDataLength(): number {
 function addDataToPacket(): void {}
 
 /** Forces an ice spike to immediately grow its maximum number of children */
-const forceMaxGrowIceSpike = (iceSpikes: Entity): void => {
+export function forceMaxGrowIceSpike(iceSpikes: Entity): void {
    const rootIceSpikesComponent = IceSpikesComponentArray.getComponent(iceSpikes);
    
    const connectedIceSpikes = [iceSpikes];
@@ -133,13 +133,6 @@ const forceMaxGrowIceSpike = (iceSpikes: Entity): void => {
    for (let attempts = 0; rootIceSpikesComponent.numChildrenIceSpikes < rootIceSpikesComponent.maxChildren && attempts < 99; attempts++) {
       const growingIceSpikes = connectedIceSpikes[Math.floor(connectedIceSpikes.length * Math.random())];
       grow(growingIceSpikes);
-   }
-}
-
-export function forceMaxGrowAllIceSpikes(): void {
-   for (let i = 0; i < IceSpikesComponentArray.activeEntities.length; i++) {
-      const entity = IceSpikesComponentArray.activeEntities[i];
-      forceMaxGrowIceSpike(entity);
    }
 }
 
@@ -154,7 +147,7 @@ export function createIceShardExplosion(layer: Layer, originX: number, originY: 
       const iceShardHitbox = getConfigTransformComponent(config.components).hitboxes[0];
       addHitboxVelocity(iceShardHitbox, 700 * Math.sin(moveDirection), 700 * Math.cos(moveDirection));
 
-      createEntity(config, layer, 0);
+      createEntity(config, layer);
    }
 }
 

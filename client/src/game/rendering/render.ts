@@ -13,9 +13,9 @@ import { layers, getCurrentLayer, entityExists, getEntityRenderObject } from "..
 import { renderLightLevelsText } from "./light-levels-text-rendering";
 import { clearRenderChunks, createLayerRenderChunks } from "./render-chunks";
 import { resetRenderOrder, renderNextRenderables } from "./render-loop";
-import { getClientInterpEntities, getMatrixPosition, updateRenderPartMatrices } from "./render-part-matrices";
+import { getClientInterpEntities, updateRenderPartMatrices } from "./render-part-matrices";
 import { createUBOs, updateUBOs } from "./ubos";
-import { createHitboxShaders, renderHitboxes } from "./webgl/box-wireframe-rendering";
+import { createHitboxShaders, renderHitboxes } from "./webgl/hitbox-wireframe-rendering";
 import { createBuildingBlockingTileShaders, renderBuildingBlockingTiles } from "./webgl/building-blocking-tiles-rendering";
 import { createChunkBorderShaders, renderChunkBorders } from "./webgl/chunk-border-rendering";
 import { refreshChunkedEntityRenderingBuffers } from "./webgl/chunked-entity-rendering";
@@ -58,7 +58,6 @@ import { IntermediateInitialisationInfo } from "../networking/packet-receiving";
 import { RenderChunkVars } from "../../../../shared/src/render-chunks";
 import { nerdVisionIsVisible } from "../../ui/game/dev/NerdVision";
 import { Entity } from "../../../../shared/src/entities";
-import { CowComponentArray } from "../entity-components/server-components/CowComponent";
 import { assert } from "../../../../shared/src/utils";
 
 export let gameFramebuffer: WebGLFramebuffer;
@@ -294,13 +293,6 @@ export function renderGame(clientInterp: number, serverInterp: number): void {
 
    // Requires the camera position
    updateUBOs();
-
-   const cow = CowComponentArray.activeEntities[0];
-   if (entityExists(cow)) {
-      const renderObject = getEntityRenderObject(cow);
-      const renderPart = renderObject.renderPartsByZIndex[0];
-      getMatrixPosition(renderPart.modelMatrix);
-   }
 
    // @Hack
    if (layers.indexOf(getCurrentLayer()) === 0) {

@@ -76,7 +76,7 @@ export default class GuardianCrystalSlamAI {
             y += offsetMagnitude * Math.cos(offsetDirection);
             
             const config = createGuardianGemQuakeConfig(x, y, randAngle());
-            createEntity(config, layer, spawnDelayTicks);
+            createEntity(config, layer);
          }
       }
    }

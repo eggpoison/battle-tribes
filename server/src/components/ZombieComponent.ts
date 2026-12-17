@@ -3,11 +3,11 @@ import { ComponentArray } from "./ComponentArray.js";
 import { moveEntityToPosition, runHerdAI } from "../ai-shared.js";
 import { AIHelperComponent, AIHelperComponentArray } from "./AIHelperComponent.js";
 import { addLocalInvulnerabilityHash, canDamageEntity, damageEntity, healEntity, HealthComponentArray } from "./HealthComponent.js";
-import { ItemComponentArray } from "./ItemComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { StatusEffectComponentArray, hasStatusEffect, applyStatusEffect } from "./StatusEffectComponent.js";
 import { TransformComponentArray } from "./TransformComponent.js";
 import { calculateRadialAttackTargets } from "../entities/tribes/tribe-member.js";
-import { InventoryComponentArray, getInventory, pickupItemEntity } from "./InventoryComponent.js";
+import { InventoryComponentArray, getInventory } from "./InventoryComponent.js";
 import { InventoryUseComponentArray } from "./InventoryUseComponent.js";
 import { TribeMemberComponentArray } from "./TribeMemberComponent.js";
 import { ZombieVars } from "../entities/mobs/zombie.js";
@@ -87,7 +87,7 @@ const tribesmanIsWearingMeatSuit = (entityID: number): boolean => {
    const armourInventory = getInventory(inventoryComponent, InventoryName.armourSlot);
 
    const armour = armourInventory.itemSlots[1];
-   return armour !== undefined && armour.type === ItemType.meat_suit;
+   return armour !== undefined && armour.type === ItemType.meatSuit;
 }
 
 export function zombieShouldAttackEntity(zombie: Entity, entity: Entity): boolean {
@@ -275,9 +275,9 @@ function onTick(zombie: Entity): void {
             continue;
          }
 
-         const itemComponent = ItemComponentArray.getComponent(entity);
-         const item = itemComponent.item;
-         if (item.type === ItemType.raw_beef || item.type === ItemType.raw_fish) {
+         const itemComponent = ItemEntityComponentArray.getComponent(entity);
+         const itemType = itemComponent.itemType;
+         if (itemType === ItemType.rawBeef || itemType === ItemType.rawFish) {
             const entityTransformComponent = TransformComponentArray.getComponent(entity);
             const entityHitbox = entityTransformComponent.hitboxes[0];
             
@@ -348,10 +348,11 @@ function onHitboxCollision(hitbox: Hitbox, collidingHitbox: Hitbox, collisionPoi
    const collidingEntity = collidingHitbox.entity;
    
    // Pick up item entities
-   if (getEntityType(collidingEntity) === EntityType.itemEntity) {
-      pickupItemEntity(zombie, collidingEntity);
-      return;
-   }
+   // @INCOMPLETE
+   // if (getEntityType(collidingEntity) === EntityType.itemEntity) {
+   //    pickupItemEntity(zombie, collidingEntity);
+   //    return;
+   // }
    
    if (!zombieShouldAttackEntity(zombie, collidingEntity)) {
       return;

@@ -1,7 +1,7 @@
 import { calculateBoxBounds, _bounds } from "../../shared/src/boxes.js";
 import { getEntityCollisionGroup, CollisionGroup } from "../../shared/src/collision-groups.js";
 import { boxIsCollidingWithSubtile, boxIsCollidingWithTile } from "../../shared/src/collision.js";
-import { EntityType, EntityTypeString } from "../../shared/src/entities.js";
+import { EntityTypeString } from "../../shared/src/entities.js";
 import { Settings } from "../../shared/src/settings.js";
 import { getSubtileIndex } from "../../shared/src/subtiles.js";
 import { randAngle, randFloat, distance } from "../../shared/src/utils.js";
@@ -10,7 +10,7 @@ import Layer from "./Layer.js";
 import { addEntityToCensus, getEntityCount } from "./census.js";
 import OPTIONS from "./options.js";
 import { TransformComponent, TransformComponentArray } from "./components/TransformComponent.js";
-import { createEntityImmediate, getEntityType, isNight, undergroundLayer } from "./world.js";
+import { createEntity, getEntityType, isNight, pushEntityJoinBuffer, undergroundLayer } from "./world.js";
 import { EntityConfig, getConfigTransformComponent } from "./components.js";
 import { addEntityToSpawnDistribution, EntitySpawnEvent, SPAWN_INFOS } from "./entity-spawn-info.js";
 import { generateMithrilOre } from "./world-generation/mithril-ore-generation.js";
@@ -168,14 +168,17 @@ const attemptToSpawnEntity = (spawnInfo: EntitySpawnEvent, x: number, y: number,
       }
    }
 
-   // Create the entity
+   // Create all constituent entities
    for (const config of configs) {
-      const entity = createEntityImmediate(config, spawnInfo.layer);
+      const entity = createEntity(config, spawnInfo.layer);
+      pushEntityJoinBuffer();
       addEntityToCensus(entity, config.entityType);
 
       const transformComponent = TransformComponentArray.getComponent(entity);
       const hitbox = transformComponent.hitboxes[0];
       addEntityToSpawnDistribution(spawnInfo.spawnDistribution, entity, hitbox.box.posX, hitbox.box.posY);
+
+      spawnInfo.spawnCallback?.(entity);
    }
 
    return configs;

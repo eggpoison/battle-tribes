@@ -13,7 +13,7 @@ import Layer from "../Layer";
 import { playerInstance, setPlayerInstance } from "../player";
 import { playHeadSound, playSound } from "../sound";
 import { ExtendedTribe, readExtendedTribeData, readShortTribeData, Tribe, tribes, updatePlayerTribe } from "../tribes";
-import { createEntity, createEntityCreationInfo, EntityComponentData, entityExists, getCurrentLayer, getEntityLayer, getEntityType, layers, destroyEntity, setCurrentLayer } from "../world";
+import { createEntity, createEntityCreationInfo, EntityComponentData, entityExists, getCurrentLayer, getEntityLayer, getEntityType, layers, destroyEntity, setCurrentLayer, shelveEntity } from "../world";
 import { getEntityClientComponentConfigs } from "../entity-components/client-components";
 import { LightData, readLightsFromData, updateLightsFromData } from "../lights";
 import { changeEntityLayer, getRandomPositionInEntity, TransformComponentArray } from "../entity-components/server-components/TransformComponent";
@@ -127,6 +127,7 @@ export interface TickSnapshot {
    readonly layer: Layer;
    readonly entities: Map<Entity, EntitySnapshot>;
    readonly removedEntities: readonly RemovedEntityInfo[];
+   readonly shelvedEntities: readonly Entity[];
    readonly playerTribeData: ExtendedTribe;
    readonly enemyTribeData: readonly Tribe[];
    readonly playerInstance: Entity | null;
@@ -213,6 +214,12 @@ export function decodeGameDataPacket(reader: PacketReader): TickSnapshot {
          entity,
          isDestroyed
       });
+   }
+
+   const numShelvedEntities = reader.readNumber();
+   const shelvedEntities: Entity[] = [];
+   for (let i = 0; i < numShelvedEntities; i++) {
+      shelvedEntities.push(reader.readNumber());
    }
    
    // read a useless bool here cuz the tribe data reading stuff expects a premonition bool to be read first
@@ -453,6 +460,7 @@ export function decodeGameDataPacket(reader: PacketReader): TickSnapshot {
       layer: layer,
       entities: entities,
       removedEntities: removedEntities,
+      shelvedEntities: shelvedEntities,
       playerTribeData: playerTribeData,
       enemyTribeData: enemyTribeData,
       playerInstance: playerInstance,
@@ -761,6 +769,10 @@ export function updateGameStateToSnapshot(snapshot: TickSnapshot): void {
    for (let i = 0, len = COMPONENT_ARRAYS.length; i < len; i++) {
       const componentArray = COMPONENT_ARRAYS[i];
       componentArray.removeFlaggedComponents();
+   }
+
+   for (const entity of snapshot.shelvedEntities) {
+      shelveEntity(entity);
    }
    
    setCameraSubject(snapshot.cameraSubject);

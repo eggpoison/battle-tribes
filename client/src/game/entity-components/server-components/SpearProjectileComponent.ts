@@ -40,8 +40,7 @@ function populateIntermediateInfo(renderObject: EntityRenderObject, entityCompon
          0,
          0,
          0, 0,
-         // @HACK
-         TextureIndex.items_misc_ivorySpear
+         TextureIndex.entities_itemEntity_ivorySpear
       )
    );
 }

@@ -5,7 +5,6 @@ import { playRiverSounds, updateSounds } from "./sound";
 import { attemptToResearch, updateResearchOrb } from "./research";
 import { updateEntitySelections } from "./entity-selection";
 import { updateTechTreeItems } from "./rendering/webgl/tech-tree-item-rendering";
-import { entityUsesClientInterp } from "./rendering/render-part-matrices";
 import { createCollapseParticles } from "./collapses";
 import { updateSlimeTrails } from "./rendering/webgl/slime-trail-rendering";
 import { updateDebugEntity } from "./entity-debugging";
@@ -25,6 +24,9 @@ import { COMPONENT_ARRAYS } from "./entity-components/component-registry";
 import { openGameScreen } from "../ui/GameScreen";
 import { closeLoadingScreen } from "../ui/LoadingScreen";
 import { nerdVisionIsVisible } from "../ui/game/dev/NerdVision";
+import { getInventory, InventoryComponentArray } from "./entity-components/server-components/InventoryComponent";
+import { InventoryName } from "../../../shared/src/items/items";
+import { TransformComponentArray } from "./entity-components/server-components/TransformComponent";
 
 let lastFrameTime = 0;
 
@@ -60,11 +62,37 @@ function tickEntities(): void {
    }
 }
 
-function callEntityOnUpdateFunctions(entity: Entity): void {
-   const componentArrays = getEntityComponentArrays(getEntityType(entity));
-   for (const componentArray of componentArrays) {
-      if (componentArray.onUpdate !== undefined) {
-         componentArray.onUpdate(entity);
+function updateClientSimulatedEntities(): void {
+   if (playerInstance === null) {
+      return;
+   }
+   
+   // @CLEANUP copynpaste logic. @Location feels wrong to be here
+
+   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance);
+   const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
+   const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
+   // @Garbage
+   const entities: Entity[] = [playerInstance];
+   for (const inventory of [hotbarInventory, offhandInventory]) {
+      for (const item of inventory.items) {
+         for (const itemEntity of item.entities) {
+            // @HACK to see if they're shelved
+            const transformComponent = TransformComponentArray.getComponent(itemEntity);
+            const hitbox = transformComponent.hitboxes[0];
+            if (hitbox.parent !== null) {
+               entities.push(hitbox.entity);
+            }
+         }
+      }
+   }
+
+   for (const entity of entities) {
+      const componentArrays = getEntityComponentArrays(getEntityType(entity));
+      for (const componentArray of componentArrays) {
+         if (componentArray.onUpdate !== undefined) {
+            componentArray.onUpdate(entity);
+         }
       }
    }
 }
@@ -72,11 +100,8 @@ function callEntityOnUpdateFunctions(entity: Entity): void {
 export function updateGame(): void {
    // Call this outside of the check which makes sure the player is in-client, cuz we want the movement intention to update too!
    updatePlayerMovement();
-   
-   // @Cleanup: this function name i think is a lil weird for something which the contents of the if updates the player.
-   if (playerInstance !== null && entityUsesClientInterp(playerInstance)) {
-      callEntityOnUpdateFunctions(playerInstance);
-   }
+
+   updateClientSimulatedEntities();
 
    // Tick all entities (cuz the client interp loop is based on the network update rate not the tick rate)
    // @Incomplete @Bug THAT"S ACTUALLY BAD, the fact that the client interp loop is based on the network update rate. Cuz it means when the server is lagging the player is still moving at the same speeds when they should be being slowed.

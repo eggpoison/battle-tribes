@@ -10,7 +10,7 @@ import { goPlaceBuilding, goUpgradeBuilding } from "../entities/tribes/tribesman
 import Tribe from "../Tribe.js";
 import { checkForAvailableAssignment, AIPlanAssignment, createPersonalAssignment, getFirstAvailableAssignment, AIPlan } from "../tribesman-ai/tribesman-ai-planning.js";
 import { ComponentArray } from "./ComponentArray.js";
-import { getInventory, hasSpaceForRecipe, InventoryComponentArray } from "./InventoryComponent.js";
+import { getInventory, inventoryHasSpaceForItem, InventoryComponentArray } from "./InventoryComponent.js";
 import { TransformComponentArray } from "./TransformComponent.js";
 import { TribeComponentArray } from "./TribeComponent.js";
 
@@ -147,10 +147,10 @@ export function runAssignmentAI(entity: Entity, visibleItemEntities: readonly En
          // @Cleanup: do in the function
          // If not enough space, try to make space
          const inventoryComponent = InventoryComponentArray.getComponent(entity);
-         if (!hasSpaceForRecipe(inventoryComponent, plan.recipe, InventoryName.hotbar)) {
+         const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
+         if (!inventoryHasSpaceForItem(hotbarInventory, plan.recipe.product, plan.recipe.yield)) {
             // Just throw out any item which isn't used in the recipe
             let hasThrown = false;
-            const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
             const transformComponent = TransformComponentArray.getComponent(entity);
             const entityHitbox = transformComponent.hitboxes[0];
             

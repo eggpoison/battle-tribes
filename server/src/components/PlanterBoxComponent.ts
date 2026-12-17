@@ -93,7 +93,7 @@ export function placePlantInPlanterBox(planterBox: Entity, plantedEntityType: Pl
    const plantTransformComponent = getConfigTransformComponent(config.components);
    const plantHitbox = plantTransformComponent.hitboxes[0];
    config.attachInfo = createEntityConfigAttachInfo(plantHitbox, planterBoxHitbox, false);
-   planterBoxComponent.plant = createEntity(config, getEntityLayer(planterBox), 0);
+   planterBoxComponent.plant = createEntity(config, getEntityLayer(planterBox));
    
    planterBoxComponent.replantEntityType = plantedEntityType;
 }

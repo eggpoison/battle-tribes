@@ -17,7 +17,7 @@ import { TransformComponent, TransformComponentArray } from "./TransformComponen
 import { addHitboxAngularAcceleration, addHitboxAngularVelocity, addHitboxVelocity, getHitboxAngularVelocity, getHitboxTag, getBoxTile, Hitbox, teleportHitbox } from "../hitboxes.js";
 import { SNOBE_EAR_IDEAL_ANGLE } from "../entities/tundra/snobe.js";
 import { updateFollowAIComponent, entityWantsToFollow, followAISetFollowTarget, continueFollowingEntity } from "../ai/FollowAI.js";
-import { ItemComponentArray } from "./ItemComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { CollisionVars, entitiesAreColliding } from "../collision-detection.js";
 import { registerEntityTickEvent } from "../server/player-clients.js";
 import { healEntity } from "./HealthComponent.js";
@@ -153,7 +153,7 @@ function onTick(snobe: Entity): void {
             const direction = offsetDir + randFloat(0.1, 0.3) * randSign();
             addHitboxVelocity(snowballHitbox, magnitude * Math.sin(direction), magnitude * Math.cos(direction));
             
-            createEntity(snowballConfig, getEntityLayer(snobe), 0);
+            createEntity(snowballConfig, getEntityLayer(snobe));
          }
       // When dug in, chance to pop back up after a while
       } else if (Math.random() < 0.1 * Settings.DT_S) {
@@ -186,8 +186,8 @@ function onTick(snobe: Entity): void {
             continue;
          }
 
-         const itemComponent = ItemComponentArray.getComponent(entity);
-         if (itemComponent.item.type === ItemType.snowberry) {
+         const itemComponent = ItemEntityComponentArray.getComponent(entity);
+         if (itemComponent.itemType === ItemType.snowberry) {
             const entityTransformComponent = TransformComponentArray.getComponent(entity);
             const entityHitbox = entityTransformComponent.hitboxes[0];
             
@@ -259,7 +259,7 @@ function onTick(snobe: Entity): void {
 
       // create the mound too
       const snobeMound = createSnobeMoundConfig(hitbox.box.posX, hitbox.box.posY, randAngle());
-      snobeComponent.diggingMound = createEntity(snobeMound, getEntityLayer(snobe), 0);
+      snobeComponent.diggingMound = createEntity(snobeMound, getEntityLayer(snobe));
    }
 
    // Wander AI

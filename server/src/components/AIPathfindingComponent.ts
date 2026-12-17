@@ -314,14 +314,6 @@ const getPotentialBlockingTribesmen = (tribesman: Entity): readonly Entity[] => 
    if (tribesmanHitbox.entity !== tribesmanHitbox.rootEntity) {
       blockingTribesmen.push(tribesmanHitbox.rootEntity);
    }
-   // @HACK @Speed cuz the tribesman's held item is blocking pathfinding
-   for (const hitbox of transformComponent.hitboxes) {
-      for (const childHitbox of hitbox.children) {
-         if (getEntityType(childHitbox.entity) === EntityType.heldItem) {
-            blockingTribesmen.push(childHitbox.entity);
-         }
-      }
-   }
    return blockingTribesmen;
 }
 

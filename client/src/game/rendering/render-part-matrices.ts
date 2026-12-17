@@ -2,10 +2,10 @@ import { Entity } from "../../../../shared/src/entities";
 import { boxIsFlipped } from "../../../../shared/src/boxes";
 import { ServerComponentType } from "../../../../shared/src/components";
 import { Settings } from "../../../../shared/src/settings";
-import { _point, assert, getAngleDiff, lerp, Mutable, Point, randAngle, slerp } from "../../../../shared/src/utils";
+import { _point, assert, lerp, Mutable, Point, randAngle, slerp } from "../../../../shared/src/utils";
 import { EntityRenderObject, recalculateRenderObjectVertexData } from "../EntityRenderObject";
 import { Matrix3x2, matrixMultiplyInPlace } from "./matrices";
-import { RenderPart, renderParentIsHitbox } from "../render-parts/render-parts";
+import { RenderPart, getRenderPartEntity, renderParentIsHitbox } from "../render-parts/render-parts";
 import { renderLayerIsChunkRendered, updateChunkRenderedEntity } from "./webgl/chunked-entity-rendering";
 import { entityExists, getEntities, getEntityRenderObject } from "../world";
 import { getHitboxVelocity, Hitbox } from "../hitboxes";
@@ -15,10 +15,6 @@ import { EntitySnapshot } from "../networking/snapshot-processing";
 import { currentSnapshot, nextSnapshot } from "../networking/snapshots";
 import { getEntityServerComponentTypes, getServerComponentData } from "../entity-components/component-types";
 import { getRenderPartShakeAmount } from "../render-parts/render-part-shake-amounts";
-
-// // @HACK i've only kept this dirty array around for hacky reasons. when i make the rework where the client works off sent render parts this should go away.
-// const dirtyClientInterpEntities: Entity[] = [];
-// const dirtyServerInterpEntities: Entity[] = [];
 
 /* ------------------------ */
 /* Matrix Utility Functions */
@@ -197,16 +193,18 @@ const matrixMultiplyByInterpolatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3
    }
    
    // Translation
-   const tx = lerp(currentHitboxData.box.posX, nextHitboxData.box.posX, interp);
-   const ty = lerp(currentHitboxData.box.posY, nextHitboxData.box.posY, interp);
-   translateMatrix(modelMatrix, tx, ty);
+   const x = lerp(currentHitboxData.box.posX, nextHitboxData.box.posX, interp);
+   const y = lerp(currentHitboxData.box.posY, nextHitboxData.box.posY, interp);
+   translateMatrix(modelMatrix, x, y);
 }
 
 const matrixMultiplyByCalculatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3x2, interp: number): void => {
    // Rotation
    // we don't want the relative angular velocity here, we want to interpolate the ACTUAL angle not the local thing.
    // @HACK? doing this check cuz it doesn't make sense for the player instance to have angular velocity cuz the angle is tightly controlled.
-   const angularVelocityTick = hitbox.entity === playerInstance ? 0 : getAngleDiff(hitbox.previousAngle, hitbox.box.angle);
+   // @INCOMPLETE since flat out removing .previousAngle
+   // const angularVelocityTick = hitbox.entity === playerInstance ? 0 : getAngleDiff(hitbox.previousAngle, hitbox.box.angle);
+   const angularVelocityTick = 0;
    // @Investigate: should it multiply by DT*DT, or just DT??
    const angle = hitbox.box.angle + (angularVelocityTick + hitbox.angularAcceleration * Settings.DT_S * Settings.DT_S) * interp;
    rotateMatrix(modelMatrix, angle);
@@ -218,9 +216,21 @@ const matrixMultiplyByCalculatedHitbox = (hitbox: Hitbox, modelMatrix: Matrix3x2
 
    // Translation
    getHitboxVelocity(hitbox);
-   const tx = hitbox.box.posX + _point.x * interp * Settings.DT_S;
-   const ty = hitbox.box.posY + _point.y * interp * Settings.DT_S;
-   translateMatrix(modelMatrix, tx, ty);
+   const x = hitbox.box.posX + _point.x * interp * Settings.DT_S;
+   const y = hitbox.box.posY + _point.y * interp * Settings.DT_S;
+   translateMatrix(modelMatrix, x, y);
+}
+
+const cleanClientInterpHitbox = (hitbox: Hitbox, clientInterp: number): void => {
+   // @HAAAAACK!
+   for (const childHitbox of hitbox.children) {
+      const renderParts = getHitboxRenderParts(childHitbox);
+      for (const renderPart of renderParts) {
+         cleanClientInterpModelMatrix(renderPart, clientInterp);
+      }
+
+      cleanClientInterpHitbox(childHitbox, clientInterp);
+   }
 }
 
 const cleanClientInterpModelMatrix = (renderPart: RenderPart, clientInterp: number): void => {
@@ -247,8 +257,34 @@ const cleanClientInterpModelMatrix = (renderPart: RenderPart, clientInterp: numb
       matrixMultiplyInPlace(parent.modelMatrix, renderPart.modelMatrix);
    }
 
+   // @SPEEED @Cleanup
+   const entity = getRenderPartEntity(renderPart);
+   const renderObject = getEntityRenderObject(entity);
+   if (renderLayerIsChunkRendered(renderObject.renderLayer)) {
+      updateChunkRenderedEntity(entity, renderObject, renderObject.renderLayer);
+   } else {
+      recalculateRenderObjectVertexData(renderObject);
+   }
+
+   // @WEIRD
+   renderObject.isDirty = renderObject.isFilthy;
+
    for (const child of renderPart.children) {
       cleanClientInterpModelMatrix(child, clientInterp);
+   }
+
+   // @HAAAACK!!! Cuz it's not just the tree of render parts that must be treversed, have to do the whole hitbox render part amalgam
+   // @SPEEED This will double up with the regular render part loop egregiously.
+   if (renderParentIsHitbox(parent)) {
+      cleanClientInterpHitbox(parent, clientInterp);
+      // console.log("is hitbox parent. num children: " + parent.children.length)
+      // for (const childHitbox of parent.children) {
+      //    const renderParts = getHitboxRenderParts(childHitbox);
+      //    for (const renderPart of renderParts) {
+      //       console.log("SPECIAL.")
+      //       cleanClientInterpModelMatrix(renderPart, clientInterp);
+      //    }
+      // }
    }
 }
 
@@ -286,11 +322,13 @@ const cleanClientInterpRenderObject = (entity: Entity, renderObject: EntityRende
       cleanClientInterpModelMatrix(renderPart, clientInterp);
    }
 
-   if (renderLayerIsChunkRendered(renderObject.renderLayer)) {
-      updateChunkRenderedEntity(entity, renderObject, renderObject.renderLayer);
-   } else {
-      recalculateRenderObjectVertexData(renderObject);
-   }
+   // Update the render data
+   // @Incomplete: added above as hack
+   // if (renderLayerIsChunkRendered(renderObject.renderLayer)) {
+   //    updateChunkRenderedEntity(entity, renderObject, renderObject.renderLayer);
+   // } else {
+   //    recalculateRenderObjectVertexData(renderObject);
+   // }
 }
 
 const cleanServerInterpRenderObject = (entity: Entity, renderObject: EntityRenderObject, serverInterp: number): void => {
@@ -315,13 +353,6 @@ export function getClientInterpEntities(): Entity[] {
    const playerHitbox = playerTransformComponent.hitboxes[0];
    const rootEntity = playerHitbox.rootEntity;
 
-   // @HACK!!! Until non-player entities are being client-predicted like the player, when the player rides one it too must be server interpolated.
-   // if (rootEntity !== playerInstance) {
-   //    return [];
-   // } else {
-   //    return [playerInstance];
-   // }
-   
    // Find all children from the root
    const entities = [rootEntity];
    for (let i = 0; i < entities.length; i++) {
@@ -340,6 +371,8 @@ export function getClientInterpEntities(): Entity[] {
 }
 
 export function updateRenderPartMatrices(clientInterp: number, serverInterp: number): void {
+   // @SPEED: Right now client rendered entities get passed through twice if they're attached to a client rendered entity. (a.k.a most of em)
+   
    // Find all client interp entities 
    const clientInterpEntities = getClientInterpEntities();
    for (let i = 0; i < clientInterpEntities.length; i++) {
@@ -349,7 +382,8 @@ export function updateRenderPartMatrices(clientInterp: number, serverInterp: num
       if (renderObject.isDirty) {
          cleanClientInterpRenderObject(entity, renderObject, clientInterp);
          
-         renderObject.isDirty = renderObject.isFilthy;
+         // @HACK
+         // renderObject.isDirty = renderObject.isFilthy;
       }
    }
    
@@ -397,6 +431,21 @@ export function getHitboxRenderPart(hitbox: Hitbox): RenderPart {
       }
    }
    assert(false);
+}
+
+// @HACKS
+export function getHitboxRenderParts(hitbox: Hitbox): RenderPart[] {
+   const renderObject = getEntityRenderObject(hitbox.entity);
+   
+   // Find the hitbox's render part
+   // @HACK @speed
+   const renderParts: RenderPart[] = [];
+   for (const renderPart of renderObject.renderPartsByZIndex) {
+      if (renderPart.parent === hitbox) {
+         renderParts.push(renderPart);
+      }
+   }
+   return renderParts;
 }
 
 export function cleanEntityRenderParts(entity: Entity, renderObject: EntityRenderObject, clientInterp: number, serverInterp: number, clientInterpEntities: Entity[]): void {

@@ -1,35 +1,36 @@
 import { AttackPatternInfo, AttackTimingsInfo, AXE_ATTACK_TIMINGS, UNARMED_ATTACK_PATTERNS, DEFAULT_ATTACK_TIMINGS, DEFAULT_ITEM_DAMAGE_BOX_INFO, HAMMER_ATTACK_TIMINGS, LimbHeldItemDamageBoxInfo, PICKAXE_ATTACK_PATTERNS, PICKAXE_ATTACK_TIMINGS, PICKAXE_ITEM_DAMAGE_BOX_INFO, SHIELD_BLOCKING_DAMAGE_BOX_INFO, SPEAR_ATTACK_PATTERNS, SPEAR_ATTACK_TIMINGS, SPEAR_DAMAGE_BOX_INFO, SWORD_ATTACK_TIMINGS, SWORD_ITEM_DAMAGE_BOX_INFO, TOOL_ITEM_DAMAGE_BOX_INFO, LimbConfiguration, IVORY_SPEAR_DAMAGE_BOX_INFO } from "../attack-patterns.js";
-import { EntityType } from "../entities.js";
+import { Entity, EntityType } from "../entities.js";
 import { Settings } from "../settings.js";
 import { StructureType } from "../structures.js";
+import { assert } from "../utils.js";
 
 export const enum ItemType {
    wood,
    workbench,
-   wooden_sword,
-   wooden_axe,
-   wooden_pickaxe,
-   wooden_hammer,
+   woodenSword,
+   woodenAxe,
+   woodenPickaxe,
+   woodenHammer,
    woodenSpear,
    berry,
-   raw_beef,
-   cooked_beef,
-   rock,
-   stone_sword,
-   stone_axe,
-   stone_pickaxe,
-   stone_hammer,
+   rawBeef,
+   cookedBeef,
+   stoneChunk,
+   stoneSword,
+   stoneAxe,
+   stonePickaxe,
+   stoneHammer,
    stoneSpear,
    leather,
-   leather_backpack,
-   cactus_spine,
-   yeti_hide,
+   leatherBackpack,
+   cactusSpine,
+   yetiHide,
    frostcicle,
    slimeball,
    eyeball,
-   flesh_sword,
-   tribe_totem,
-   worker_hut,
+   fleshSword,
+   tribeTotem,
+   workerHut,
    barrel,
    frostSword,
    frostPickaxe,
@@ -37,35 +38,35 @@ export const enum ItemType {
    frostArmour,
    campfire,
    furnace,
-   wooden_bow,
-   meat_suit,
-   deepfrost_heart,
-   raw_fish,
-   cooked_fish,
-   fishlord_suit,
-   gathering_gloves,
-   leather_armour,
+   woodenBow,
+   meatSuit,
+   deepfrostHeart,
+   rawFish,
+   cookedFish,
+   fishlordSuit,
+   gatheringGloves,
+   leatherArmour,
    paper,
-   research_bench,
-   wooden_wall,
-   stone_battleaxe,
-   living_rock,
-   planter_box,
-   reinforced_bow,
+   researchBench,
+   woodenWall,
+   stoneBattleaxe,
+   livingRock,
+   planterBox,
+   reinforcedBow,
    crossbow,
-   ice_bow,
+   iceBow,
    poop,
-   wooden_spikes,
-   punji_sticks,
+   woodenSpikes,
+   punjiSticks,
    ballista,
-   sling_turret,
-   healing_totem,
+   slingTurret,
+   healingTotem,
    leaf,
-   herbal_medicine,
-   leaf_suit,
+   herbalMedicine,
+   leafSuit,
    seed,
-   gardening_gloves,
-   wooden_fence,
+   gardeningGloves,
+   woodenFence,
    fertiliser,
    frostshaper,
    stonecarvingTable,
@@ -109,35 +110,37 @@ export const enum ItemType {
    winterskinArmour,
    ivoryTusk,
    ivorySpear,
-   sock,
-   mrpebbles
+   rock,
+   stick,
+   flintRock,
+   rudimentaryStoneAxe
 }
 
 // @Cleanup @Robustness: pretty sure there's a C++ thing to automatically do this
 export const ItemTypeString: Record<ItemType, string> = {
    [ItemType.wood]: "wood",
    [ItemType.workbench]: "workbench",
-   [ItemType.wooden_sword]: "wooden_sword",
-   [ItemType.wooden_axe]: "wooden_axe",
-   [ItemType.wooden_pickaxe]: "wooden_pickaxe",
+   [ItemType.woodenSword]: "wooden_sword",
+   [ItemType.woodenAxe]: "wooden_axe",
+   [ItemType.woodenPickaxe]: "wooden_pickaxe",
    [ItemType.berry]: "berry",
-   [ItemType.raw_beef]: "raw beef",
-   [ItemType.cooked_beef]: "cooked_beef",
-   [ItemType.rock]: "rock",
-   [ItemType.stone_sword]: "stone_sword",
-   [ItemType.stone_axe]: "stone_axe",
-   [ItemType.stone_pickaxe]: "stone_pickaxe",
-   [ItemType.stone_hammer]: "stone_hammer",
+   [ItemType.rawBeef]: "raw beef",
+   [ItemType.cookedBeef]: "cooked_beef",
+   [ItemType.stoneChunk]: "stone_chunk",
+   [ItemType.stoneSword]: "stone_sword",
+   [ItemType.stoneAxe]: "stone_axe",
+   [ItemType.stonePickaxe]: "stone_pickaxe",
+   [ItemType.stoneHammer]: "stone_hammer",
    [ItemType.leather]: "leather",
-   [ItemType.leather_backpack]: "leather_backpack",
-   [ItemType.cactus_spine]: "cactus_spine",
-   [ItemType.yeti_hide]: "yeti_hide",
+   [ItemType.leatherBackpack]: "leather_backpack",
+   [ItemType.cactusSpine]: "cactus_spine",
+   [ItemType.yetiHide]: "yeti_hide",
    [ItemType.frostcicle]: "frostcicle",
    [ItemType.slimeball]: "slimeball",
    [ItemType.eyeball]: "eyeball",
-   [ItemType.flesh_sword]: "flesh_sword",
-   [ItemType.tribe_totem]: "tribe_totem",
-   [ItemType.worker_hut]: "worker_hut",
+   [ItemType.fleshSword]: "flesh_sword",
+   [ItemType.tribeTotem]: "tribe_totem",
+   [ItemType.workerHut]: "worker_hut",
    [ItemType.barrel]: "barrel",
    [ItemType.frostSword]: "Frost Sword",
    [ItemType.frostPickaxe]: "Frost Pickaxe",
@@ -145,38 +148,38 @@ export const ItemTypeString: Record<ItemType, string> = {
    [ItemType.frostArmour]: "Frost Armour",
    [ItemType.campfire]: "campfire",
    [ItemType.furnace]: "furnace",
-   [ItemType.wooden_bow]: "wooden_bow",
-   [ItemType.meat_suit]: "meat_suit",
-   [ItemType.deepfrost_heart]: "deepfrost_heart",
-   [ItemType.raw_fish]: "raw_fish",
-   [ItemType.cooked_fish]: "cooked_fish",
-   [ItemType.fishlord_suit]: "fishlord_suit",
-   [ItemType.gathering_gloves]: "gathering_gloves",
-   [ItemType.leather_armour]: "leather_armour",
+   [ItemType.woodenBow]: "wooden_bow",
+   [ItemType.meatSuit]: "meat_suit",
+   [ItemType.deepfrostHeart]: "deepfrost_heart",
+   [ItemType.rawFish]: "raw_fish",
+   [ItemType.cookedFish]: "cooked_fish",
+   [ItemType.fishlordSuit]: "fishlord_suit",
+   [ItemType.gatheringGloves]: "gathering_gloves",
+   [ItemType.leatherArmour]: "leather_armour",
    [ItemType.woodenSpear]: "Wooden Spear",
    [ItemType.stoneSpear]: "Stone Spear",
    [ItemType.paper]: "paper",
-   [ItemType.research_bench]: "research_bench",
-   [ItemType.wooden_wall]: "wooden_wall",
-   [ItemType.wooden_hammer]: "wooden_hammer",
-   [ItemType.stone_battleaxe]: "stone_battleaxe",
-   [ItemType.living_rock]: "living_rock",
-   [ItemType.planter_box]: "planter_box",
-   [ItemType.reinforced_bow]: "reinforced_bow",
+   [ItemType.researchBench]: "research_bench",
+   [ItemType.woodenWall]: "wooden_wall",
+   [ItemType.woodenHammer]: "wooden_hammer",
+   [ItemType.stoneBattleaxe]: "stone_battleaxe",
+   [ItemType.livingRock]: "living_rock",
+   [ItemType.planterBox]: "planter_box",
+   [ItemType.reinforcedBow]: "reinforced_bow",
    [ItemType.crossbow]: "crossbow",
-   [ItemType.ice_bow]: "ice_bow",
+   [ItemType.iceBow]: "ice_bow",
    [ItemType.poop]: "poop",
-   [ItemType.wooden_spikes]: "wooden_spikes",
-   [ItemType.punji_sticks]: "punji_sticks",
+   [ItemType.woodenSpikes]: "wooden_spikes",
+   [ItemType.punjiSticks]: "punji_sticks",
    [ItemType.ballista]: "ballista",
-   [ItemType.sling_turret]: "sling_turret",
-   [ItemType.healing_totem]: "healing_totem",
+   [ItemType.slingTurret]: "sling_turret",
+   [ItemType.healingTotem]: "healing_totem",
    [ItemType.leaf]: "leaf",
-   [ItemType.herbal_medicine]: "herbal_medicine",
-   [ItemType.leaf_suit]: "leaf_suit",
+   [ItemType.herbalMedicine]: "herbal_medicine",
+   [ItemType.leafSuit]: "leaf_suit",
    [ItemType.seed]: "seed",
-   [ItemType.gardening_gloves]: "gardening_gloves",
-   [ItemType.wooden_fence]: "wooden_fence",
+   [ItemType.gardeningGloves]: "gardening_gloves",
+   [ItemType.woodenFence]: "wooden_fence",
    [ItemType.fertiliser]: "fertiliser",
    [ItemType.frostshaper]: "frostshaper",
    [ItemType.stonecarvingTable]: "stonecarving_table",
@@ -220,8 +223,10 @@ export const ItemTypeString: Record<ItemType, string> = {
    [ItemType.winterskinArmour]: "Winterskin Armour",
    [ItemType.ivoryTusk]: "Ivory Tusk",
    [ItemType.ivorySpear]: "Ivory Spear",
-   [ItemType.sock]: "Sock",
-   [ItemType.mrpebbles]: "Mr Pebbles"
+   [ItemType.rock]: "Rock",
+   [ItemType.stick]: "Stick",
+   [ItemType.flintRock]: "Flint",
+   [ItemType.rudimentaryStoneAxe]: "Rudimentary Stone Axe"
 };
 
 export const NUM_ITEM_TYPES = Object.keys(ItemTypeString).length;
@@ -241,13 +246,14 @@ export function getItemTypeFromString(itemTypeString: string): ItemType | null {
    return null;
 }
 
-export interface BaseItemInfo {}
+export interface BaseItemInfo {
+   /** The type of entity the item represents. Will be EntityType.itemEntity if there is no specific entity. */
+   readonly entityType: EntityType;
+}
 
 export interface StackableItemInfo extends BaseItemInfo {
    readonly stackSize: number;
 }
-
-export interface MaterialItemInfo extends StackableItemInfo {}
 
 export enum ConsumableItemCategory {
    food,
@@ -300,9 +306,7 @@ export interface HammerItemInfo extends ToolItemInfo {
    readonly workAmount: number;
 }
 
-export interface PlaceableItemInfo extends StackableItemInfo {
-   readonly entityType: EntityType;
-}
+export interface PlaceableItemInfo extends StackableItemInfo {}
 
 export interface BackpackItemInfo extends BaseItemInfo {
    /** Width of the backpack inventory in terms of item slots. */
@@ -332,7 +336,7 @@ export interface AnimalStaffItemInfo extends BaseItemInfo {
 export interface TamingAlmanacItemInfo extends BaseItemInfo {}
 
 export interface ItemInfoRecord {
-   material: MaterialItemInfo;
+   stackable: StackableItemInfo;
    healing: ConsumableItemInfo;
    sword: SwordItemInfo;
    bow: BowItemInfo;
@@ -366,7 +370,7 @@ const UNARMED_ATTACK_INFO: Readonly<AttackInfo> = {
 
 /** If an entry is null, then that item category can't attack. */
 const ITEM_CATEGORY_ATTACK_INFO_RECORD: Record<keyof ItemInfoRecord, Readonly<AttackInfo>> = {
-   material: {
+   stackable: {
       attackPatterns: UNARMED_ATTACK_PATTERNS,
       attackTimings: DEFAULT_ATTACK_TIMINGS,
       heldItemDamageBoxInfo: DEFAULT_ITEM_DAMAGE_BOX_INFO
@@ -466,30 +470,30 @@ const ITEM_CATEGORY_ATTACK_INFO_RECORD: Record<keyof ItemInfoRecord, Readonly<At
 };
 
 export const ITEM_TYPE_RECORD = {
-   [ItemType.wood]: "material",
+   [ItemType.wood]: "stackable",
    [ItemType.workbench]: "placeable",
-   [ItemType.wooden_sword]: "sword",
-   [ItemType.wooden_axe]: "axe",
-   [ItemType.wooden_pickaxe]: "pickaxe",
-   [ItemType.wooden_hammer]: "hammer",
+   [ItemType.woodenSword]: "sword",
+   [ItemType.woodenAxe]: "axe",
+   [ItemType.woodenPickaxe]: "pickaxe",
+   [ItemType.woodenHammer]: "hammer",
    [ItemType.berry]: "healing",
-   [ItemType.raw_beef]: "healing",
-   [ItemType.cooked_beef]: "healing",
-   [ItemType.rock]: "material",
-   [ItemType.stone_sword]: "sword",
-   [ItemType.stone_axe]: "axe",
-   [ItemType.stone_pickaxe]: "pickaxe",
-   [ItemType.stone_hammer]: "hammer",
-   [ItemType.leather]: "material",
-   [ItemType.leather_backpack]: "backpack",
-   [ItemType.cactus_spine]: "material",
-   [ItemType.yeti_hide]: "material",
-   [ItemType.frostcicle]: "material",
-   [ItemType.slimeball]: "material",
-   [ItemType.eyeball]: "material",
-   [ItemType.flesh_sword]: "sword",
-   [ItemType.tribe_totem]: "placeable",
-   [ItemType.worker_hut]: "placeable",
+   [ItemType.rawBeef]: "healing",
+   [ItemType.cookedBeef]: "healing",
+   [ItemType.stoneChunk]: "stackable",
+   [ItemType.stoneSword]: "sword",
+   [ItemType.stoneAxe]: "axe",
+   [ItemType.stonePickaxe]: "pickaxe",
+   [ItemType.stoneHammer]: "hammer",
+   [ItemType.leather]: "stackable",
+   [ItemType.leatherBackpack]: "backpack",
+   [ItemType.cactusSpine]: "stackable",
+   [ItemType.yetiHide]: "stackable",
+   [ItemType.frostcicle]: "stackable",
+   [ItemType.slimeball]: "stackable",
+   [ItemType.eyeball]: "stackable",
+   [ItemType.fleshSword]: "sword",
+   [ItemType.tribeTotem]: "placeable",
+   [ItemType.workerHut]: "placeable",
    [ItemType.barrel]: "placeable",
    [ItemType.frostSword]: "sword",
    [ItemType.frostPickaxe]: "pickaxe",
@@ -497,50 +501,50 @@ export const ITEM_TYPE_RECORD = {
    [ItemType.frostArmour]: "armour",
    [ItemType.campfire]: "placeable",
    [ItemType.furnace]: "placeable",
-   [ItemType.wooden_bow]: "bow",
-   [ItemType.meat_suit]: "armour",
-   [ItemType.deepfrost_heart]: "material",
-   [ItemType.raw_fish]: "healing",
-   [ItemType.cooked_fish]: "healing",
-   [ItemType.fishlord_suit]: "armour",
-   [ItemType.gathering_gloves]: "glove",
-   [ItemType.leather_armour]: "armour",
+   [ItemType.woodenBow]: "bow",
+   [ItemType.meatSuit]: "armour",
+   [ItemType.deepfrostHeart]: "stackable",
+   [ItemType.rawFish]: "healing",
+   [ItemType.cookedFish]: "healing",
+   [ItemType.fishlordSuit]: "armour",
+   [ItemType.gatheringGloves]: "glove",
+   [ItemType.leatherArmour]: "armour",
    [ItemType.woodenSpear]: "spear",
    [ItemType.stoneSpear]: "spear",
-   [ItemType.paper]: "material",
-   [ItemType.research_bench]: "placeable",
-   [ItemType.wooden_wall]: "placeable",
-   [ItemType.stone_battleaxe]: "battleaxe",
-   [ItemType.living_rock]: "material",
-   [ItemType.planter_box]: "placeable",
-   [ItemType.reinforced_bow]: "bow",
+   [ItemType.paper]: "stackable",
+   [ItemType.researchBench]: "placeable",
+   [ItemType.woodenWall]: "placeable",
+   [ItemType.stoneBattleaxe]: "battleaxe",
+   [ItemType.livingRock]: "stackable",
+   [ItemType.planterBox]: "placeable",
+   [ItemType.reinforcedBow]: "bow",
    [ItemType.crossbow]: "crossbow",
-   [ItemType.ice_bow]: "bow",
-   [ItemType.poop]: "material",
-   [ItemType.wooden_spikes]: "placeable",
-   [ItemType.punji_sticks]: "placeable",
+   [ItemType.iceBow]: "bow",
+   [ItemType.poop]: "stackable",
+   [ItemType.woodenSpikes]: "placeable",
+   [ItemType.punjiSticks]: "placeable",
    [ItemType.ballista]: "placeable",
-   [ItemType.sling_turret]: "placeable",
-   [ItemType.healing_totem]: "placeable",
-   [ItemType.leaf]: "material",
-   [ItemType.herbal_medicine]: "healing",
-   [ItemType.leaf_suit]: "armour",
-   [ItemType.seed]: "material",
-   [ItemType.gardening_gloves]: "glove",
-   [ItemType.wooden_fence]: "placeable",
-   [ItemType.fertiliser]: "material",
+   [ItemType.slingTurret]: "placeable",
+   [ItemType.healingTotem]: "placeable",
+   [ItemType.leaf]: "stackable",
+   [ItemType.herbalMedicine]: "healing",
+   [ItemType.leafSuit]: "armour",
+   [ItemType.seed]: "stackable",
+   [ItemType.gardeningGloves]: "glove",
+   [ItemType.woodenFence]: "placeable",
+   [ItemType.fertiliser]: "stackable",
    [ItemType.frostshaper]: "placeable",
    [ItemType.stonecarvingTable]: "placeable",
    [ItemType.woodenShield]: "shield",
    [ItemType.slingshot]: "slingshot",
    [ItemType.woodenBracings]: "placeable",
    [ItemType.fireTorch]: "placeable",
-   [ItemType.slurb]: "material",
+   [ItemType.slurb]: "stackable",
    [ItemType.slurbTorch]: "placeable",
    [ItemType.rawYetiFlesh]: "healing",
    [ItemType.cookedYetiFlesh]: "healing",
-   [ItemType.mithrilOre]: "material",
-   [ItemType.mithrilBar]: "material",
+   [ItemType.mithrilOre]: "stackable",
+   [ItemType.mithrilBar]: "stackable",
    [ItemType.mithrilSword]: "sword",
    [ItemType.mithrilPickaxe]: "pickaxe",
    [ItemType.mithrilAxe]: "axe",
@@ -550,42 +554,46 @@ export const ITEM_TYPE_RECORD = {
    [ItemType.automatonAssembler]: "placeable",
    [ItemType.mithrilAnvil]: "placeable",
    [ItemType.animalStaff]: "animalStaff",
-   [ItemType.woodenArrow]: "material",
+   [ItemType.woodenArrow]: "stackable",
    [ItemType.tamingAlmanac]: "tamingAlmanac",
    [ItemType.floorSign]: "placeable",
    [ItemType.pricklyPear]: "healing",
    [ItemType.rawCrabMeat]: "healing",
    [ItemType.cookedCrabMeat]: "healing",
-   [ItemType.chitin]: "material",
+   [ItemType.chitin]: "stackable",
    [ItemType.crabplateArmour]: "armour",
    [ItemType.dustfleaEgg]: "healing",
    [ItemType.snowberry]: "healing",
    [ItemType.rawSnobeMeat]: "healing",
    [ItemType.snobeStew]: "healing",
-   [ItemType.snobeHide]: "material",
-   [ItemType.inguSerpentTooth]: "material",
+   [ItemType.snobeHide]: "stackable",
+   [ItemType.inguSerpentTooth]: "stackable",
    [ItemType.iceWringer]: "sword",
    [ItemType.rawTukmokMeat]: "healing",
    [ItemType.cookedTukmokMeat]: "healing",
-   [ItemType.tukmokFurHide]: "material",
+   [ItemType.tukmokFurHide]: "stackable",
    [ItemType.winterskinArmour]: "armour",
    [ItemType.ivoryTusk]: "sword",
    [ItemType.ivorySpear]: "spear",
-   [ItemType.sock]: "material",
-   [ItemType.mrpebbles]: "material"
+   [ItemType.rock]: "stackable",
+   [ItemType.stick]: "stackable",
+   [ItemType.flintRock]: "stackable",
+   [ItemType.rudimentaryStoneAxe]: "axe",
 } satisfies Record<ItemType, keyof ItemInfoRecord>;
 
 export type ItemInfo<T extends ItemType> = ItemInfoRecord[typeof ITEM_TYPE_RECORD[T]];
 
 export const ITEM_INFO_RECORD = {
    [ItemType.wood]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.workbench]: {
-      stackSize: 99,
-      entityType: EntityType.workbench
+      entityType: EntityType.workbench,
+      stackSize: 99
    },
-   [ItemType.wooden_sword]: {
+   [ItemType.woodenSword]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "sword",
       damage: 1,
@@ -593,7 +601,8 @@ export const ITEM_INFO_RECORD = {
       // @Incomplete
       // attackCooldown: 0.3,
    },
-   [ItemType.wooden_axe]: {
+   [ItemType.woodenAxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "axe",
       damage: 3,
@@ -601,7 +610,8 @@ export const ITEM_INFO_RECORD = {
       // @Incomplete
       // attackCooldown: 0.5,
    },
-   [ItemType.wooden_pickaxe]: {
+   [ItemType.woodenPickaxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "pickaxe",
       damage: 5,
@@ -610,7 +620,8 @@ export const ITEM_INFO_RECORD = {
       // attackCooldown: 0.5,
       wallDamage: 1
    },
-   [ItemType.wooden_hammer]: {
+   [ItemType.woodenHammer]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "hammer",
       damage: 2,
@@ -621,46 +632,54 @@ export const ITEM_INFO_RECORD = {
       workAmount: 1
    },
    [ItemType.berry]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       healAmount: 1,
       consumeTime: 0.75,
       consumableItemCategory: ConsumableItemCategory.food
    },
-   [ItemType.raw_beef]: {
+   [ItemType.rawBeef]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       healAmount: 1,
       consumeTime: 1.5,
       consumableItemCategory: ConsumableItemCategory.food
    },
-   [ItemType.cooked_beef]: {
+   [ItemType.cookedBeef]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       healAmount: 3,
       consumeTime: 1.5,
       consumableItemCategory: ConsumableItemCategory.food
    },
-   [ItemType.rock]: {
+   [ItemType.stoneChunk]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.stone_sword]: {
+   [ItemType.stoneSword]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "sword",
       damage: 2,
       knockback: 150
    },
-   [ItemType.stone_pickaxe]: {
+   [ItemType.stonePickaxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "pickaxe",
       damage: 8,
       knockback: 100,
       wallDamage: 2
    },
-   [ItemType.stone_axe]: {
+   [ItemType.stoneAxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "axe",
       damage: 5,
       knockback: 100
    },
-   [ItemType.stone_hammer]: {
+   [ItemType.stoneHammer]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "hammer",
       damage: 3,
@@ -669,28 +688,36 @@ export const ITEM_INFO_RECORD = {
       workAmount: 2
    },
    [ItemType.leather]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.leather_backpack]: {
+   [ItemType.leatherBackpack]: {
+      entityType: EntityType.itemEntity,
       inventoryWidth: 2,
       inventoryHeight: 2
    },
-   [ItemType.cactus_spine]: {
+   [ItemType.cactusSpine]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.yeti_hide]: {
+   [ItemType.yetiHide]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.frostcicle]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.slimeball]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.eyeball]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.flesh_sword]: {
+   [ItemType.fleshSword]: {
+      entityType: EntityType.fleshSword,
       stackSize: 1,
       toolType: "sword",
       damage: 1,
@@ -698,19 +725,20 @@ export const ITEM_INFO_RECORD = {
       // @Incomplete
       // attackCooldown: 0.3,
    },
-   [ItemType.tribe_totem]: {
+   [ItemType.tribeTotem]: {
+      entityType: EntityType.tribeTotem,
       stackSize: 99,
-      entityType: EntityType.tribeTotem
    },
-   [ItemType.worker_hut]: {
+   [ItemType.workerHut]: {
+      entityType: EntityType.workerHut,
       stackSize: 99,
-      entityType: EntityType.workerHut
    },
    [ItemType.barrel]: {
+      entityType: EntityType.barrel,
       stackSize: 99,
-      entityType: EntityType.barrel
    },
    [ItemType.frostSword]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "sword",
       // @Incomplete: shouldn't be as good as the mithril sword!
@@ -718,6 +746,7 @@ export const ITEM_INFO_RECORD = {
       knockback: 150
    },
    [ItemType.frostPickaxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "pickaxe",
       damage: 10,
@@ -725,37 +754,42 @@ export const ITEM_INFO_RECORD = {
       wallDamage: 3
    },
    [ItemType.frostAxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "axe",
       damage: 8,
       knockback: 100
    },
    [ItemType.frostArmour]: {
+      entityType: EntityType.itemEntity,
       defence: 0.25
    },
    [ItemType.campfire]: {
+      entityType: EntityType.campfire,
       stackSize: 99,
-      entityType: EntityType.campfire
    },
    [ItemType.furnace]: {
-      stackSize: 99,
-      entityType: EntityType.furnace
+      entityType: EntityType.furnace,
+      stackSize: 99
    },
-   [ItemType.wooden_bow]: {
+   [ItemType.woodenBow]: {
+      entityType: EntityType.itemEntity,
       projectileDamage: 4,
       projectileKnockback: 150,
       shotChargeTimeTicks: Settings.TICK_RATE,
       projectileSpeed: 1100,
       airResistance: 400
    },
-   [ItemType.reinforced_bow]: {
+   [ItemType.reinforcedBow]: {
+      entityType: EntityType.itemEntity,
       projectileDamage: 6,
       projectileKnockback: 200,
       shotChargeTimeTicks: 1 * Settings.TICK_RATE,
       projectileSpeed: 1500,
       airResistance: 300
    },
-   [ItemType.ice_bow]: {
+   [ItemType.iceBow]: {
+      entityType: EntityType.itemEntity,
       projectileDamage: 0,
       projectileKnockback: 0,
       shotChargeTimeTicks: 1.25 * Settings.TICK_RATE,
@@ -763,40 +797,48 @@ export const ITEM_INFO_RECORD = {
       airResistance: 400
    },
    [ItemType.crossbow]: {
+      entityType: EntityType.itemEntity,
       projectileDamage: 6,
       projectileKnockback: 200,
       shotChargeTimeTicks: 1 * Settings.TICK_RATE,
       projectileSpeed: 1500,
       airResistance: 300
    },
-   [ItemType.meat_suit]: {
+   [ItemType.meatSuit]: {
+      entityType: EntityType.itemEntity,
       defence: 0
    },
-   [ItemType.deepfrost_heart]: {
+   [ItemType.deepfrostHeart]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.raw_fish]: {
+   [ItemType.rawFish]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 2,
       healAmount: 1,
       consumableItemCategory: ConsumableItemCategory.food
    },
-   [ItemType.cooked_fish]: {
+   [ItemType.cookedFish]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 1.5,
       healAmount: 4,
       consumableItemCategory: ConsumableItemCategory.food
    },
-   [ItemType.fishlord_suit]: {
+   [ItemType.fishlordSuit]: {
+      entityType: EntityType.itemEntity,
       defence: 0.1
    },
-   [ItemType.gathering_gloves]: {
-      level: 1
+   [ItemType.gatheringGloves]: {
+      entityType: EntityType.itemEntity,
    },
-   [ItemType.leather_armour]: {
+   [ItemType.leatherArmour]: {
+      entityType: EntityType.itemEntity,
       defence: 0.1
    },
    [ItemType.woodenSpear]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       toolType: "spear",
       damage: 2,
@@ -805,6 +847,7 @@ export const ITEM_INFO_RECORD = {
       // attackCooldown: 0.8,
    },
    [ItemType.stoneSpear]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       toolType: "spear",
       damage: 4,
@@ -813,17 +856,19 @@ export const ITEM_INFO_RECORD = {
       // attackCooldown: 0.8,
    },
    [ItemType.paper]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.research_bench]: {
+   [ItemType.researchBench]: {
+      entityType: EntityType.researchBench,
       stackSize: 99,
-      entityType: EntityType.researchBench
    },
-   [ItemType.wooden_wall]: {
+   [ItemType.woodenWall]: {
+      entityType: EntityType.wall,
       stackSize: 99,
-      entityType: EntityType.wall
    },
-   [ItemType.stone_battleaxe]: {
+   [ItemType.stoneBattleaxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "battleaxe",
       damage: 3,
@@ -831,113 +876,131 @@ export const ITEM_INFO_RECORD = {
       // @Incomplete
       // attackCooldown: 0.5,
    },
-   [ItemType.living_rock]: {
+   [ItemType.livingRock]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.planter_box]: {
-      stackSize: 99,
-      entityType: EntityType.planterBox
+   [ItemType.planterBox]: {
+      entityType: EntityType.planterBox,
+      stackSize: 99
    },
    [ItemType.poop]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.wooden_spikes]: {
-      stackSize: 99,
+   [ItemType.woodenSpikes]: {
       // @Incomplete?
-      entityType: EntityType.floorSpikes
+      entityType: EntityType.floorSpikes,
+      stackSize: 99
    },
-   [ItemType.punji_sticks]: {
-      stackSize: 99,
+   [ItemType.punjiSticks]: {
       // @Incomplete?
-      entityType: EntityType.floorPunjiSticks
+      entityType: EntityType.floorPunjiSticks,
+      stackSize: 99,
    },
    [ItemType.ballista]: {
-      stackSize: 99,
-      entityType: EntityType.ballista
-   },
-   [ItemType.sling_turret]: {
-      stackSize: 99,
-      entityType: EntityType.slingTurret
-   },
-   [ItemType.healing_totem]: {
-      stackSize: 99,
-      entityType: EntityType.healingTotem
-   },
-   [ItemType.leaf]: {
+      entityType: EntityType.ballista,
       stackSize: 99
    },
-   [ItemType.herbal_medicine]: {
+   [ItemType.slingTurret]: {
+      entityType: EntityType.slingTurret,
+      stackSize: 99
+   },
+   [ItemType.healingTotem]: {
+      entityType: EntityType.healingTotem,
+      stackSize: 99
+   },
+   [ItemType.leaf]: {
+      entityType: EntityType.itemEntity,
+      stackSize: 99
+   },
+   [ItemType.herbalMedicine]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 1.5,
       healAmount: 3,
       consumableItemCategory: ConsumableItemCategory.medicine
    },
-   [ItemType.leaf_suit]: {
+   [ItemType.leafSuit]: {
+      entityType: EntityType.itemEntity,
       defence: 0
    },
    [ItemType.seed]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
-   [ItemType.gardening_gloves]: {
-      level: 2
+   [ItemType.gardeningGloves]: {
+      entityType: EntityType.itemEntity
    },
-   [ItemType.wooden_fence]: {
-      stackSize: 99,
-      entityType: EntityType.fence
+   [ItemType.woodenFence]: {
+      entityType: EntityType.fence,
+      stackSize: 99
    },
    [ItemType.fertiliser]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.frostshaper]: {
+      entityType: EntityType.frostshaper,
       stackSize: 99,
-      entityType: EntityType.frostshaper
    },
    [ItemType.stonecarvingTable]: {
+      entityType: EntityType.stonecarvingTable,
       stackSize: 99,
-      entityType: EntityType.stonecarvingTable
    },
-   [ItemType.woodenShield]: {},
-   [ItemType.slingshot]: {},
+   [ItemType.woodenShield]: {
+      entityType: EntityType.itemEntity
+   },
+   [ItemType.slingshot]: {
+      entityType: EntityType.itemEntity
+   },
    [ItemType.woodenBracings]: {
-      stackSize: 99,
-      entityType: EntityType.bracings
+      entityType: EntityType.bracings,
+      stackSize: 99
    },
    [ItemType.fireTorch]: {
-      stackSize: 99,
-      entityType: EntityType.fireTorch
+      entityType: EntityType.fireTorch,
+      stackSize: 99
    },
    [ItemType.slurb]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.slurbTorch]: {
+      entityType: EntityType.slurbTorch,
       stackSize: 99,
-      entityType: EntityType.slurbTorch
    },
    [ItemType.rawYetiFlesh]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 1.5,
       healAmount: 1,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.cookedYetiFlesh]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 1.5,
       healAmount: 5,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.mithrilOre]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.mithrilBar]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.mithrilSword]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "sword",
       damage: 3,
       knockback: 170
    },
    [ItemType.mithrilPickaxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "pickaxe",
       damage: 13,
@@ -946,138 +1009,186 @@ export const ITEM_INFO_RECORD = {
       wallDamage: 12
    },
    [ItemType.mithrilAxe]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "axe",
       damage: 8,
       knockback: 100
    },
    [ItemType.mithrilArmour]: {
+      entityType: EntityType.itemEntity,
       defence: 0.4
    },
    [ItemType.scrappy]: {
+      entityType: EntityType.scrappy,
       stackSize: 99,
-      entityType: EntityType.scrappy
    },
    [ItemType.cogwalker]: {
+      entityType: EntityType.cogwalker,
       stackSize: 99,
-      entityType: EntityType.cogwalker
    },
    [ItemType.automatonAssembler]: {
+      entityType: EntityType.automatonAssembler,
       stackSize: 99,
-      entityType: EntityType.automatonAssembler
    },
    [ItemType.mithrilAnvil]: {
+      entityType: EntityType.mithrilAnvil,
       stackSize: 99,
-      entityType: EntityType.mithrilAnvil
    },
    [ItemType.animalStaff]: {
+      entityType: EntityType.itemEntity,
       controlRange: 320
    },
    [ItemType.woodenArrow]: {
+      entityType: EntityType.itemEntity,
       stackSize: 16
    },
-   [ItemType.tamingAlmanac]: {},
+   [ItemType.tamingAlmanac]: {
+      entityType: EntityType.itemEntity,
+   },
    [ItemType.floorSign]: {
-      stackSize: 99,
-      entityType: EntityType.floorSign
+      entityType: EntityType.floorSign,
+      stackSize: 99
    },
    [ItemType.pricklyPear]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 5,
       healAmount: 1,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.rawCrabMeat]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 3,
       healAmount: 1,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.cookedCrabMeat]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 3,
       healAmount: 5,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.chitin]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
    },
    [ItemType.crabplateArmour]: {
+      entityType: EntityType.itemEntity,
       defence: 0.3
    },
    [ItemType.dustfleaEgg]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       healAmount: 2,
       consumeTime: 0.75,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.snowberry]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       healAmount: 1,
       consumeTime: 0.75,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.rawSnobeMeat]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 3,
       healAmount: 1,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.snobeStew]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 3,
       healAmount: 3,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.snobeHide]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.inguSerpentTooth]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.iceWringer]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "sword",
       damage: 2,
       knockback: 170
    },
    [ItemType.rawTukmokMeat]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 3,
       healAmount: 1,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.cookedTukmokMeat]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       consumeTime: 3,
       healAmount: 5,
       consumableItemCategory: ConsumableItemCategory.food
    },
    [ItemType.tukmokFurHide]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99
    },
    [ItemType.winterskinArmour]: {
+      entityType: EntityType.itemEntity,
       defence: 0.3
    },
    [ItemType.ivoryTusk]: {
+      entityType: EntityType.itemEntity,
       stackSize: 1,
       toolType: "sword",
       damage: 3,
       knockback: 170
    },
    [ItemType.ivorySpear]: {
+      entityType: EntityType.itemEntity,
       stackSize: 99,
       toolType: "spear",
       damage: 5,
       knockback: 300
    },
-   [ItemType.sock]: {
+   [ItemType.rock]: {
+      entityType: EntityType.rock,
       stackSize: 99
    },
-   [ItemType.mrpebbles]: {
+   [ItemType.stick]: {
+      entityType: EntityType.stick,
       stackSize: 99
+   },
+   [ItemType.flintRock]: {
+      entityType: EntityType.flintRock,
+      stackSize: 99
+   },
+   [ItemType.rudimentaryStoneAxe]: {
+      entityType: EntityType.rudimentaryStoneAxe,
+      stackSize: 1,
+      toolType: "axe",
+      damage: 2,
+      knockback: 100
    }
 } satisfies { [T in ItemType]: ItemInfo<T> };
+
+export function getEntityItemType(entityType: EntityType): ItemType | null {
+   // @SPEED
+   for (let itemType: ItemType = 0; itemType < NUM_ITEM_TYPES; itemType++) {
+      const itemInfo = ITEM_INFO_RECORD[itemType];
+      if (itemInfo.entityType === entityType) {
+         return itemType;
+      }
+   }
+   return null;
+}
 
 // Some typescript wizardry
 
@@ -1190,16 +1301,17 @@ export class Item {
    public type: ItemType;
    public count: number;
 
-   public nickname: string;
-   public namer: string;
+   public readonly entities: Entity[];
 
-   // @Cleanup: so awkward to have to pass in nickname and namer when these will be empty in 99% of cases
-   constructor(itemType: ItemType, count: number, id: number, nickname: string, namer: string) {
+   public nickname = "";
+   public namer = "";
+
+   constructor(itemType: ItemType, count: number, id: number, entities: Entity[]) {
+      assert(entities.length === count);
       this.type = itemType;
       this.count = count;
       this.id = id;
-      this.nickname = nickname;
-      this.namer = namer;
+      this.entities = entities;
    }
 }
 
@@ -1275,13 +1387,21 @@ export class Inventory {
    }
 }
 
+/** Copies and item deeply - even the entities array is deeply copied. */
+export function copyItem(item: Item): Item {
+   const itemCopy = new Item(item.type, item.count, item.id, item.entities.slice());
+   itemCopy.nickname = item.nickname;
+   itemCopy.namer = item.namer;
+   return itemCopy;
+}
+
 export function copyInventoryDeep(inventory: Inventory): Inventory {
    const newInventory = new Inventory(inventory.width, inventory.height, inventory.name);
 
    for (let itemSlot = 1; itemSlot <= inventory.width * inventory.height; itemSlot++) {
       const item = inventory.itemSlots[itemSlot];
       if (typeof item !== "undefined") {
-         const itemCopy = new Item(item.type, item.count, item.id, item.nickname, item.namer);
+         const itemCopy = copyItem(item);
          newInventory.addItem(itemCopy, itemSlot);
       }
    }

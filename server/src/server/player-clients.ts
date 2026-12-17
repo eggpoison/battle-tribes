@@ -10,7 +10,7 @@ import { TransformComponentArray } from "../components/TransformComponent.js";
 import { destroyEntity, entityExists, surfaceLayer } from "../world.js";
 import { Hitbox } from "../hitboxes.js";
 import { PlayerComponentArray } from "../components/PlayerComponent.js";
-import { createItem } from "../items.js";
+import { createItem, createItemAndEntities } from "../items.js";
 import { HealData, ResearchOrbCompleteData } from "../../../shared/src/client-server-types.js";
 import { Entity } from "../../../shared/src/entities.js";
 import { AttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
@@ -22,6 +22,7 @@ import { TribeType, TRIBE_INFO_RECORD } from "../../../shared/src/tribes.js";
 import { Point, randItem, randInt } from "../../../shared/src/utils.js";
 import { EntitySummonPacket } from "../../../shared/src/dev-packets.js";
 import { getTileX, getTileY } from "../../../shared/src/tiles.js";
+import { entityIsPersistentShelved } from "./server.js";
 
 // @Cleanup: see if a decorator can be used to cut down on the player entity check copy-n-paste
 
@@ -103,17 +104,6 @@ export function processCommandPacket(playerClient: PlayerClient, reader: PacketR
    
    const command = reader.readString();
    registerCommand(command, playerClient);
-}
-
-const devGiveItem = (playerClient: PlayerClient, itemType: ItemType, amount: number): void => {
-   const player = playerClient.instance;
-   if (!entityExists(player)) {
-      return;
-   }
-
-   const inventoryComponent = InventoryComponentArray.getComponent(player);
-   const inventory = getInventory(inventoryComponent, InventoryName.hotbar);
-   addItemToInventory(player, inventory, createItem(itemType, amount, "", ""));
 }
 
 const devSummonEntity = (playerClient: PlayerClient, summonPacket: EntitySummonPacket): void => {
@@ -297,6 +287,22 @@ export function registerEntityDestruction(entity: Entity): void {
    for (let i = 0; i < viewingPlayers.length; i++) {
       const playerClient = viewingPlayers[i];
       playerClient.visibleDestroyedEntities.push(entity);
+   }
+}
+
+export function registerEntityShelving(entity: Entity): void {
+   const viewingPlayers = getPlayersViewingEntity(entity);
+   if (viewingPlayers.length === 0) {
+      return;
+   }
+
+   for (let i = 0; i < viewingPlayers.length; i++) {
+      const playerClient = viewingPlayers[i];
+      if (entityIsPersistentShelved(playerClient.instance, entity)) {
+         playerClient.shelvedEntities.push(entity);
+      } else {
+         playerClient.visibleDestroyedEntities.push(entity);
+      }
    }
 }
 

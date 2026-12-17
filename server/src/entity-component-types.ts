@@ -56,9 +56,9 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    // fish
    [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.aiHelper, ServerComponentType.attackingEntities, ServerComponentType.loot, ServerComponentType.fish],
    // itemEntity
-   [ServerComponentType.transform, ServerComponentType.item],
+   [ServerComponentType.transform, ServerComponentType.itemEntity],
    // fleshSwordItemEntity
-   [ServerComponentType.transform, ServerComponentType.item, ServerComponentType.aiHelper, ServerComponentType.fleshSwordItem],
+   [ServerComponentType.transform, ServerComponentType.aiHelper, ServerComponentType.fleshSwordItem],
    // woodenArrow
    [ServerComponentType.transform, ServerComponentType.tribe, ServerComponentType.projectile],
    // ballistaWoodenBolt
@@ -177,8 +177,6 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.structure, ServerComponentType.tribe, ServerComponentType.craftingStation, ServerComponentType.automatonAssembler],
    // mithrilAnvil
    [ServerComponentType.transform, ServerComponentType.health, ServerComponentType.statusEffect, ServerComponentType.structure, ServerComponentType.tribe, ServerComponentType.craftingStation, ServerComponentType.mithrilAnvil],
-   // heldItem
-   [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.heldItem],
    // moss
    [ServerComponentType.transform, ServerComponentType.moss],
    // floorSign
@@ -249,8 +247,10 @@ export const ENTITY_COMPONENT_TYPES: readonly (readonly ServerComponentType[])[]
    [ServerComponentType.transform, ServerComponentType.statusEffect, ServerComponentType.inguYetukLaser],
    // rock
    [ServerComponentType.transform, ServerComponentType.rock],
-   // branch
-   [ServerComponentType.transform, ServerComponentType.branch]
+   // stick
+   [ServerComponentType.transform, ServerComponentType.stick],
+   // flintRock
+   [ServerComponentType.transform, ServerComponentType.flintRock]
 ];
 assert(ENTITY_COMPONENT_TYPES.length === NUM_ENTITY_TYPES);
 

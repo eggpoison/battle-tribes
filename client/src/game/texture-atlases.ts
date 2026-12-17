@@ -1,3 +1,5 @@
+import { setLoadingScreenStateToError } from "../ui/LoadingScreen";
+import { loadImage } from "./utils";
 import { gl } from "./webgl";
 
 // @COPYNPASTE!!! From vite-plugin-texture-atlas
@@ -19,17 +21,17 @@ let textureAtlasTexture: WebGLTexture;
 
 export async function loadTextureAtlas(): Promise<void> {
    const [atlasMetadata, atlasImage] = await Promise.all([
-      fetch("/atlas-meta.json").then(res => res.json()),
-      new Promise<HTMLImageElement>(resolve => {
-         const img = new Image();
-         img.src = "atlas.png";
-         img.onload = () => resolve(img);
+      fetch("/atlas-meta.json").then(res => res.json() as Promise<TextureAtlasMetadata>),
+      loadImage("atlas.png")
+   // eslint-disable-next-line @typescript-eslint/use-unknown-in-catch-callback-variable
+   ]).catch((reason: string) => {
+      setLoadingScreenStateToError(reason);
+      throw new Error(reason);
+   });
          
-         // Uncomment to see the texture atlas visually :D
-         // document.body.appendChild(img);
-         // img.style.position = "absolute";
-      })
-   ]);
+   // DEBUGGING: Uncomment to see the texture atlas visually :D
+   // document.body.appendChild(atlasImage);
+   // atlasImage.style.position = "absolute";
 
    textureAtlasInfo = atlasMetadata;
 

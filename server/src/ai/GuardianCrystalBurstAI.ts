@@ -40,7 +40,7 @@ const createFragmentProjectile = (guardian: Entity): void => {
    addHitboxVelocity(snowballHitbox, vel.x, vel.y);
    addHitboxAngularVelocity(snowballHitbox, randFloat(3.5 * Math.PI, 6 * Math.PI) * randSign());
 
-   createEntity(config, getEntityLayer(guardian), 0);
+   createEntity(config, getEntityLayer(guardian));
 }
 
 export default class GuardianCrystalBurstAI {

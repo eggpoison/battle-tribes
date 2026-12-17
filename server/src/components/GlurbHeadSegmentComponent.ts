@@ -6,7 +6,7 @@ import { AttackingEntitiesComponentArray } from "./AttackingEntitiesComponent.js
 import { ComponentArray } from "./ComponentArray.js";
 import { updateFollowAIComponent, followAISetFollowTarget, FollowAI, entityWantsToFollow } from "../ai/FollowAI.js";
 import { InventoryUseComponentArray } from "./InventoryUseComponent.js";
-import { ItemComponentArray } from "./ItemComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { TamingComponentArray } from "./TamingComponent.js";
 import { TransformComponentArray } from "./TransformComponent.js";
 import { EntityConfig, getConfigTransformComponent } from "../components.js";
@@ -194,8 +194,8 @@ function onTick(glurbHead: Entity): void {
    for (let i = 0; i < aiHelperComponent.visibleEntities.length; i++) {
       const entity = aiHelperComponent.visibleEntities[i];
       if (getEntityType(entity) === EntityType.itemEntity) {
-         const itemEntityComponent = ItemComponentArray.getComponent(entity);
-         if (itemEntityComponent.item.type === ItemType.slurb){
+         const itemEntityComponent = ItemEntityComponentArray.getComponent(entity);
+         if (itemEntityComponent.itemType === ItemType.slurb){
             continue;
          }
          

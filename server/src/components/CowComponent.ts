@@ -5,18 +5,15 @@ import { getHitboxByTag, TransformComponentArray } from "./TransformComponent.js
 import { createItemEntityConfig } from "../entities/item-entity.js";
 import { entityHasPassedPosition, getDistanceFromPointToEntity, willStopAtDesiredDistance } from "../ai-shared.js";
 import { AIHelperComponentArray } from "./AIHelperComponent.js";
-import { BerryBushComponentArray } from "./BerryBushComponent.js";
-import { damageEntity, healEntity, HealthComponentArray, hitEntityWithoutDamage } from "./HealthComponent.js";
-import { ItemComponentArray } from "./ItemComponent.js";
-import { createGrassBlocker } from "../grass-blockers.js";
+import { damageEntity, healEntity, HealthComponentArray } from "./HealthComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { InventoryUseComponentArray } from "./InventoryUseComponent.js";
 import { createEntity, destroyEntity, entityExists, getEntityAgeTicks, getEntityLayer, getEntityType, getGameTicks } from "../world.js";
-import { getEntitiesAtPosition } from "../layer-utils.js";
 import { dismountMount, getAvailableCarrySlot, mountCarrySlot, RideableComponentArray } from "./RideableComponent.js";
 import { addSkillLearningProgress, getRiderTargetPosition, TamingComponentArray } from "./TamingComponent.js";
 import { CollisionVars, entitiesAreColliding } from "../collision-detection.js";
 import { addHitboxVelocity, applyKnockback, getHitboxVelocity, Hitbox } from "../hitboxes.js";
-import { entityWantsToFollow, FollowAI, followAISetFollowTarget, updateFollowAIComponent } from "../ai/FollowAI.js";
+import { entityWantsToFollow, FollowAI } from "../ai/FollowAI.js";
 import { runEscapeAI } from "../ai/EscapeAI.js";
 import { createItem } from "../items.js";
 import { HitboxTag, createCircularBox } from "../../../shared/src/boxes.js";
@@ -121,8 +118,8 @@ const poop = (cow: Entity, cowComponent: CowComponent): void => {
    const transformComponent = TransformComponentArray.getComponent(cow);
    const bodyHitbox = transformComponent.hitboxes[0];
    const poopPosition = new Point(bodyHitbox.box.posX, bodyHitbox.box.posY).offset(randFloat(0, 16), randAngle());
-   const config = createItemEntityConfig(poopPosition.x, poopPosition.y, randAngle(), createItem(ItemType.poop, 1, "", ""), null);
-   createEntity(config, getEntityLayer(cow), 0);
+   const config = createItemEntityConfig(poopPosition.x, poopPosition.y, randAngle(), ItemType.poop, 1);
+   createEntity(config, getEntityLayer(cow));
 
    // Let it out
    const event: EntityTickEvent<EntityTickEventType.cowFart> = {
@@ -662,11 +659,8 @@ function addDataToPacket(packet: Packet, entity: Entity): void {
 const eatBerry = (cow: Entity, berryItemEntity: Entity, cowComponent: CowComponent): void => {
    cowComponent.bowelFullness += Vars.BERRY_FULLNESS_VALUE;
 
-   const itemComponent = ItemComponentArray.getComponent(berryItemEntity);
-   if (itemComponent.throwingEntity !== null) {
-      const tamingComponent = TamingComponentArray.getComponent(cow);
-      tamingComponent.foodEatenInTier++;
-   }
+   const tamingComponent = TamingComponentArray.getComponent(cow);
+   tamingComponent.foodEatenInTier++;
 
    destroyEntity(berryItemEntity);
 

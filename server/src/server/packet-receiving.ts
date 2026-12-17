@@ -1,17 +1,17 @@
 import { Bytes } from "../../../shared/src/constants.js";
 import PlayerClient from "./PlayerClient.js";
 import Layer from "../Layer.js";
-import { getCurrentLimbState, getHeldItem, getHeldItemEntity, getLimbConfiguration, InventoryUseComponentArray, setLimbActions } from "../components/InventoryUseComponent.js";
+import { getCurrentLimbState, getHeldItem, getLimbConfiguration, InventoryUseComponentArray, checkForNewHeldItem, setLimbActions } from "../components/InventoryUseComponent.js";
 import { PlayerComponentArray } from "../components/PlayerComponent.js";
 import { changeEntityLayer, TransformComponentArray } from "../components/TransformComponent.js";
 import { recruitTribesman, TribeComponentArray } from "../components/TribeComponent.js";
 import { startChargingSpear, startChargingBattleaxe, createPlayerConfig, modifyBuilding, startChargingBow } from "../entities/tribes/player.js";
 import { placeBlueprint, throwItem, useItem } from "../entities/tribes/tribe-member.js";
 import { beginSwing } from "../entities/tribes/limb-use.js";
-import { InventoryComponentArray, getInventory, addItemToInventory, addItemToSlot, consumeItemFromSlot, consumeItemTypeFromInventory, craftRecipe, inventoryComponentCanAffordRecipe, addItem, isRoomForItem } from "../components/InventoryComponent.js";
+import { InventoryComponentArray, getInventory, addItemToInventory, addItemToSlot, consumeItemFromSlot, consumeItemTypeFromInventory, craftRecipe, inventoryComponentCanAffordRecipe, addItem, isRoomForItem, inventoryHasSpaceForItem, transferItem } from "../components/InventoryComponent.js";
 import { generatePlayerSpawnPosition, getPlayerClients, registerDirtyEntity, registerPlayerDroppedItemPickup } from "./player-clients.js";
-import { createItem } from "../items.js";
-import { createEntity, destroyEntity, entityExists, freezeEntity, getEntityLayer, getEntityType, getTribe, surfaceLayer, undergroundLayer } from "../world.js";
+import { createItem, createItemAndEntities, getEntityItemRepresentation } from "../items.js";
+import { createEntity, destroyEntity, entityExists, shelveEntity, getEntityLayer, getEntityType, getTribe, surfaceLayer, undergroundLayer } from "../world.js";
 import { createCowConfig } from "../entities/mobs/cow.js";
 import { SERVER } from "./server.js";
 import { EntityConfig } from "../components.js";
@@ -24,7 +24,7 @@ import { CowComponentArray } from "../components/CowComponent.js";
 import { dismountMount, mountCarrySlot, RideableComponentArray } from "../components/RideableComponent.js";
 import { getTamingSkillLearning, incrementTamingTier, skillLearningIsComplete, TamingComponentArray } from "../components/TamingComponent.js";
 import { getTamingSpec } from "../taming-specs.js";
-import { getBoxTile, getHitboxVelocity, setHitboxAngle, setHitboxAngularVelocity } from "../hitboxes.js";
+import { getBoxTile, getHitboxVelocity, setHitboxAngle, setHitboxAngularVelocity, setHitboxVelocity } from "../hitboxes.js";
 import { FloorSignComponentArray } from "../components/FloorSignComponent.js";
 import { BuildingMaterialComponentArray } from "../components/BuildingMaterialComponent.js";
 import { createItemsOverEntity } from "../entities/item-entity.js";
@@ -33,13 +33,12 @@ import { acceptTitleOffer, forceAddTitle, rejectTitleOffer, removeTitle, Tribesm
 import Tribe from "../Tribe.js";
 import { broadcastSimulationStatus, createSyncGameDataPacket } from "./packet-sending.js";
 import { BarrelComponentArray } from "../components/BarrelComponent.js";
-import { HeldItemComponentArray } from "../components/HeldItemComponent.js";
 import { copyLimbState, SHIELD_BLOCKING_LIMB_STATE, BLOCKING_LIMB_STATE, RESTING_LIMB_STATES } from "../../../shared/src/attack-patterns.js";
 import { updateBox } from "../../../shared/src/boxes.js";
 import { BlueprintType, BuildingMaterial, MATERIAL_TO_ITEM_MAP } from "../../../shared/src/components.js";
 import { LimbAction, EntityType, Entity } from "../../../shared/src/entities.js";
 import { CRAFTING_RECIPES, ItemRequirements } from "../../../shared/src/items/crafting-recipes.js";
-import { InventoryName, ItemType, getItemAttackInfo, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo, ConsumableItemCategory, BowItemInfo } from "../../../shared/src/items/items.js";
+import { InventoryName, ItemType, getItemAttackInfo, ITEM_TYPE_RECORD, ITEM_INFO_RECORD, ConsumableItemInfo, ConsumableItemCategory, BowItemInfo, NUM_ITEM_TYPES, ItemInfo, Item } from "../../../shared/src/items/items.js";
 import { PacketReader, Packet, ServerPacketType, getStringLengthBytes } from "../../../shared/src/packets.js";
 import { Settings } from "../../../shared/src/settings.js";
 import { TamingTier, TamingSkillID, getTamingSkill } from "../../../shared/src/taming.js";
@@ -48,6 +47,7 @@ import { TribesmanTitle } from "../../../shared/src/titles.js";
 import { TribeType } from "../../../shared/src/tribes.js";
 import { Point, randAngle, assert, angle } from "../../../shared/src/utils.js";
 import { Tech, TechID, getTechByID } from "../../../shared/src/techs.js";
+import { ItemEntityComponentArray } from "../components/ItemEntityComponent.js";
 
 // @Speed: would be much faster in many-spectator cases if spectators instead sent their own kind of packets with only the things they need set
 export function processPlayerDataPacket(playerClient: PlayerClient, reader: PacketReader): void {
@@ -89,12 +89,13 @@ export function processPlayerDataPacket(playerClient: PlayerClient, reader: Pack
       if (playerHitbox.parent === null) {
          playerHitbox.accelX = accelerationX;
          playerHitbox.accelY = accelerationY;
-
-         playerHitbox.previousPosX = previousX;
-         playerHitbox.previousPosY = previousY;
-   
+         
          playerHitbox.box.posX = x;
          playerHitbox.box.posY = y;
+
+         const velocityX = (x - previousX) * Settings.TICK_RATE;
+         const velocityY = (y - previousY) * Settings.TICK_RATE;
+         setHitboxVelocity(playerHitbox, velocityX, velocityY);
       }
       
       tribesmanComponent.moveIntention = moveIntention !== -999 ? moveIntention : null;
@@ -125,7 +126,6 @@ export function processPlayerDataPacket(playerClient: PlayerClient, reader: Pack
       // }
       // @HACK im doing this rn so it stops overshooting but will need to be properly fixed at some point
       setHitboxAngularVelocity(playerHitbox, 0);
-
       
       transformComponent.isDirty = true;
       
@@ -193,10 +193,11 @@ export function processDevGiveItemPacket(playerClient: PlayerClient, reader: Pac
 
    const itemType = reader.readNumber() as ItemType;
    const amount = reader.readNumber();
+   const item = createItemAndEntities(itemType, amount);
 
    const inventoryComponent = InventoryComponentArray.getComponent(playerClient.instance);
    const inventory = getInventory(inventoryComponent, InventoryName.hotbar);
-   addItemToInventory(player, inventory, createItem(itemType, amount, "", ""));
+   addItemToInventory(player, inventory, item);
 }
 
 export function processRespawnPacket(playerClient: PlayerClient): void {
@@ -222,7 +223,7 @@ export function processRespawnPacket(playerClient: PlayerClient): void {
    }
 
    const config = createPlayerConfig(spawnPosition.x, spawnPosition.y, 0, playerClient.tribe, playerClient);
-   createEntity(config, layer, 0);
+   createEntity(config, layer);
 
    // (The PlayerComponent onJoin function will send the packet with all the information)
 }
@@ -334,11 +335,14 @@ export function processStopItemUsePacket(playerClient: PlayerClient): void {
       const heldItem = getHeldItem(limb);
       const heldItemAttackInfo = getItemAttackInfo(heldItem !== null ? heldItem.type : null);
 
-      const heldItemEntity = getHeldItemEntity(limb);
-      assert(heldItemEntity !== null);
-      const heldItemComponent = HeldItemComponentArray.getComponent(heldItemEntity);
+      // @INCOMPLETE
+      const hasBlocked = false;
+      
+      // const heldItemEntity = getHeldItemEntity(limb);
+      // assert(heldItemEntity !== null);
+      // const heldItemComponent = HeldItemComponentArray.getComponent(heldItemEntity);
 
-      const hasBlocked = heldItemComponent.hasBlocked;
+      // const hasBlocked = heldItemComponent.hasBlocked;
       
       const initialLimbState = getCurrentLimbState(limb);
       
@@ -393,18 +397,12 @@ export function processItemPickupPacket(playerClient: PlayerClient, reader: Pack
    const targetInventoryComponent = InventoryComponentArray.getComponent(entity);
    const targetInventory = getInventory(targetInventoryComponent, inventoryName);
 
-   const pickedUpItem = targetInventory.itemSlots[itemSlot];
-   if (pickedUpItem === undefined) {
+   const pickedUpItem = targetInventory.getItem(itemSlot);
+   if (pickedUpItem === null) {
       return;
    }
 
-   // Remove the item from its previous inventory
-   const amountConsumed = consumeItemFromSlot(entity, targetInventory, itemSlot, amount);
-
-   // Hold the item
-   // Copy it as the consumeItemFromSlot function modifies the original item's count
-   const heldItem = createItem(pickedUpItem.type, amountConsumed, pickedUpItem.nickname, pickedUpItem.namer);
-   heldItemInventory.addItem(heldItem, 1);
+   transferItem(entity, targetInventory, player, heldItemInventory, itemSlot, amount);
 }
 
 export function processItemTransferPacket(playerClient: PlayerClient, reader: PacketReader): void {
@@ -459,23 +457,19 @@ export function processItemReleasePacket(playerClient: PlayerClient, reader: Pac
    const itemSlot = reader.readNumber();
    const amount = reader.readNumber();
 
-   const inventoryComponent = InventoryComponentArray.getComponent(player);
+   const playerInventoryComponent = InventoryComponentArray.getComponent(player);
    
    // Don't release an item if there is no held item
-   const heldItemInventory = getInventory(inventoryComponent, InventoryName.heldItemSlot);
-   const heldItem = heldItemInventory.itemSlots[1];
-   if (heldItem === undefined) {
+   const heldItemInventory = getInventory(playerInventoryComponent, InventoryName.heldItemSlot);
+   const heldItem = heldItemInventory.getItem(1);
+   if (heldItem === null) {
       return;
    }
 
    const targetInventoryComponent = InventoryComponentArray.getComponent(entity);
+   const targetInventory = getInventory(targetInventoryComponent, inventoryName);
 
-   // Add the item to the inventory
-   // Have to use a copy so that the consumeItemTypeFromInventory function doesn't remove from the new item's count!
-   const amountAdded = addItemToSlot(entity, targetInventoryComponent, inventoryName, itemSlot, createItem(heldItem.type, heldItem.count, heldItem.nickname, heldItem.namer), amount);
-
-   // If all of the item was added, clear the held item
-   consumeItemTypeFromInventory(entity, inventoryComponent, InventoryName.heldItemSlot, heldItem.type, amountAdded);
+   transferItem(player, heldItemInventory, entity, targetInventory, itemSlot, amount);
 }
 
 export function processEntitySummonPacket(playerClient: PlayerClient, reader: PacketReader): void {
@@ -500,7 +494,7 @@ export function processEntitySummonPacket(playerClient: PlayerClient, reader: Pa
          return;
       }
    }
-   createEntity(config, playerClient.lastLayer, 0);
+   createEntity(config, playerClient.lastLayer);
 }
 
 export function processToggleSimulationPacket(playerClient: PlayerClient, reader: PacketReader): void {
@@ -824,7 +818,7 @@ export function processPickUpEntityPacket(playerClient: PlayerClient, reader: Pa
             destroyEntity(entity);
             
             const inventoryComponent = InventoryComponentArray.getComponent(player);
-            addItem(player, inventoryComponent, createItem(ItemType.woodenArrow, 1, "", ""));
+            addItem(player, inventoryComponent, createItemAndEntities(ItemType.woodenArrow, 1));
             // @Hack: should be detected in addItem or something. shuldn't have to be manually done at the place of calling, yknow?
             registerPlayerDroppedItemPickup(player);
          }
@@ -836,7 +830,7 @@ export function processPickUpEntityPacket(playerClient: PlayerClient, reader: Pa
          destroyEntity(entity);
 
          const inventoryComponent = InventoryComponentArray.getComponent(player);
-         addItem(player, inventoryComponent, createItem(ItemType.dustfleaEgg, 1, "", ""));
+         addItem(player, inventoryComponent, createItemAndEntities(ItemType.dustfleaEgg, 1));
          // @Hack: should be detected in addItem or something. shuldn't have to be manually done at the place of calling, yknow?
          registerPlayerDroppedItemPickup(player);
          break;
@@ -1072,7 +1066,7 @@ export function processDeconstructBuildingPacket(playerClient: PlayerClient, rea
       const materialComponent = BuildingMaterialComponentArray.getComponent(structure);
       
       if (getEntityType(structure) === EntityType.wall && materialComponent.material === BuildingMaterial.wood) {
-         createItemsOverEntity(structure, ItemType.wooden_wall, 1);
+         createItemsOverEntity(structure, ItemType.woodenWall, 1);
          return;
       }
       
@@ -1225,6 +1219,28 @@ export function processSetDebugEntityPacket(reader: PacketReader): void {
 }
 
 export function processPickupEntityPacket(playerClient: PlayerClient, reader: PacketReader): void {
+   const player = playerClient.instance;
+   
    const entity = reader.readNumber();
-   freezeEntity(entity);
+
+   const inventoryComponent = InventoryComponentArray.getComponent(player);
+   const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar);
+
+   // Figure out which item it is
+   const itemRepresentation = getEntityItemRepresentation(entity);
+   if (itemRepresentation === null || !inventoryHasSpaceForItem(hotbarInventory, itemRepresentation.itemType, itemRepresentation.amount)) {
+      return;
+   }
+
+   const item = createItem(itemRepresentation.itemType, itemRepresentation.amount, [entity]);
+   
+   // Must be added to the inventory before shelving, so the item entity can get properly registered as shelved for the player
+   addItemToInventory(player, hotbarInventory, item);
+   playerClient.hasPickedUpItem = true;
+   
+   shelveEntity(entity);
+
+   const inventoryUseComponent = InventoryUseComponentArray.getComponent(player);
+   const limb = inventoryUseComponent.getLimbInfo(InventoryName.hotbar);
+   checkForNewHeldItem(limb);
 }

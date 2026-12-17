@@ -103,52 +103,52 @@ const completeBlueprint = (blueprintEntity: Entity, blueprintComponent: Blueprin
    switch (blueprintComponent.blueprintType) {
       case BlueprintType.woodenDoor: {
          const config = createDoorConfig(x, y, blueprintEntityHitbox.box.angle, tribe, BuildingMaterial.wood, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.stoneDoor: {
          const config = createDoorConfig(x, y, blueprintEntityHitbox.box.angle, tribe, BuildingMaterial.stone, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.woodenEmbrasure: {
          const config = createEmbrasureConfig(x, y, blueprintEntityHitbox.box.angle, tribe, BuildingMaterial.wood, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.stoneEmbrasure: {
          const config = createEmbrasureConfig(x, y, blueprintEntityHitbox.box.angle, tribe, BuildingMaterial.stone, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.ballista: {
          const config = createBallistaConfig(x, y, blueprintEntityHitbox.box.angle, tribe, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.slingTurret: {
          const config = createSlingTurretConfig(x, y, blueprintEntityHitbox.box.angle, tribe, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.woodenTunnel: {
          const config = createTunnelConfig(x, y, blueprintEntityHitbox.box.angle, tribe, BuildingMaterial.wood, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.stoneTunnel: {
          const config = createTunnelConfig(x, y, blueprintEntityHitbox.box.angle, tribe, BuildingMaterial.stone, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.scrappy: {
          const config = createScrappyConfig(x, y, blueprintEntityHitbox.box.angle, tribe);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.cogwalker: {
          const config = createCogwalkerConfig(x, y, blueprintEntityHitbox.box.angle, tribe);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.fenceGate: {
@@ -163,7 +163,7 @@ const completeBlueprint = (blueprintEntity: Entity, blueprintComponent: Blueprin
          const side2 = sideHitboxes[1];
 
          const config = createFenceGateConfig((side1.box.posX + side2.box.posX) * 0.5, (side1.box.posY + side2.box.posY) * 0.5, blueprintEntityHitbox.box.angle, tribe, connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
 
          // @TEMPORARY @HACK cuz ive made fence gate blueprints destroy the fence they were on when they are first created
          // destroyEntity(blueprintComponent.associatedEntityID);
@@ -172,7 +172,7 @@ const completeBlueprint = (blueprintEntity: Entity, blueprintComponent: Blueprin
       }
       case BlueprintType.warriorHutUpgrade: {
          const config = createWarriorHutConfig(x, y, blueprintEntityHitbox.box.angle, tribe, placeInfo.connections, null);
-         const hut = createEntity(config, getEntityLayer(blueprintEntity), 0);
+         const hut = createEntity(config, getEntityLayer(blueprintEntity));
 
          // Remove the previous hut
          destroyEntity(blueprintComponent.associatedEntityID);
@@ -189,7 +189,7 @@ const completeBlueprint = (blueprintEntity: Entity, blueprintComponent: Blueprin
       // @HACK cuz it no longer upgrades the existing wall, it destroys it and then when finished its a new stone wall
       case BlueprintType.stoneWall: {
          const config = createWallConfig(x, y, blueprintEntityHitbox.box.angle, tribe, BuildingMaterial.stone, placeInfo.connections, null);
-         createEntity(config, getEntityLayer(blueprintEntity), 0);
+         createEntity(config, getEntityLayer(blueprintEntity));
          return;
       }
       case BlueprintType.stoneDoorUpgrade:

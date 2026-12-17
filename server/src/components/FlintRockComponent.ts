@@ -1,11 +1,9 @@
 import { ServerComponentType } from "../../../shared/src/components.js";
 import { ComponentArray } from "./ComponentArray.js";
 
-// @Cleanup: useless component?
+export class FlintRockComponent {}
 
-export class BranchComponent {}
-
-export const BranchComponentArray = new ComponentArray<BranchComponent>(ServerComponentType.branch, true, getDataLength, addDataToPacket);
+export const FlintRockComponentArray = new ComponentArray<FlintRockComponent>(ServerComponentType.flintRock, true, getDataLength, addDataToPacket);
 
 function getDataLength(): number {
    return 0;

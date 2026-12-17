@@ -32,11 +32,11 @@ registerEntityLootOnDeath(EntityType.yeti, {
    getAmount: () => randInt(4, 7)
 });
 registerEntityLootOnDeath(EntityType.yeti, {
-   itemType: ItemType.yeti_hide,
+   itemType: ItemType.yetiHide,
    getAmount: () => randInt(2, 3)
 });
 registerEntityLootOnDeath(EntityType.yeti, {
-   itemType: ItemType.deepfrost_heart,
+   itemType: ItemType.deepfrostHeart,
    getAmount: () => Math.random() < 0.5 ? 1 : 0
 });
 

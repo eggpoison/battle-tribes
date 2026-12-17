@@ -165,7 +165,7 @@ export function runKrumblidHibernateAI(krumblid: Entity, aiHelperComponent: AIHe
          const tribe = hasTamingSkill(tamingComponent, TamingSkillID.imprint) ? tamingComponent.tameTribe : null;
 
          const cocoonConfig = createKrumblidMorphCocoonConfig(krumblidHitbox.box.posX, krumblidHitbox.box.posY, randAngle(), tribe);
-         createEntity(cocoonConfig, getEntityLayer(krumblid), 0);
+         createEntity(cocoonConfig, getEntityLayer(krumblid));
       }
    } else {
       // wandah

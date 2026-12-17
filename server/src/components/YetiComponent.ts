@@ -6,7 +6,7 @@ import { moveEntityToPosition } from "../ai-shared.js";
 import { createSnowballConfig } from "../entities/snowball.js";
 import { AIHelperComponentArray } from "./AIHelperComponent.js";
 import { HealthComponentArray, addLocalInvulnerabilityHash, canDamageEntity, damageEntity, healEntity } from "./HealthComponent.js";
-import { ItemComponentArray } from "./ItemComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { TribeComponentArray } from "./TribeComponent.js";
 import { createEntity, destroyEntity, entityExists, getEntityLayer, getEntityType, surfaceLayer } from "../world.js";
 import { AttackingEntitiesComponent, AttackingEntitiesComponentArray } from "./AttackingEntitiesComponent.js";
@@ -192,7 +192,7 @@ const throwSnowball = (yeti: Entity, size: number, throwAngle: number): void => 
    const snowballHitbox = getConfigTransformComponent(config.components).hitboxes[0];
    addHitboxVelocity(snowballHitbox, velocityMagnitude * Math.sin(angle), velocityMagnitude * Math.cos(angle));
 
-   createEntity(config, getEntityLayer(yeti), 0);
+   createEntity(config, getEntityLayer(yeti));
 }
 
 const throwSnow = (yeti: Entity): void => {
@@ -380,8 +380,8 @@ function onTick(yeti: Entity): void {
             continue;
          }
 
-         const itemComponent = ItemComponentArray.getComponent(entity);
-         if (itemComponent.item.type === ItemType.raw_beef || itemComponent.item.type === ItemType.raw_fish) {
+         const itemComponent = ItemEntityComponentArray.getComponent(entity);
+         if (itemComponent.itemType === ItemType.rawBeef || itemComponent.itemType === ItemType.rawFish) {
             const entityTransformComponent = TransformComponentArray.getComponent(entity);
             const entityHitbox = entityTransformComponent.hitboxes[0];
             

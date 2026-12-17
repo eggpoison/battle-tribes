@@ -101,28 +101,28 @@ export interface AIPlanAssignment<T extends AIPlan = AIPlan> {
 const TOOL_TYPE_FOR_MATERIAL_RECORD: Record<ItemType, ToolType | null> = {
    [ItemType.wood]: "axe",
    [ItemType.workbench]: null,
-   [ItemType.wooden_sword]: null,
-   [ItemType.wooden_axe]: null,
-   [ItemType.wooden_pickaxe]: null,
-   [ItemType.wooden_hammer]: null,
+   [ItemType.woodenSword]: null,
+   [ItemType.woodenAxe]: null,
+   [ItemType.woodenPickaxe]: null,
+   [ItemType.woodenHammer]: null,
    [ItemType.berry]: "sword",
-   [ItemType.raw_beef]: "sword",
-   [ItemType.cooked_beef]: null,
-   [ItemType.rock]: "pickaxe",
-   [ItemType.stone_sword]: null,
-   [ItemType.stone_axe]: null,
-   [ItemType.stone_pickaxe]: null,
-   [ItemType.stone_hammer]: null,
+   [ItemType.rawBeef]: "sword",
+   [ItemType.cookedBeef]: null,
+   [ItemType.stoneChunk]: "pickaxe",
+   [ItemType.stoneSword]: null,
+   [ItemType.stoneAxe]: null,
+   [ItemType.stonePickaxe]: null,
+   [ItemType.stoneHammer]: null,
    [ItemType.leather]: "sword",
-   [ItemType.leather_backpack]: null,
-   [ItemType.cactus_spine]: "sword",
-   [ItemType.yeti_hide]: "sword",
+   [ItemType.leatherBackpack]: null,
+   [ItemType.cactusSpine]: "sword",
+   [ItemType.yetiHide]: "sword",
    [ItemType.frostcicle]: "pickaxe",
    [ItemType.slimeball]: "sword",
    [ItemType.eyeball]: "sword",
-   [ItemType.flesh_sword]: null,
-   [ItemType.tribe_totem]: null,
-   [ItemType.worker_hut]: null,
+   [ItemType.fleshSword]: null,
+   [ItemType.tribeTotem]: null,
+   [ItemType.workerHut]: null,
    [ItemType.barrel]: null,
    [ItemType.frostSword]: null,
    [ItemType.frostPickaxe]: null,
@@ -130,38 +130,38 @@ const TOOL_TYPE_FOR_MATERIAL_RECORD: Record<ItemType, ToolType | null> = {
    [ItemType.frostArmour]: null,
    [ItemType.campfire]: null,
    [ItemType.furnace]: null,
-   [ItemType.wooden_bow]: null,
-   [ItemType.meat_suit]: null,
-   [ItemType.deepfrost_heart]: "sword",
-   [ItemType.raw_fish]: "sword",
-   [ItemType.cooked_fish]: null,
-   [ItemType.fishlord_suit]: null,
-   [ItemType.gathering_gloves]: null,
-   [ItemType.leather_armour]: null,
+   [ItemType.woodenBow]: null,
+   [ItemType.meatSuit]: null,
+   [ItemType.deepfrostHeart]: "sword",
+   [ItemType.rawFish]: "sword",
+   [ItemType.cookedFish]: null,
+   [ItemType.fishlordSuit]: null,
+   [ItemType.gatheringGloves]: null,
+   [ItemType.leatherArmour]: null,
    [ItemType.woodenSpear]: null,
    [ItemType.stoneSpear]: null,
    [ItemType.paper]: null,
-   [ItemType.research_bench]: null,
-   [ItemType.wooden_wall]: null,
-   [ItemType.stone_battleaxe]: null,
-   [ItemType.living_rock]: "pickaxe",
-   [ItemType.planter_box]: null,
-   [ItemType.reinforced_bow]: null,
+   [ItemType.researchBench]: null,
+   [ItemType.woodenWall]: null,
+   [ItemType.stoneBattleaxe]: null,
+   [ItemType.livingRock]: "pickaxe",
+   [ItemType.planterBox]: null,
+   [ItemType.reinforcedBow]: null,
    [ItemType.crossbow]: null,
-   [ItemType.ice_bow]: null,
+   [ItemType.iceBow]: null,
    [ItemType.poop]: null,
-   [ItemType.wooden_spikes]: null,
-   [ItemType.punji_sticks]: null,
+   [ItemType.woodenSpikes]: null,
+   [ItemType.punjiSticks]: null,
    [ItemType.ballista]: null,
-   [ItemType.sling_turret]: null,
-   [ItemType.healing_totem]: null,
+   [ItemType.slingTurret]: null,
+   [ItemType.healingTotem]: null,
    // @Incomplete
    [ItemType.leaf]: null,
-   [ItemType.herbal_medicine]: null,
-   [ItemType.leaf_suit]: null,
+   [ItemType.herbalMedicine]: null,
+   [ItemType.leafSuit]: null,
    [ItemType.seed]: "axe",
-   [ItemType.gardening_gloves]: null,
-   [ItemType.wooden_fence]: null,
+   [ItemType.gardeningGloves]: null,
+   [ItemType.woodenFence]: null,
    [ItemType.fertiliser]: null,
    [ItemType.frostshaper]: null,
    [ItemType.stonecarvingTable]: null,
@@ -205,8 +205,9 @@ const TOOL_TYPE_FOR_MATERIAL_RECORD: Record<ItemType, ToolType | null> = {
    [ItemType.winterskinArmour]: null,
    [ItemType.ivoryTusk]: "sword",
    [ItemType.ivorySpear]: null,
-   [ItemType.sock]: null,
-   [ItemType.mrpebbles]: null,
+   [ItemType.rock]: null,
+   [ItemType.stick]: null,
+   [ItemType.flintRock]: null,
 };
 
 const createAssignment = <T extends AIPlan>(plan: T, children: AIPlanAssignment[]): AIPlanAssignment<T> => {
@@ -613,9 +614,9 @@ export function createPersonalAssignment(entity: Entity, assignment: AIPlanAssig
             // @Cleanup: can be simplified
             switch (toolTypeToGather) {
                case "axe": {
-                  if (!inventoryHasItemType(hotbarInventory, ItemType.wooden_axe)) {
+                  if (!inventoryHasItemType(hotbarInventory, ItemType.woodenAxe)) {
                      children.push(
-                        planToGetItem(tribeComponent.tribe, ItemType.wooden_axe, 1)
+                        planToGetItem(tribeComponent.tribe, ItemType.woodenAxe, 1)
                      );
                   }
                   break;
@@ -623,15 +624,15 @@ export function createPersonalAssignment(entity: Entity, assignment: AIPlanAssig
                case "sword": {
                   if (!entityHasWeapon(entity)) {
                      children.push(
-                        planToGetItem(tribeComponent.tribe, ItemType.wooden_sword, 1)
+                        planToGetItem(tribeComponent.tribe, ItemType.woodenSword, 1)
                      );
                   }
                   break;
                }
                case "pickaxe": {
-                  if (!inventoryHasItemType(hotbarInventory, ItemType.wooden_pickaxe)) {
+                  if (!inventoryHasItemType(hotbarInventory, ItemType.woodenPickaxe)) {
                      children.push(
-                        planToGetItem(tribeComponent.tribe, ItemType.wooden_sword, 1)
+                        planToGetItem(tribeComponent.tribe, ItemType.woodenSword, 1)
                      );
                   }
                   break;

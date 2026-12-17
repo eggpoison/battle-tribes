@@ -490,3 +490,13 @@ export function polarVec2(magnitude: number, direction: number): Point {
 export function averageVec2(v1: Point, v2: Point): Point {
    return new Point((v1.x + v2.x) * 0.5, (v1.y + v2.y) * 0.5);
 }
+
+export function pluraliseWord(word: string): string {
+   // @INCOMPLETE
+   const lastLetter = word[word.length - 1];
+   if (lastLetter === "y") {
+      return word.slice(0, word.length - 2) + "ies";
+   } else {
+      return word + "s";
+   }
+}

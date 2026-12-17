@@ -5,7 +5,7 @@ import { getTileIndexIncludingEdges } from "../../../shared/src/tiles.js";
 import { createSpikyBastardConfig } from "../entities/spiky-bastard.js";
 import Layer from "../Layer.js";
 import { generatePerlinNoise } from "../perlin-noise.js";
-import { createEntityImmediate } from "../world.js";
+import { createEntity } from "../world.js";
 
 const enum Vars {
    /** Number of spiky bastards attempted to be generated per tile */
@@ -70,7 +70,7 @@ export function generateSpikyBastards(undergroundLayer: Layer): void {
          const y = (attachedSubtileY + 0.5 + moveDirY * 1.5) * Settings.SUBTILE_SIZE;
 
          const config = createSpikyBastardConfig(x, y, angle(moveDirX, moveDirY));
-         createEntityImmediate(config, undergroundLayer);
+         createEntity(config, undergroundLayer);
       }
    }
 }

@@ -17,7 +17,7 @@ const RADIUS = 40;
 const HITBOX_PADDING = 3;
 
 registerEntityLootOnDeath(EntityType.cactus, {
-   itemType: ItemType.cactus_spine,
+   itemType: ItemType.cactusSpine,
    getAmount: () => randInt(2, 5)
 });
 

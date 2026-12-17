@@ -4,13 +4,14 @@ import { getPlayerFromUsername } from "./server/player-clients.js";
 import { TribeComponentArray } from "./components/TribeComponent.js";
 import { getRandomPositionInEntity, TransformComponentArray } from "./components/TransformComponent.js";
 import { getHeldItem, InventoryUseComponentArray } from "./components/InventoryUseComponent.js";
-import { createItem } from "./items.js";
+import { createItem, createItemAndEntities, createSpecificItemEntity } from "./items.js";
 import PlayerClient from "./server/PlayerClient.js";
 import { Biome } from "../../shared/src/biomes.js";
 import { Entity, DamageSource } from "../../shared/src/entities.js";
 import { AttackEffectiveness } from "../../shared/src/entity-damage-types.js";
 import { ItemType, getItemTypeFromString, InventoryName } from "../../shared/src/items/items.js";
 import { parseCommand } from "../../shared/src/commands.js";
+import { createEntity, getEntityLayer } from "./world.js";
 
 const ENTITY_SPAWN_RANGE = 200;
 
@@ -35,12 +36,13 @@ const setTime = (time: number): void => {
    // Board.time = time;
 }
 
-const giveItem = (player: Entity, itemType: ItemType, amount: number, nickname: string, namer: string): void => {
+const giveItem = (player: Entity, itemType: ItemType, amount: number): void => {
    if (amount === 0) {
       return;
    }
 
-   addItem(player, InventoryComponentArray.getComponent(player), createItem(itemType, amount, nickname, namer));
+   const item = createItemAndEntities(itemType, amount);
+   addItem(player, InventoryComponentArray.getComponent(player), item);
 }
 
 const tp = (player: Entity, x: number, y: number): void => {
@@ -147,10 +149,10 @@ export function registerCommand(command: string, playerClient: PlayerClient): vo
          }
 
          if (numParameters === 1) {
-            giveItem(player, itemType, 1, "", "");
+            giveItem(player, itemType, 1);
          } else if (numParameters === 2) {
             const amount = parts[2].val as number;
-            giveItem(player, itemType, amount, "", "");
+            giveItem(player, itemType, amount);
          }
          
          break;

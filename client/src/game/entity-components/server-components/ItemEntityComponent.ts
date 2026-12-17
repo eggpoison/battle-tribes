@@ -13,26 +13,26 @@ import { getEntityServerComponentTypes } from "../component-types";
 import { registerServerComponentArray } from "../component-registry";
 import ServerComponentArray from "../ServerComponentArray";
 
-export interface ItemComponentData {
+export interface ItemEntityComponentData {
    readonly itemType: ItemType;
 }
 
-export interface ItemComponent {
+export interface ItemEntityComponent {
    readonly itemType: ItemType;
 }
 
 declare module "../component-registry" {
-   interface ServerComponentRegistry extends RegisterServerComponent<ServerComponentType.item, typeof ItemComponentArray> {}
+   interface ServerComponentRegistry extends RegisterServerComponent<ServerComponentType.itemEntity, typeof ItemEntityComponentArray> {}
 }
 
-export const ItemComponentArray = registerServerComponentArray(
-   ServerComponentType.item,
+export const ItemEntityComponentArray = registerServerComponentArray(
+   ServerComponentType.itemEntity,
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
-ItemComponentArray.populateIntermediateInfo = populateIntermediateInfo;
-ItemComponentArray.onTick = onTick;
+ItemEntityComponentArray.populateIntermediateInfo = populateIntermediateInfo;
+ItemEntityComponentArray.onTick = onTick;
 
-function decodeData(reader: PacketReader): ItemComponentData {
+function decodeData(reader: PacketReader): ItemEntityComponentData {
    const itemType = reader.readNumber();
    return {
       itemType: itemType
@@ -44,7 +44,7 @@ function populateIntermediateInfo(renderObject: EntityRenderObject, entityCompon
    const hitbox = transformComponentData.hitboxes[0];
 
    const serverComponentTypes = getEntityServerComponentTypes(entityComponentData.entityType);
-   const itemComponentData = getServerComponentData(entityComponentData.serverComponentData, serverComponentTypes, ServerComponentType.item);
+   const itemComponentData = getServerComponentData(entityComponentData.serverComponentData, serverComponentTypes, ServerComponentType.itemEntity);
       
    const renderPart = new TexturedRenderPart(
       hitbox,
@@ -56,9 +56,9 @@ function populateIntermediateInfo(renderObject: EntityRenderObject, entityCompon
    renderObject.attachRenderPart(renderPart);
 }
 
-function createComponent(entityComponentData: EntityComponentData): ItemComponent {
+function createComponent(entityComponentData: EntityComponentData): ItemEntityComponent {
    const serverComponentTypes = getEntityServerComponentTypes(entityComponentData.entityType);
-   const itemComponentData = getServerComponentData(entityComponentData.serverComponentData, serverComponentTypes, ServerComponentType.item);
+   const itemComponentData = getServerComponentData(entityComponentData.serverComponentData, serverComponentTypes, ServerComponentType.itemEntity);
 
    return {
       itemType: itemComponentData.itemType
@@ -70,10 +70,10 @@ function getMaxRenderParts(): number {
 }
 
 function onTick(entity: Entity): void {
-   const itemComponent = ItemComponentArray.getComponent(entity);
+   const itemEntityComponent = ItemEntityComponentArray.getComponent(entity);
    
    // Make the deep frost heart item spew blue blood particles
-   if (itemComponent.itemType === ItemType.deepfrost_heart) {
+   if (itemEntityComponent.itemType === ItemType.deepfrostHeart) {
       const transformComponent = TransformComponentArray.getComponent(entity);
       const hitbox = transformComponent.hitboxes[0];
       createDeepFrostHeartBloodParticles(hitbox.box.posX, hitbox.box.posY, 0, 0);

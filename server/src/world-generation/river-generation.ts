@@ -1,7 +1,6 @@
 import { generateOctavePerlinNoise } from "../perlin-noise.js";
 import { Hitbox } from "../hitboxes.js";
 import { createRiverSteppingStoneConfig, RiverSteppingStoneSize } from "../entities/plains/river-stepping-stone.js";
-import { createEntityImmediate } from "../world.js";
 import Layer from "../Layer.js";
 import { getDistanceFromPointToHitbox } from "../ai-shared.js";
 import { getConfigTransformComponent } from "../components.js";
@@ -11,6 +10,7 @@ import { Settings } from "../../../shared/src/settings.js";
 import { TileCoordinates, Point, randFloat, randAngle, randInt, lerp } from "../../../shared/src/utils.js";
 import { tileIsInWorld } from "../../../shared/src/tiles.js";
 import { getRenderChunkIndex } from "../../../shared/src/render-chunks.js";
+import { createEntity } from "../world.js";
 
 // Kinda hacky, used to be just set to 20, but that meant the density of rivers changed with the world size, no good.
 const NUM_RIVERS = 20 * ((Settings.WORLD_SIZE_CHUNKS / 64) ** 2);
@@ -395,7 +395,7 @@ export function generateRiverFeatures(surfaceLayer: Layer, riverTiles: readonly 
          }
 
          localStoneHitboxes.push(stoneHitbox);
-         createEntityImmediate(stoneConfig, surfaceLayer);
+         createEntity(stoneConfig, surfaceLayer);
       }
 
       // Create water rocks

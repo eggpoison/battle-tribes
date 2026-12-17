@@ -1,5 +1,5 @@
 import { Hitbox } from "./hitboxes";
-import { ItemComponentArray } from "./entity-components/server-components/ItemComponent";
+import { ItemEntityComponentArray } from "./entity-components/server-components/ItemEntityComponent";
 import { TransformComponentArray } from "./entity-components/server-components/TransformComponent";
 import Layer from "./Layer";
 import { EntityComponentData, getEntityType } from "./world";
@@ -316,7 +316,7 @@ const structurePlaceIsValid = (hitboxes: readonly Hitbox[], layer: Layer): boole
          continue;
       }
       
-      if (!ItemComponentArray.hasComponent(entity)) {
+      if (!ItemEntityComponentArray.hasComponent(entity)) {
          return false;
       }
    }

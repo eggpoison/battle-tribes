@@ -108,8 +108,8 @@ export function createStructureHighlightShaders(): void {
                // Avoid the repeating pattern look
                // dist *= (dist + 4.0);
 
-               float opacity = sin(dist / 3.0 + u_time * 0.003);
-               opacity = mix(0.5, 0.85, opacity);
+               float opacity = sin(dist / 2.4 + u_time * 0.0023);
+               opacity = mix(0.675, 0.85, opacity);
 
                outputColour = vec4(colour, opacity);
             }

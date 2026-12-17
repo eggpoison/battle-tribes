@@ -1,4 +1,4 @@
-import { HitboxTag, createCircularBox, HitboxCollisionType, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/src/boxes.js";
+import { HitboxTag, createCircularBox, HitboxCollisionType, createRectangularBox } from "../../../../shared/src/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
 import { Entity, EntityType } from "../../../../shared/src/entities.js";
 import { Settings } from "../../../../shared/src/settings.js";
@@ -97,9 +97,8 @@ export function createInguYetuksnoglurblidokowfleaConfig(x: number, y: number, a
          const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.1, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
          setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleBig);
          setHitboxFlipX(mandibleHitbox, sideIsFlipped);
-         mandibleHitbox.box.pivotX = -0.5;
-         mandibleHitbox.box.pivotY = -0.5;
-         setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
+         mandibleHitbox.box.normalisedPivotX = -0.5;
+         mandibleHitbox.box.normalisedPivotY = -0.5;
          addHitboxToTransformComponent(transformComponent, mandibleHitbox);
       }
 
@@ -108,9 +107,8 @@ export function createInguYetuksnoglurblidokowfleaConfig(x: number, y: number, a
          const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.2, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
          setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleMedium);
          setHitboxFlipX(mandibleHitbox, sideIsFlipped);
-         mandibleHitbox.box.pivotX = -0.5;
-         mandibleHitbox.box.pivotY = -0.5;
-         setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
+         mandibleHitbox.box.normalisedPivotX = -0.5;
+         mandibleHitbox.box.normalisedPivotY = -0.5;
          addHitboxToTransformComponent(transformComponent, mandibleHitbox);
       }
    }

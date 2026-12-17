@@ -22,7 +22,11 @@
             "${workspaceRoot}/src/server/server.ts"
          ],
          "cwd": "${workspaceRoot}",
-         "internalConsoleOptions": "openOnSessionStart"
+         "internalConsoleOptions": "openOnSessionStart",
+         "skipFiles": [
+            "<node_internals>/**",
+            "**/node_modules/**"
+         ],
       }
    ]
 }

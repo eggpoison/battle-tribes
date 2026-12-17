@@ -10,8 +10,8 @@ export const enum HitboxFlagBit {
 }
 
 export const enum BoxFlagBit {
-   TOTAL_IS_FLIPPED_X = 1 << 0,
-   PIVOT_TYPE = 1 << 1
+   // @CLEANUP: the only flag?
+   TOTAL_IS_FLIPPED_X = 1 << 0
 }
 
 export const enum HitboxTag {
@@ -81,25 +81,27 @@ export const enum BoxType {
 }
 
 export const enum PivotPointType {
-   // @Cleanup: normalised is the wrong kind of term I feel]
-   /** Coordinates taken as an offset from the hitboxes' position. */
    absolute,
-   /** Coordinates normalised to the hitboxes' size. (-0.5, -0.5) = bottom left, (0, 0) = middle, (0.5, 0.5) = top right */
    normalised
 }
 
 interface BaseBox {
+   // The center of the hitbox.
    // @CLEANUP i should really make this only able to be manipulated through some supplied functions, so places can't mistakenly manipulate it thinking they're being correct
-   // @Cleanup: rename to "x" and "y"
    posX: number;
    posY: number;
    // Offset of the box from its parent. If on a root hitbox of a base entity, does nothing. */
    offsetX: number;
    offsetY: number;
    
-   // Point from which rotation is applied relative to.
-   pivotX: number;
-   pivotY: number;
+   // The pivot point is always considered to be at the center of the offset point, and determines the center the hitbox rotates around.
+   // Coordinates taken as an offset from the hitboxes' position.
+   absolutePivotX: number;
+   absolutePivotY: number;
+   /** Coordinates normalised to the hitboxes' size. (-0.5, -0.5) = bottom left, (0, 0) = middle, (0.5, 0.5) = top right */
+   // @Cleanup: normalised is the wrong kind of term I feel]
+   normalisedPivotX: number;
+   normalisedPivotY: number;
 
    relativeAngle: number;
    /** Angle the hitbox is facing, taken counterclockwise from the positive x axis (radians) */
@@ -135,8 +137,10 @@ export function createCircularBox(posX: number, posY: number, offsetX: number, o
       posY,
       offsetX,
       offsetY,
-      pivotX: 0,
-      pivotY: 0,
+      absolutePivotX: 0,
+      absolutePivotY: 0,
+      normalisedPivotX: 0,
+      normalisedPivotY: 0,
       angle: angle,
       relativeAngle: angle,
       flags: 0,
@@ -150,8 +154,10 @@ export function createRectangularBox(posX: number, posY: number, offsetX: number
       posY,
       offsetX,
       offsetY,
-      pivotX: 0,
-      pivotY: 0,
+      absolutePivotX: 0,
+      absolutePivotY: 0,
+      normalisedPivotX: 0,
+      normalisedPivotY: 0,
       angle: angle,
       relativeAngle: angle,
       flags: 0,
@@ -184,10 +190,6 @@ export function boxIsFlipped(box: Box): boolean {
    return box.flags & BoxFlagBit.TOTAL_IS_FLIPPED_X ? true : false;
 }
 
-export function setBoxPivotType(box: Box, pivotType: PivotPointType): void {
-   box.flags = (box.flags & ~2) | (pivotType << 1);
-}
-
 export function updateSideAxes(box: RectangularBox): void {
    const rotation = box.angle;
    const sinRotation = Math.sin(rotation);
@@ -199,80 +201,42 @@ export function updateSideAxes(box: RectangularBox): void {
    box.axisY = -sinRotation;
 }
 
-export function getRelativePivotPos(box: Box, angle: number): Point {
-   const pivotType: PivotPointType = box.flags & 2;
-   
-   let relativePivotX: number;
-   let relativePivotY: number;
-   if (pivotType === PivotPointType.absolute) {
-      // Absolute
-      relativePivotX = box.pivotX;
-      relativePivotY = box.pivotY;
-   } else {
-      // Normalised
-      
-      let width: number;
-      let height: number;
-      if (boxIsCircular(box)) {
-         width = box.radius * 2;
-         height = box.radius * 2;
-      } else {
-         width = box.width;
-         height = box.height;
-      }
-      
-      relativePivotX = box.pivotX * width;
-      relativePivotY = box.pivotY * height;
-   }
-
-   rotatePointAroundOrigin(relativePivotX, relativePivotY, angle);
-   let rotatedX = _point.x;
-   let rotatedY = _point.y;
-
-   if (box.flags & 1) {
-      rotatedX *= -1;
-   }
-
-   return new Point(rotatedX, rotatedY);
-}
-
 // @Cleanup: just remove the second parameter and access it through the box's parent property.
 export function updateBox(box: Box, parent: Box): void {
    box.posX = parent.posX;
    box.posY = parent.posY;
+   
+   const flipXMultiplier = (box.flags & BoxFlagBit.TOTAL_IS_FLIPPED_X) ? -1 : 1;
+   
+   let width: number;
+   let height: number;
+   if (boxIsCircular(box)) {
+      width = box.radius * 2;
+      height = box.radius * 2;
+   } else {
+      width = box.width;
+      height = box.height;
+   }
+   
+   const pivotX = box.absolutePivotX + box.normalisedPivotX * width;
+   const pivotY = box.absolutePivotY + box.normalisedPivotY * height;
    
    // Now offset from the parent's position based on the hitboxes' offset.
    
    const cosRotation = Math.cos(parent.angle);
    const sinRotation = Math.sin(parent.angle);
 
-   // @Speed: the base offset and pivot offset both scale by flipX independently when they could both be done at once after
-   
-   const flipXMultiplier = (box.flags & BoxFlagBit.TOTAL_IS_FLIPPED_X) ? -1 : 1;
-   
-   let offsetX = box.offsetX * flipXMultiplier;
-   let offsetY = box.offsetY;
+   const offsetX = box.offsetX * flipXMultiplier;
+   const offsetY = box.offsetY;
 
-   // Now pivot the hitbox around the pivot point based on its relative rotation
-   // @Garbage
-   const rotatedRelativePivotPos = getRelativePivotPos(box, box.relativeAngle);
-   const unrotatedRelativePivotPos = getRelativePivotPos(box, 0);
-   offsetX -= rotatedRelativePivotPos.x - unrotatedRelativePivotPos.x;
-   offsetY -= rotatedRelativePivotPos.y - unrotatedRelativePivotPos.y;
-
-   box.posX += cosRotation * offsetX + sinRotation * offsetY;
-   box.posY += cosRotation * offsetY - sinRotation * offsetX;
+   const x = offsetX - pivotX;
+   const y = offsetY - pivotY;
+   
+   box.posX += cosRotation * x + sinRotation * y;
+   box.posY += cosRotation * y - sinRotation * x;
    
    // Update the box's angle
    box.angle = box.relativeAngle * flipXMultiplier + parent.angle;
-
-   // const pivotPointX = box.position.x + relativePivotPos.x - unrotatedRelativePivotPos.x;
-   // const pivotPointY = box.position.y + relativePivotPos.y - unrotatedRelativePivotPos.y;
-
-   // const preX = box.position.x;
-   // const preY = box.position.y;
-   // box.position.x = rotateXAroundPoint(preX, preY, pivotPointX, pivotPointY, box.relativeAngle * box.totalFlipXMultiplier);
-   // box.position.y = rotateYAroundPoint(preX, preY, pivotPointX, pivotPointY, box.relativeAngle * box.totalFlipXMultiplier);
 
    if (!boxIsCircular(box)) {
       updateSideAxes(box);

@@ -7,7 +7,7 @@ import { createReedConfig } from "../entities/reed.js";
 import { WaterTileGenerationInfo } from "./river-generation.js";
 import { generateOctavePerlinNoise } from "../perlin-noise.js";
 import Layer from "../Layer.js";
-import { createEntityImmediate, getEntityType } from "../world.js";
+import { createEntity, getEntityType, pushEntityJoinBuffer } from "../world.js";
 import { getEntitiesInRange } from "../ai-shared.js";
 
 const enum Vars {
@@ -78,7 +78,8 @@ export function generateReeds(surfaceLayer: Layer, riverMainTiles: readonly Wate
                continue;
             }
             const config = createReedConfig(x, y, 0);
-            createEntityImmediate(config, surfaceLayer);
+            createEntity(config, surfaceLayer);
+            pushEntityJoinBuffer();
          }
       }
    }

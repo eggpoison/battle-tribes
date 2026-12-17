@@ -142,7 +142,7 @@ export function createTukmokConfig(x: number, y: number, angle: number): readonl
    const headOffsetRotated = rotatePoint(headOffset, angle);
    const headHitbox = createHitbox(transformComponent, null, createCircularBox(x + headOffsetRotated.x, y + headOffsetRotated.y, headOffset.x, headOffset.y, angle, 40), 3.5, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
    setHitboxTag(headHitbox, HitboxTag.tukmokHead);
-   headHitbox.box.pivotY = -20;
+   headHitbox.box.absolutePivotY = -20;
    addHitboxToTransformComponent(transformComponent, headHitbox);
 
    tetherHitboxes(headHitbox, bodyHitbox, idealHeadDist, 400, 1.8);

@@ -36,7 +36,7 @@ function onTick(cocoon: Entity): void {
       const hitbox = transformComponent.hitboxes[0];
       
       const krumblidConfig = createKrumblidConfig(hitbox.box.posX, hitbox.box.posY, hitbox.box.angle);
-      createEntity(krumblidConfig, getEntityLayer(cocoon), 0);
+      createEntity(krumblidConfig, getEntityLayer(cocoon));
    } else if (stage !== dustfleaMorphCocoonComponent.stage) {
       dustfleaMorphCocoonComponent.stage = stage;
 

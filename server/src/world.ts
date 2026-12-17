@@ -5,7 +5,7 @@ import { assert } from "../../shared/src/utils.js";
 import Layer from "./Layer.js";
 import { removeEntityFromCensus, runTileCensuses } from "./census.js";
 import { ComponentArray, ComponentArrays, getComponentArrayRecord } from "./components/ComponentArray.js";
-import { registerEntityDestruction } from "./server/player-clients.js";
+import { registerEntityDestruction, registerEntityShelving } from "./server/player-clients.js";
 import Tribe from "./Tribe.js";
 import { addLayerBuildingBlockingTiles } from "./layers.js";
 import OPTIONS from "./options.js";
@@ -29,8 +29,6 @@ interface EntityJoinInfo {
    readonly entityConfig: EntityConfig;
    readonly layer: Layer;
    readonly entityComponentTypes: readonly ServerComponentType[];
-   /** Number of ticks remaining until the entity will be added. */
-   ticksRemaining: number;
 }
 
 let ticks = 0;
@@ -186,84 +184,69 @@ export function setEntityLayer(entity: Entity, layer: Layer): void {
    entityLayers[entity] = layer;
 }
 
-export function pushEntityJoinBuffer(shouldTickJoinInfos: boolean): void {
-   // NOTE: The logic in here should be mirrored with the addEntityImmediate function. Changes should be made to both functions at once
-   
+export function pushEntityJoinBuffer(): void {
+   if (entityJoinBuffer.length === 0) {
+      return;
+   }
+
    // Push entities
-   let finalPushedIdx: number | undefined;
    for (let i = 0; i < entityJoinBuffer.length; i++) {
       const joinInfo = entityJoinBuffer[i];
-      if (joinInfo.ticksRemaining === 0) {
-         entityTypes[joinInfo.entity] = joinInfo.entityConfig.entityType;
-         entityLayers[joinInfo.entity] = joinInfo.layer;
-         entitySpawnTicks[joinInfo.entity] = ticks;
 
-         // Add lights
-         for (const lightCreationInfo of joinInfo.entityConfig.lights) {
-            attachLightToHitbox(lightCreationInfo.light, lightCreationInfo.attachedHitbox, joinInfo.entity);
-         }
+      entityTypes[joinInfo.entity] = joinInfo.entityConfig.entityType;
+      entityLayers[joinInfo.entity] = joinInfo.layer;
+      entitySpawnTicks[joinInfo.entity] = ticks;
 
-         finalPushedIdx = i;
-      } else if (shouldTickJoinInfos) {
-         joinInfo.ticksRemaining--;
+      // Add lights
+      for (const lightCreationInfo of joinInfo.entityConfig.lights) {
+         attachLightToHitbox(lightCreationInfo.light, lightCreationInfo.attachedHitbox, joinInfo.entity);
       }
    }
    
-   const componentArrayFinalJoiningIndexes = {} as Record<ServerComponentType, number | null>;
-   
    // Push components
+   const componentArrayQueueLengths = [];
    for (let i = 0; i < ComponentArrays.length; i++) {
       const componentArray = ComponentArrays[i];
-      componentArray.pushComponentsFromBuffer();
-
-      const finalJoiningIdx = componentArray.getFinalJoiningBufferIdx();
-      componentArrayFinalJoiningIndexes[componentArray.componentType] = finalJoiningIdx;
-      
-      if (shouldTickJoinInfos) {
-         componentArray.tickJoinInfos(finalJoiningIdx);
-      }
+      componentArray.pushComponentQueue();
+      componentArrayQueueLengths.push(componentArray.componentBufferEntities.length)
    }
 
    // Do this before the onJoin function so that child configs get registered to the parent transformComponetns in time for the onJoin functions
-   if (finalPushedIdx !== undefined) {
-      // Check if there are any entities which are immediately being carried or have children
-      for (let i = 0; i <= finalPushedIdx; i++) {
-         const joinInfo = entityJoinBuffer[i];
+   // Check if there are any entities which are immediately being carried or have children
+   for (let i = 0; i < entityJoinBuffer.length; i++) {
+      const joinInfo = entityJoinBuffer[i];
 
-         const attachInfo = joinInfo.entityConfig.attachInfo;
-         if (attachInfo !== undefined) {
-            if (entityConfigAttachInfoIsTethered(attachInfo)) {
-               attachEntityWithTether(joinInfo.entity, attachInfo.parentHitbox.entity, attachInfo.parentHitbox, attachInfo.idealDistance, attachInfo.springConstant, attachInfo.damping, attachInfo.isPartOfParent);
-            } else {
-               attachHitboxRaw(attachInfo.attachedHitbox, attachInfo.parentHitbox, attachInfo.isPartOfParent);
-            }
-         }
-
-         const childConfigs = joinInfo.entityConfig.childConfigs;
-         if (childConfigs !== undefined) {
-            for (const childConfig of childConfigs) {
-               // Find the join info for the child
-               // @Speed !
-               let childJoinInfo: EntityJoinInfo | undefined;
-               for (let j = 0; j <= finalPushedIdx; j++) {
-                  const currentJoinInfo = entityJoinBuffer[j];
-                  if (currentJoinInfo.entityConfig === childConfig.entityConfig) {
-                     childJoinInfo = currentJoinInfo
-                     break;
-                  }
-               }
-               assert(childJoinInfo !== undefined);
-               
-               attachHitboxRaw(childConfig.attachedHitbox, childConfig.parentHitbox, childConfig.isPartOfParent);
-            }
+      const attachInfo = joinInfo.entityConfig.attachInfo;
+      if (attachInfo !== undefined) {
+         if (entityConfigAttachInfoIsTethered(attachInfo)) {
+            attachEntityWithTether(joinInfo.entity, attachInfo.parentHitbox.entity, attachInfo.parentHitbox, attachInfo.idealDistance, attachInfo.springConstant, attachInfo.damping, attachInfo.isPartOfParent);
+         } else {
+            attachHitboxRaw(attachInfo.attachedHitbox, attachInfo.parentHitbox, attachInfo.isPartOfParent);
          }
       }
 
-      // Clear pushed entities from queue
-      const numPushedEntities = finalPushedIdx + 1;
-      entityJoinBuffer.splice(0, numPushedEntities);
+      const childConfigs = joinInfo.entityConfig.childConfigs;
+      if (childConfigs !== undefined) {
+         for (const childConfig of childConfigs) {
+            // Find the join info for the child
+            // @Speed !
+            let childJoinInfo: EntityJoinInfo | undefined;
+            for (let j = 0; j < entityJoinBuffer.length; j++) {
+               const currentJoinInfo = entityJoinBuffer[j];
+               if (currentJoinInfo.entityConfig === childConfig.entityConfig) {
+                  childJoinInfo = currentJoinInfo
+                  break;
+               }
+            }
+            assert(childJoinInfo !== undefined);
+            
+            attachHitboxRaw(childConfig.attachedHitbox, childConfig.parentHitbox, childConfig.isPartOfParent);
+         }
+      }
    }
 
+   const numJoinedEntities = entityJoinBuffer.length;
+   
    // Once all new components are added, call on join functions and clear buffers
    for (let i = 0; i < ComponentArrays.length; i++) {
       const componentArray = ComponentArrays[i];
@@ -271,24 +254,26 @@ export function pushEntityJoinBuffer(shouldTickJoinInfos: boolean): void {
       // NOTE: For this to work correctly, a component should never be inserted at
       // or before the final joining idx by an onJoin function.
 
-      const finalJoiningIdx = componentArrayFinalJoiningIndexes[componentArray.componentType];
-      
       const onJoin = componentArray.onJoin;
-      if (onJoin !== undefined && finalJoiningIdx !== null) {
-         const componentBufferIDs = componentArray.getComponentBufferIDs();
+      if (onJoin !== undefined) {
+         const componentBufferEntities = componentArray.componentBufferEntities;
 
-         for (let j = 0; j <= finalJoiningIdx; j++) {
-            const entityID = componentBufferIDs[j];
+         const numEntities = componentArrayQueueLengths[i];
+         for (let j = 0; j < numEntities; j++) {
+            const entityID = componentBufferEntities[j];
             onJoin(entityID);
          }
       }
 
-      componentArray.clearJoinedComponents(finalJoiningIdx);
+      componentArray.clearComponentQueue(componentArrayQueueLengths[i]);
    }
+
+   // Clear pushed entities from queue
+   entityJoinBuffer.splice(0, numJoinedEntities);
 }
 
 // @Hack? joinDelayTicks is really only used for guardian gem smash attack
-export function createEntity<ComponentTypes extends ServerComponentType>(entityConfig: EntityConfig, layer: Layer, joinDelayTicks: number): Entity {
+export function createEntity<ComponentTypes extends ServerComponentType>(entityConfig: EntityConfig, layer: Layer): Entity {
    const entity = entityIDCounter++;
    
    const componentTypes = getEntityComponentTypes(entityConfig.entityType);
@@ -310,115 +295,67 @@ export function createEntity<ComponentTypes extends ServerComponentType>(entityC
       }
    }
    
-   // Add to component array buffers
+   // Add components
    for (let i = 0; i < componentTypes.length; i++) {
       const componentType = componentTypes[i];
       const component = entityConfig.components[i]!;
 
       const componentArray = componentArrayRecord[componentType] as ComponentArray<object, ComponentTypes>;
-      componentArray.addComponentToBuffer(entity, component, joinDelayTicks);
+      componentArray.addComponentToQueue(entity, component);
    }
 
-   addEntityToJoinBuffer(entity, entityConfig, layer, componentTypes, joinDelayTicks);
+   addEntityToJoinBuffer(entity, entityConfig, layer, componentTypes);
 
    // @Hack? Should the child configs just be handled on the entity config when adding it to the world?
    if (entityConfig.childConfigs !== undefined) {
       for (const childConfig of entityConfig.childConfigs) {
-         createEntity(childConfig.entityConfig, layer, joinDelayTicks);
+         createEntity(childConfig.entityConfig, layer);
       }
    }
 
    return entity;
 }
 
-export function freezeEntity(entity: Entity): void {
+/** Takes an entity out of being interactable by the world, allowing it to return to the world at a later date. */
+export function shelveEntity(entity: Entity): void {
    const entityType = getEntityType(entity);
    const componentTypes = getEntityComponentTypes(entityType);
 
    const componentArrayRecord = getComponentArrayRecord();
    
-   // Remove from component arrays
+   // Deactivate components
    for (let i = 0; i < componentTypes.length; i++) {
       const componentType = componentTypes[i];
+      const componentArray = componentArrayRecord[componentType];
       
-      const componentArray = componentArrayRecord[componentType];
-      componentArray.removeComponent(entity);
+      if (componentArray.onRemove !== undefined) {
+         componentArray.onRemove(entity);
+      }
+      
+      componentArray.queueComponentDeactivate(entity);
    }
+
+   // Hide it from players (otherwise they would have no idea that the entity was shelved)
+   registerEntityShelving(entity);
 }
 
-export function unfreezeEntity(): void {
+export function unshelveEntity(entity: Entity): void {
+   const entityType = getEntityType(entity);
+   const componentTypes = getEntityComponentTypes(entityType);
 
-}
-
-/**
- * Creates the entity and immediately adds it to the board, forgoeing the entity join queue system.
- * THIS FUNCTION IS TO BE USED IN VERY SPECIFIC PLACES, NOT TO BE MEDDLED WITH!! DO NOT YOU THIKN ABOUT IT!! createEntity IS FINE N DANDY!!!!!!!!
- */
-export function createEntityImmediate<ComponentTypes extends ServerComponentType>(entityConfig: EntityConfig, layer: Layer): Entity {
-   // NOTE: The logic in here should be mirrored with the pushEntityJoinBuffer function. Changes should be made to both functions at once
-
-   const entity = entityIDCounter++;
-
-   const componentTypes = getEntityComponentTypes(entityConfig.entityType);
    const componentArrayRecord = getComponentArrayRecord();
-
-   // Run initialise functions
+   
+   // Reactivate components
    for (let i = 0; i < componentTypes.length; i++) {
       const componentType = componentTypes[i];
       const componentArray = componentArrayRecord[componentType];
 
-      if (componentArray.onInitialise !== undefined) {
-         // @Cleanup: first 2 parameters can be combined
-         componentArray.onInitialise(entityConfig, entity, layer);
+      if (componentArray.onJoin !== undefined) {
+         componentArray.onJoin(entity);
       }
+      
+      componentArray.activateComponent(entity);
    }
-
-   entityTypes[entity] = entityConfig.entityType;
-   entityLayers[entity] = layer;
-   entitySpawnTicks[entity] = ticks;
-
-   // Add lights
-   for (const lightCreationInfo of entityConfig.lights) {
-      attachLightToHitbox(lightCreationInfo.light, lightCreationInfo.attachedHitbox, entity);
-   }
-
-   for (let i = 0; i < componentTypes.length; i++) {
-      const componentType = componentTypes[i];
-      const component = entityConfig.components[i]!;
-
-      const componentArray = componentArrayRecord[componentType] as ComponentArray<object, ComponentTypes>;
-      componentArray.addComponent(entity, component);
-   }
-
-   const attachInfo = entityConfig.attachInfo;
-   if (attachInfo !== undefined) {
-      if (entityConfigAttachInfoIsTethered(attachInfo)) {
-         attachEntityWithTether(entity, attachInfo.parentHitbox.entity, attachInfo.parentHitbox, attachInfo.idealDistance, attachInfo.springConstant, attachInfo.damping, attachInfo.isPartOfParent);
-      } else {
-         attachHitboxRaw(attachInfo.attachedHitbox, attachInfo.parentHitbox, attachInfo.isPartOfParent);
-         console.log(attachInfo.parentHitbox.rootEntity);
-      }
-   }
-
-   // @Hack? Should the child configs just be handled on the entity config when adding it to the world?
-   const childConfigs = entityConfig.childConfigs;
-   if (childConfigs !== undefined) {
-      for (const childConfig of childConfigs) {
-         createEntityImmediate(childConfig.entityConfig, layer);
-         attachHitboxRaw(childConfig.attachedHitbox, childConfig.parentHitbox, childConfig.isPartOfParent);
-      }
-   }
-
-   for (const componentType of componentTypes) {
-      const componentArray = componentArrayRecord[componentType] as ComponentArray<object, ComponentTypes>;
-
-      const onJoin = componentArray.onJoin;
-      if (onJoin !== undefined) {
-         onJoin(entity);
-      }
-   }
-
-   return entity;
 }
 
 export function markNearbyDestroyedEntities(): void {
@@ -504,37 +441,37 @@ export function destroyEntity(entity: Entity): void {
    }
 }
 
-export function addEntityToJoinBuffer(entity: Entity, entityConfig: EntityConfig, layer: Layer, entityComponentTypes: readonly ServerComponentType[], joinDelayTicks: number): void {
-   // Find a spot for the entity
-   
+export function addEntityToJoinBuffer(entity: Entity, entityConfig: EntityConfig, layer: Layer, entityComponentTypes: readonly ServerComponentType[]): void {
    const joinInfo: EntityJoinInfo = {
       entity: entity,
       entityConfig: entityConfig,
       layer: layer,
-      entityComponentTypes: entityComponentTypes,
-      ticksRemaining: joinDelayTicks
+      entityComponentTypes: entityComponentTypes
    };
 
-   // Find a spot for the entity
-   let insertIdx = entityJoinBuffer.length;
-   // @Speed: use binary sort if it matters
-   for (let i = 0; i < entityJoinBuffer.length; i++) {
-      if (entityJoinBuffer[i].ticksRemaining > joinDelayTicks) {
-         insertIdx = i;
-         break;
-      }
-   }
-   entityJoinBuffer.splice(insertIdx, 0, joinInfo);
+   entityJoinBuffer.push(joinInfo);
 }
 
 export function tickEntities(): void {
    const gameTicks = getGameTicks();
    for (const componentArray of ComponentArrays) {
       if (componentArray.onTick !== undefined && gameTicks % componentArray.onTick.tickInterval === 0) {
-         const func = componentArray.onTick.func;
-         for (let i = 0; i < componentArray.activeEntities.length; i++) {
-            const entity = componentArray.activeEntities[i];
-            func(entity);
+         const tickFunc = componentArray.onTick.func;
+
+         let minIdx: number;
+         let maxIdx: number;
+         if (componentArray.isActiveByDefault) {
+            minIdx = componentArray.upperSectionIdx;
+            maxIdx = componentArray.components.length - 1;
+         } else {
+            minIdx = 0;
+            maxIdx = componentArray.upperSectionIdx - 1;
+         }
+         
+         for (let i = minIdx; i <= maxIdx; i++) {
+            const entity = componentArray.indexToEntityMap[i];
+            assert(entity);
+            tickFunc(entity);
          }
       }
 

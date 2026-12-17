@@ -23,7 +23,7 @@ import Layer from "../../Layer";
 import { readHitboxFromData, updateHitboxFromData, updatePlayerHitboxFromData } from "../../networking/packet-hitboxes";
 import { playerIsLightspeed } from "../../event-handling";
 import { registerServerComponentArray } from "../component-registry";
-import { markFilthyRenderObject, unmarkFilthyRenderObject } from "../../rendering/render-part-matrices";
+import { markDirtyRenderObject, markFilthyRenderObject, unmarkFilthyRenderObject } from "../../rendering/render-part-matrices";
 
 export interface TransformComponentData {
    readonly traction: number;
@@ -180,6 +180,9 @@ const cleanHitboxIncludingChildrenTransform = (hitbox: Hitbox): void => {
    for (const childHitbox of hitbox.children) {
       cleanHitboxIncludingChildrenTransform(childHitbox);
    }
+
+   const renderObject = getEntityRenderObject(hitbox.entity);
+   markDirtyRenderObject(renderObject);
 }
 
 export function cleanEntityTransform(entity: Entity): void {
@@ -443,7 +446,7 @@ export const TransformComponentArray = registerServerComponentArray(
    ServerComponentType.transform,
    new ServerComponentArray(false, createComponent, getMaxRenderParts, decodeData)
 );
-TransformComponentArray.onLoad = onLoad;
+TransformComponentArray.onJoin = onJoin;
 TransformComponentArray.onTick = onTick;
 TransformComponentArray.onUpdate = onUpdate;
 TransformComponentArray.onRemove = onRemove;
@@ -528,7 +531,7 @@ function getMaxRenderParts(): number {
    return 0;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    cleanEntityTransform(entity);
 }
 
@@ -627,6 +630,9 @@ function onRemove(entity: Entity): void {
    for (const chunk of transformComponent.chunks) {
       removeFromChunk(entity, chunk, layer);
    }
+
+   // @SPEED only necessary for if the entity is being shelved!!
+   transformComponent.chunks.clear();
 }
 
 function updateFromData(data: TransformComponentData, entity: Entity): void {
@@ -653,7 +659,7 @@ function updateFromData(data: TransformComponentData, entity: Entity): void {
    }
 
    if (anyHitboxHasVelocity) {
-      TransformComponentArray.activateComponent(transformComponent, entity);
+      TransformComponentArray.activateComponent(entity);
 
       const renderObject = getEntityRenderObject(entity);
       markFilthyRenderObject(renderObject);
@@ -703,7 +709,7 @@ function updatePlayerFromData(data: TransformComponentData, isInitialData: boole
 
    // @Copynpaste
    if (anyHitboxHasVelocity) {
-      TransformComponentArray.activateComponent(transformComponent, playerInstance!);
+      TransformComponentArray.activateComponent(playerInstance!);
 
       const renderObject = getEntityRenderObject(playerInstance!);
       markFilthyRenderObject(renderObject);
@@ -713,6 +719,8 @@ function updatePlayerFromData(data: TransformComponentData, isInitialData: boole
       const renderObject = getEntityRenderObject(playerInstance!);
       unmarkFilthyRenderObject(renderObject);
    }
+
+   cleanEntityTransform(playerInstance!);
 
    let canAscendLayer = false;
    if (getCurrentLayer() === undergroundLayer) {
@@ -833,10 +841,8 @@ export function changeEntityLayer(entity: Entity, newLayer: Layer): void {
    const transformComponent = TransformComponentArray.getComponent(entity);
    const previousLayer = getEntityLayer(entity);
 
-   const renderObject = getEntityRenderObject(entity);
-
-   previousLayer.removeEntityFromRendering(entity, renderObject.renderLayer);
-   newLayer.addEntityToRendering(entity, renderObject.renderLayer, renderObject.renderHeight);
+   previousLayer.removeEntityFromRendering(entity);
+   newLayer.addEntityToRendering(entity);
 
    // Remove from all previous chunks
    for (const chunk of transformComponent.chunks) {
@@ -868,4 +874,42 @@ export function calculateEntityTotalMass(transformComponent: TransformComponent)
       totalMass += getHitboxTotalMassIncludingChildren(hitbox);
    }
    return totalMass;
+}
+
+const propagateRootEntityChange = (hitbox: Hitbox, rootEntity: Entity): void => {
+   hitbox.rootEntity = rootEntity;
+
+   // const transformComponent = TransformComponentArray.getComponent(hitbox.entity);
+   // transformComponent.isDirty = true;
+   
+   for (const childHitbox of hitbox.children) {
+      propagateRootEntityChange(childHitbox, rootEntity);
+   }
+}
+
+export function attachHitboxRaw(hitbox: Hitbox, parentHitbox: Hitbox): void {
+   assert(hitbox.rootEntity !== parentHitbox.rootEntity);
+   assert(hitbox.parent === null);
+   assert(!parentHitbox.children.includes(hitbox));
+   
+   propagateRootEntityChange(hitbox, parentHitbox.rootEntity);
+   hitbox.parent = parentHitbox;
+   hitbox.parent.children.push(hitbox);
+}
+
+/** Detatches a hitbox from its parent. */
+export function detachHitbox(hitbox: Hitbox): void {
+   if (hitbox.parent === null) {
+      return;
+   }
+
+   const idx = hitbox.parent.children.indexOf(hitbox);
+   assert(idx !== -1);
+   hitbox.parent.children.splice(idx, 1);
+            
+   hitbox.box.relativeAngle += hitbox.parent.box.angle;
+   hitbox.previousRelativeAngle += hitbox.parent.box.angle;
+
+   hitbox.parent = null;
+   propagateRootEntityChange(hitbox, hitbox.entity);
 }

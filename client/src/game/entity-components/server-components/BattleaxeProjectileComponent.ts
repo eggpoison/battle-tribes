@@ -19,7 +19,7 @@ export const BattleaxeProjectileComponentArray = registerServerComponentArray(
    ServerComponentType.battleaxeProjectile,
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
-BattleaxeProjectileComponentArray.onLoad = onLoad;
+BattleaxeProjectileComponentArray.onJoin = onJoin;
 BattleaxeProjectileComponentArray.onTick = onTick;
 
 function decodeData(): BattleaxeProjectileComponentData {
@@ -34,7 +34,7 @@ function getMaxRenderParts(): number {
    return 0;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    playWhoosh(entity);
 }
 

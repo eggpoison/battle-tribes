@@ -32,7 +32,7 @@ export const GuardianGemQuakeComponentArray = registerServerComponentArray(
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
 GuardianGemQuakeComponentArray.populateIntermediateInfo = populateIntermediateInfo;
-GuardianGemQuakeComponentArray.onLoad = onLoad;
+GuardianGemQuakeComponentArray.onJoin = onJoin;
 
 function decodeData(reader: PacketReader): GuardianGemQuakeComponentData {
    reader.padOffset(Bytes.Float32);
@@ -61,7 +61,7 @@ function getMaxRenderParts(): number {
    return 1;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    const transformComponent = TransformComponentArray.getComponent(entity);
    for (let i = 0; i < 2; i++) {
       createGemQuakeProjectile(transformComponent);

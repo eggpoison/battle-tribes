@@ -1,37 +1,35 @@
-import { InventoryName, ITEM_INFO_RECORD, ITEM_TYPE_RECORD, itemInfoIsTool, ItemType } from "../../../../../shared/src/items/items";
-import { Entity, EntityType, LimbAction } from "../../../../../shared/src/entities";
+import { getEntityItemType, InventoryName, Item, ITEM_INFO_RECORD, ITEM_TYPE_RECORD, itemInfoIsTool, ItemType } from "../../../../../shared/src/items/items";
+import { Entity, LimbAction } from "../../../../../shared/src/entities";
 import { copyLimbState, createZeroedLimbState, interpolateLimbState, LimbConfiguration, LimbState, RESTING_LIMB_STATES, SHIELD_BASH_PUSHED_LIMB_STATE, SHIELD_BASH_WIND_UP_LIMB_STATE, SHIELD_BLOCKING_LIMB_STATE, SPEAR_CHARGED_LIMB_STATE } from "../../../../../shared/src/attack-patterns";
 import { _point, assert, lerp, Point, randAngle, randFloat, randItem } from "../../../../../shared/src/utils";
 import { BlockType, ServerComponentType } from "../../../../../shared/src/components";
 import { Settings } from "../../../../../shared/src/settings";
 import { PacketReader } from "../../../../../shared/src/packets";
-import CLIENT_ITEM_INFO_RECORD from "../../client-item-info";
 import Particle from "../../Particle";
 import { ParticleColour, ParticleRenderLayer, addMonocolourParticleToBufferContainer, lowMonocolourParticles } from "../../rendering/webgl/particle-rendering";
 import { animateLimb, createCraftingAnimationParticles, createMedicineAnimationParticles, generateRandomLimbPosition, updateBandageRenderPart, updateCustomItemRenderPart } from "../../limb-animations";
-import { createBlockParticle, createDeepFrostHeartBloodParticles, createEmberParticle, createSlurbParticle, createSmokeParticle } from "../../particles";
+import { createBlockParticle } from "../../particles";
 import { VisualRenderPart, RenderPart } from "../../render-parts/render-parts";
 import TexturedRenderPart from "../../render-parts/TexturedRenderPart";
 import RenderAttachPoint from "../../render-parts/RenderAttachPoint";
-import { EntityComponentData, getEntityRenderObject, getEntityType } from "../../world";
-import { TransformComponentArray } from "./TransformComponent";
+import { EntityComponentData, entityExists, getEntityRenderObject, getEntityType, shelveEntity, unshelveEntity } from "../../world";
+import { attachHitboxRaw, detachHitbox, TransformComponentArray } from "./TransformComponent";
 import ServerComponentArray from "../ServerComponentArray";
-import { Light, removeLight } from "../../lights";
-import { getRenderPartRenderPosition } from "../../rendering/render-part-matrices";
+import { Light } from "../../lights";
 import { getHumanoidRadius } from "./TribesmanComponent";
 import { playerInstance } from "../../player";
-import { getHitboxVelocity, Hitbox } from "../../hitboxes";
+import { getHitboxVelocity, Hitbox, setHitboxRelativeAngle } from "../../hitboxes";
 import { tickIntervalHasPassed } from "../../networking/snapshots";
 import { tickPlayerItems } from "../../player-action-handling";
 import { playSoundOnHitbox } from "../../sound";
 import { getEntityServerComponentTypes } from "../component-types";
 import { getServerComponentData } from "../component-types";
-import { getRenderThingsByTag } from "../../render-parts/render-part-tags";
+import { addRenderPartTag, getRenderThingsByTag } from "../../render-parts/render-part-tags";
 import { setRenderPartShakeAmount } from "../../render-parts/render-part-shake-amounts";
 import { currentSnapshot } from "../../networking/snapshots";
 import { registerServerComponentArray } from "../component-registry";
 import { TextureIndex } from "../../../texture-index";
-import { HeldItemComponentArray } from "./HeldItemComponent";
+import { ItemEntityComponentArray } from "./ItemEntityComponent";
 
 export interface LimbInfo {
    selectedItemSlot: number;
@@ -84,7 +82,6 @@ export interface InventoryUseComponent {
 
    readonly limbAttachPoints: RenderAttachPoint[];
    readonly limbRenderParts: VisualRenderPart[];
-   readonly activeItemRenderParts: Partial<Record<number, TexturedRenderPart>>;
    readonly inactiveCrossbowArrowRenderParts: Record<number, VisualRenderPart>;
    readonly arrowRenderParts: Partial<Record<number, VisualRenderPart>>;
 
@@ -111,7 +108,7 @@ const HAND_RESTING_ROTATION = 0;
 const ITEM_RESTING_ROTATION = 0;
 
 const BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_large_woodenBow,
+   TextureIndex.entities_itemEntity_woodenBow,
    TextureIndex.miscellaneous_bowChargeStates_woodenBowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_woodenBowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_woodenBowCharge3,
@@ -120,7 +117,7 @@ const BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
 ];
 
 const REINFORCED_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_large_reinforcedBow,
+   TextureIndex.entities_itemEntity_reinforcedBow,
    TextureIndex.miscellaneous_bowChargeStates_reinforcedBowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_reinforcedBowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_reinforcedBowCharge3,
@@ -129,7 +126,7 @@ const REINFORCED_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
 ];
 
 const ICE_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_large_iceBow,
+   TextureIndex.entities_itemEntity_iceBow,
    TextureIndex.miscellaneous_bowChargeStates_iceBowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_iceBowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_iceBowCharge3,
@@ -138,7 +135,7 @@ const ICE_BOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
 ];
 
 const CROSSBOW_CHARGE_TEXTURE_SOURCES: readonly TextureIndex[] = [
-   TextureIndex.items_large_crossbow,
+   TextureIndex.entities_itemEntity_crossbow,
    TextureIndex.miscellaneous_bowChargeStates_crossbowCharge1,
    TextureIndex.miscellaneous_bowChargeStates_crossbowCharge2,
    TextureIndex.miscellaneous_bowChargeStates_crossbowCharge3,
@@ -156,7 +153,7 @@ const FOOD_EATING_COLOURS: { [T in ItemType as Exclude<T, FilterHealingItemTypes
       [217/255, 26/255, 20/255],
       [227/255, 137/255, 129/255]
    ],
-   [ItemType.raw_beef]: [
+   [ItemType.rawBeef]: [
       [117/255, 25/255, 40/255],
       [153/255, 29/255, 37/255],
       [217/255, 41/255, 41/255],
@@ -165,7 +162,7 @@ const FOOD_EATING_COLOURS: { [T in ItemType as Exclude<T, FilterHealingItemTypes
       [217/255, 124/255, 124/255],
       [217/255, 173/255, 173/255]
    ],
-   [ItemType.cooked_beef]: [
+   [ItemType.cookedBeef]: [
       [33/255, 24/255, 12/255],
       [92/255, 55/255, 43/255],
       [123/255, 78/255, 54/255],
@@ -173,7 +170,7 @@ const FOOD_EATING_COLOURS: { [T in ItemType as Exclude<T, FilterHealingItemTypes
       [159/255, 124/255, 86/255],
       [164/255, 131/255, 96/255]
    ],
-   [ItemType.raw_fish]: [
+   [ItemType.rawFish]: [
       [33/255, 24/255, 12/255],
       [92/255, 55/255, 43/255],
       [123/255, 78/255, 54/255],
@@ -181,7 +178,7 @@ const FOOD_EATING_COLOURS: { [T in ItemType as Exclude<T, FilterHealingItemTypes
       [159/255, 124/255, 86/255],
       [164/255, 131/255, 96/255]
    ],
-   [ItemType.cooked_fish]: [
+   [ItemType.cookedFish]: [
       [33/255, 24/255, 12/255],
       [92/255, 55/255, 43/255],
       [123/255, 78/255, 54/255],
@@ -190,7 +187,7 @@ const FOOD_EATING_COLOURS: { [T in ItemType as Exclude<T, FilterHealingItemTypes
       [164/255, 131/255, 96/255]
    ],
    // @Incomplete
-   [ItemType.herbal_medicine]: [
+   [ItemType.herbalMedicine]: [
       [33/255, 24/255, 12/255],
       [92/255, 55/255, 43/255],
       [123/255, 78/255, 54/255],
@@ -316,33 +313,66 @@ export function getCurrentLimbState(limb: LimbInfo): LimbState {
 export function getPlayerLimbHitbox(limb: LimbInfo): Hitbox {
    const transformComponent = TransformComponentArray.getComponent(playerInstance!);
    // @Hack
-   if (limb.inventoryName === InventoryName.hotbar) {
-      return transformComponent.hitboxes[1];
-   } else {
-      return transformComponent.hitboxes[2];
-   }
+   return transformComponent.hitboxes[limb.inventoryName === InventoryName.hotbar ? 1 : 2];
 }
 
-const getHeldItemEntity = (entity: Entity, limb: LimbInfo): Entity | null => {
-   const transformComponent = TransformComponentArray.getComponent(entity);
-   // @Hack
-   const limbHitbox = transformComponent.hitboxes[limb.inventoryName === InventoryName.hotbar ? 1 : 2];
-   for (const child of limbHitbox.children) {
-      if (getEntityType(child.entity) === EntityType.heldItem) {
-         return child.entity;
+export function updatePlayerHeldItem(inventoryName: InventoryName, newHeldItem: Item | null): void {
+   const inventoryUseComponent = InventoryUseComponentArray.getComponent(playerInstance!);
+   const limb = getLimbByInventoryName(inventoryUseComponent, inventoryName);
+   
+   const existingHeldItemEntity = limb.heldItemEntity;
+
+   // If something was there already, get rid of it
+   if (existingHeldItemEntity !== (newHeldItem !== null ? newHeldItem.entities[0] : 0) && entityExists(existingHeldItemEntity)) {
+      shelveEntity(existingHeldItemEntity);
+      limb.heldItemEntity = 0;
+      
+      const itemTransformComponent = TransformComponentArray.getComponent(existingHeldItemEntity);
+      const itemHitbox = itemTransformComponent.hitboxes[0];
+      detachHitbox(itemHitbox);
+   }
+
+   if (newHeldItem !== null) {
+      const newHeldItemEntity = newHeldItem.entities[0];
+      
+      // Make a new one
+      if (existingHeldItemEntity !== newHeldItemEntity) {
+         unshelveEntity(newHeldItemEntity);
+
+         const itemTransformComponent = TransformComponentArray.getComponent(newHeldItemEntity);
+         const itemHitbox = itemTransformComponent.hitboxes[0];
+         attachHitboxRaw(itemHitbox, getPlayerLimbHitbox(limb));
+
+         itemHitbox.box.offsetX = 0;
+         itemHitbox.box.offsetY = 0;
+         // itemHitbox.box.absolutePivotX = 8;
+         // itemHitbox.box.absolutePivotY = 12;
+         itemHitbox.box.normalisedPivotX = -0.5;
+         itemHitbox.box.normalisedPivotY = -0.5;
+         setHitboxRelativeAngle(itemHitbox, -0.3 + 0.3);
+
+         limb.heldItemEntity = newHeldItemEntity;
       }
    }
-
-   return null;
 }
 
-export function getHeldItemType(entity: Entity, limb: LimbInfo): ItemType | null {
-   const heldItemEntity = getHeldItemEntity(entity, limb);
-   if (heldItemEntity === null) {
+const getHeldItemEntity = (limb: LimbInfo): Entity | null => {
+   return entityExists(limb.heldItemEntity) ? limb.heldItemEntity : null;
+}
+
+export function getHeldItemType(limb: LimbInfo): ItemType | null {
+   const heldItemEntity = getHeldItemEntity(limb);
+   if (heldItemEntity === null || !entityExists(heldItemEntity)) {
       return null;
    }
-   const heldItemComponent = HeldItemComponentArray.getComponent(heldItemEntity);
-   return heldItemComponent.itemType;
+
+   if (ItemEntityComponentArray.hasComponent(heldItemEntity)) {
+      const itemEntityComponent = ItemEntityComponentArray.getComponent(heldItemEntity);
+      return itemEntityComponent.itemType;
+   } else {
+      const entityType = getEntityType(heldItemEntity);
+      return getEntityItemType(entityType);
+   }
 }
 
 const createZeroedLimbInfo = (inventoryName: InventoryName): LimbInfo => {
@@ -421,124 +451,6 @@ const lerpThingBetweenStates = (entity: Entity, thing: RenderPart, startState: L
    // limb.rotation = attackHandRotation * handMult;
 }
 
-const removeHeldItemRenderPart = (inventoryUseComponent: InventoryUseComponent, entity: Entity, limbIdx: number): void => {
-   if (inventoryUseComponent.activeItemRenderParts[limbIdx] !== undefined) {
-      const renderObject = getEntityRenderObject(entity);
-      renderObject.removeRenderPart(inventoryUseComponent.activeItemRenderParts[limbIdx]);
-      delete inventoryUseComponent.activeItemRenderParts[limbIdx];
-   }
-}
-
-const updateHeldItemRenderPart = (inventoryUseComponent: InventoryUseComponent, entity: Entity, limbIdx: number, heldItemType: ItemType | null, offsetX: number, offsetY: number, rotation: number, showLargeTexture: boolean): void => {
-   if (heldItemType === null) {
-      removeHeldItemRenderPart(inventoryUseComponent, entity, limbIdx);
-      return;
-   }
-   
-   // Create held item render part if missing
-   if (inventoryUseComponent.activeItemRenderParts[limbIdx] === undefined) {
-      const renderPart = new TexturedRenderPart(
-         inventoryUseComponent.limbAttachPoints[limbIdx],
-         limbIdx === 0 ? 1.15 : 1.1,
-         0,
-         0, 0,
-         CLIENT_ITEM_INFO_RECORD[heldItemType].entityTextureIndex
-      );
-
-      const renderObject = getEntityRenderObject(entity);
-      renderObject.attachRenderPart(renderPart);
-      inventoryUseComponent.activeItemRenderParts[limbIdx] = renderPart;
-   }
-
-   const heldItemRenderPart = inventoryUseComponent.activeItemRenderParts[limbIdx];
-
-   heldItemRenderPart.offsetX = offsetX;
-   heldItemRenderPart.offsetY = offsetY;
-   heldItemRenderPart.angle = rotation;
-   
-   // Render part texture
-   const clientItemInfo = CLIENT_ITEM_INFO_RECORD[heldItemType];
-   const textureSource = showLargeTexture ? clientItemInfo.toolTextureIndex : clientItemInfo.entityTextureIndex;
-   heldItemRenderPart.switchTextureSource(textureSource);
-}
-
-const updateHeldItemRenderPartForAttack = (inventoryUseComponent: InventoryUseComponent, entity: Entity, limbIdx: number, heldItemType: ItemType | null): void => {
-   if (heldItemType === null) {
-      removeHeldItemRenderPart(inventoryUseComponent, entity, limbIdx);
-      return;
-   }
-   
-   let offsetX: number;
-   let offsetY: number;
-   let rotation: number;
-   let showLargeTexture: boolean;
-
-   // @HACK
-   if (heldItemType === ItemType.ivoryTusk) {
-      offsetX = 12;
-      offsetY = 24;
-      rotation = 0;
-      showLargeTexture = true;
-   } else {
-   // @Shit
-   switch (ITEM_TYPE_RECORD[heldItemType]) {
-      case "shield": {
-         offsetX = 8;
-         offsetY = 10;
-         rotation = Math.PI * 0.25;
-         showLargeTexture = true;
-         break;
-      }
-      case "pickaxe": {
-         offsetX = 20;
-         offsetY = 24;
-         rotation = 0;
-         showLargeTexture = true;
-         break;
-      }
-      case "bow": {
-         offsetX = -8;
-         offsetY = 4;
-         rotation = Math.PI * 0.15;
-         showLargeTexture = true;
-         break;
-      }
-      case "sword":
-      case "hammer":
-      case "axe": {
-         offsetX = 24;
-         offsetY = 24;
-         rotation = 0;
-         showLargeTexture = true;
-         break;
-      }
-      case "animalStaff": {
-         offsetX = 26;
-         offsetY = 24;
-         rotation = 0;
-         showLargeTexture = true;
-         break;
-      }
-      case "spear": {
-         offsetX = 4;
-         offsetY = 20;
-         rotation = 0;
-         showLargeTexture = true;
-         break;
-      }
-      default: {
-         offsetX = 8;
-         offsetY = 8;
-         rotation = 0;
-         showLargeTexture = false;
-         break;
-      }
-   }
-   }
-
-   updateHeldItemRenderPart(inventoryUseComponent, entity, limbIdx, heldItemType, offsetX, offsetY, rotation, showLargeTexture);
-}
-
 const removeArrowRenderPart = (inventoryUseComponent: InventoryUseComponent, entity: Entity, limbIdx: number): void => {
     if (inventoryUseComponent.arrowRenderParts[limbIdx] !== undefined) {
       const renderObject = getEntityRenderObject(entity);
@@ -598,7 +510,7 @@ export const InventoryUseComponentArray = registerServerComponentArray(
    ServerComponentType.inventoryUse,
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
-InventoryUseComponentArray.onLoad = onLoad;
+InventoryUseComponentArray.onJoin = onJoin;
 InventoryUseComponentArray.onTick = onTick;
 InventoryUseComponentArray.updateFromData = updateFromData;
 InventoryUseComponentArray.updatePlayerFromData = updatePlayerFromData;
@@ -629,7 +541,6 @@ function createComponent(entityComponentData: EntityComponentData): InventoryUse
       limbInfos: inventoryUseComponentData.limbInfos,
       limbAttachPoints: [],
       limbRenderParts: [],
-      activeItemRenderParts: [],
       inactiveCrossbowArrowRenderParts: {},
       arrowRenderParts: {},
       customItemRenderPart: null,
@@ -645,7 +556,7 @@ function getMaxRenderParts(entityComponentData: EntityComponentData): number {
    return inventoryUseComponentData.limbInfos.length + 1;
 }
 
-function onLoad(entity: Entity): void {
+function onJoin(entity: Entity): void {
    const inventoryUseComponent = InventoryUseComponentArray.getComponent(entity);
 
    const renderObject = getEntityRenderObject(entity);
@@ -683,7 +594,7 @@ function onTick(entity: Entity): void {
    for (let limbIdx = 0; limbIdx < inventoryUseComponent.limbInfos.length; limbIdx++) {
       const limbInfo = inventoryUseComponent.limbInfos[limbIdx];
 
-      const heldItemType = getHeldItemType(entity, limbInfo);
+      const heldItemType = getHeldItemType(limbInfo);
       if (heldItemType === null) {
          continue;
       }
@@ -692,76 +603,6 @@ function onTick(entity: Entity): void {
       const hitbox = transformComponent.hitboxes[0];
       getHitboxVelocity(hitbox);
       const velocity = _point;
-
-      switch (heldItemType) {
-         case ItemType.deepfrost_heart: {
-            // Make the deep frost heart item spew blue blood particles
-            const activeItemRenderPart = inventoryUseComponent.activeItemRenderParts[limbIdx]!;
-            getRenderPartRenderPosition(activeItemRenderPart);
-            const renderPosition = _point;
-            createDeepFrostHeartBloodParticles(renderPosition.x, renderPosition.y, velocity.x, velocity.y);
-            break;
-         }
-         case ItemType.fireTorch: {
-            const activeItemRenderPart = inventoryUseComponent.activeItemRenderParts[limbIdx];
-            // @Hack: shouldn't happen in the first place
-            if (activeItemRenderPart === undefined) {
-               break;
-            }
-            
-            // Ember particles
-            if (tickIntervalHasPassed(0.08 * Settings.TICK_RATE)) {
-               getRenderPartRenderPosition(activeItemRenderPart);
-               const renderPosition = _point;
-               let spawnPositionX = renderPosition.x;
-               let spawnPositionY = renderPosition.y;
-      
-               const spawnOffsetMagnitude = 7 * Math.random();
-               const spawnOffsetDirection = randAngle();
-               spawnPositionX += spawnOffsetMagnitude * Math.sin(spawnOffsetDirection);
-               spawnPositionY += spawnOffsetMagnitude * Math.cos(spawnOffsetDirection);
-      
-               const vx = velocity.x;
-               const vy = velocity.y;
-               createEmberParticle(spawnPositionX, spawnPositionY, randAngle(), randFloat(80, 120), vx, vy);
-            }
-
-            // Smoke particles
-            if (tickIntervalHasPassed(0.18 * Settings.TICK_RATE)) {
-               getRenderPartRenderPosition(activeItemRenderPart);
-               const renderPosition = _point;
-
-               const spawnOffsetMagnitude = 5 * Math.random();
-               const spawnOffsetDirection = randAngle();
-               const spawnPositionX = renderPosition.x + spawnOffsetMagnitude * Math.sin(spawnOffsetDirection);
-               const spawnPositionY = renderPosition.y + spawnOffsetMagnitude * Math.cos(spawnOffsetDirection);
-               createSmokeParticle(spawnPositionX, spawnPositionY, 24);
-            }
-
-            break;
-         }
-         case ItemType.slurbTorch: {
-            const activeItemRenderPart = inventoryUseComponent.activeItemRenderParts[limbIdx];
-            // @Hack: shouldn't happen in the first place
-            if (activeItemRenderPart === undefined) {
-               break;
-            }
-
-            if (tickIntervalHasPassed(0.4 * Settings.TICK_RATE)) {
-               getRenderPartRenderPosition(activeItemRenderPart);
-               const renderPosition = _point;
-               let spawnPositionX = renderPosition.x;
-               let spawnPositionY = renderPosition.y;
-
-               const spawnOffsetMagnitude = 7 * Math.random();
-               const spawnOffsetDirection = randAngle();
-               spawnPositionX += spawnOffsetMagnitude * Math.sin(spawnOffsetDirection);
-               spawnPositionY += spawnOffsetMagnitude * Math.cos(spawnOffsetDirection);
-
-               createSlurbParticle(spawnPositionX, spawnPositionY, randAngle(), randFloat(80, 120), 0, 0);
-            }
-         }
-      }
 
       // @Incomplete: If eating multiple foods at once, shouldn't be on the same tick interval
       if (tickIntervalHasPassed(0.25 * Settings.TICK_RATE) && limbInfo.action === LimbAction.eat && ITEM_TYPE_RECORD[heldItemType] === "healing") {
@@ -858,8 +699,6 @@ function updatePlayerFromData(data: InventoryUseComponentData): void {
          }
       }
 
-      limbInfo.heldItemEntity = limbInfoData.heldItemEntity;
-      
       // @INCOMPLETE no worky it brokey
       // if (limbInfoData.lastBlockTick === currentSnapshot.tick) {
       //    playBlockEffects(blockPositionX, blockPositionY, blockType);
@@ -1005,85 +844,6 @@ function updatePlayerFromData(data: InventoryUseComponentData): void {
 //    }
 // }
 
-const updateLimbTorch = (limb: LimbInfo, heldItemRenderPart: RenderPart, entity: Entity, heldItemType: ItemType | null): void => {
-   // @Cleanup: this is all garbaaarge. lots o copy and paste. Should instead just attach item entity to limb??
-   
-   
-   
-   // If selecting an item with a torch trait, create a light
-   // @Hack: The check for undefined
-   if (heldItemType !== null && (heldItemRenderPart as RenderPart | undefined) !== undefined) {
-      let hasLight: boolean;
-      let lightIntensity!: number;
-      let lightStrength!: number;
-      let lightRadius!: number;
-      let lightR!: number;
-      let lightG!: number;
-      let lightB!: number;
-      switch (heldItemType) {
-         case ItemType.slurb: {
-            hasLight = true;
-            lightIntensity = 0.6;
-            lightStrength = 0.5;
-            lightRadius = 4;
-            lightR = 1;
-            lightG = 0.1;
-            lightB = 1;
-            break;
-         }
-         case ItemType.slurbTorch: {
-            hasLight = true;
-            lightIntensity = 0.8;
-            lightStrength = 2;
-            lightRadius = 10;
-            lightR = 1;
-            lightG = 0.4;
-            lightB = 1;
-            break;
-         }
-         case ItemType.fireTorch: {
-            hasLight = true;
-            lightIntensity = 1;
-            lightStrength = 2;
-            lightRadius = 10;
-            lightR = 1;
-            lightG = 0.6;
-            lightB = 0.35;
-            break;
-         }
-         default: {
-            hasLight = false;
-         }
-      }
-      
-      if (hasLight) {
-         if (limb.torchLight === null) {
-            // @INCOMPLETE
-            // limb.torchLight = createLight(new Point(0, 0), lightIntensity, lightStrength, lightRadius, lightR, lightG, lightB);
-            // attachLightToRenderPart(limb.torchLight, heldItemRenderPart, entity);
-         } else {
-            limb.torchLight.intensity = lightIntensity;
-            limb.torchLight.strength = lightStrength;
-            limb.torchLight.radius = lightRadius;
-            limb.torchLight.r = lightR;
-            limb.torchLight.g = lightG;
-            limb.torchLight.b = lightB;
-         }
-
-         if (tickIntervalHasPassed(0.15 * Settings.TICK_RATE) && heldItemType === ItemType.fireTorch) {
-            // limb.torchLight.radius = lightRadius + randFloat(-7, 7);
-         }
-         
-         return;
-      }
-   }
-
-   if (limb.torchLight !== null) {
-      removeLight(limb.torchLight);
-      limb.torchLight = null;
-   }
-}
-
 // @Temporary @Hack
 export function updateLimb_TEMP(limbRenderPart: RenderPart, attachPoint: RenderAttachPoint, humanoidRadius: number, limbConfiguration: LimbConfiguration): void {
    setThingToState(humanoidRadius, attachPoint, RESTING_LIMB_STATES[limbConfiguration]);
@@ -1092,20 +852,19 @@ export function updateLimb_TEMP(limbRenderPart: RenderPart, attachPoint: RenderA
 
 const getArrowTextureIndex = (itemType: ItemType): TextureIndex => {
    switch (itemType) {
-      case ItemType.wooden_bow: return TextureIndex.projectiles_woodenArrow;
-      case ItemType.reinforced_bow: return TextureIndex.projectiles_woodenArrow;
-      case ItemType.ice_bow: return TextureIndex.projectiles_iceArrow;
+      case ItemType.woodenBow: return TextureIndex.projectiles_woodenArrow;
+      case ItemType.reinforcedBow: return TextureIndex.projectiles_woodenArrow;
+      case ItemType.iceBow: return TextureIndex.projectiles_iceArrow;
       case ItemType.crossbow: return TextureIndex.projectiles_woodenArrow;
    }
    assert(false);
 }
 
 const getArrowTextureIndexArray = (itemType: ItemType): readonly TextureIndex[] => {
-   console.log(itemType === ItemType.wooden_bow, itemType === ItemType.ice_bow);
    switch (itemType) {
-      case ItemType.wooden_bow: return BOW_CHARGE_TEXTURE_SOURCES;
-      case ItemType.reinforced_bow: return REINFORCED_BOW_CHARGE_TEXTURE_SOURCES;
-      case ItemType.ice_bow: return ICE_BOW_CHARGE_TEXTURE_SOURCES;
+      case ItemType.woodenBow: return BOW_CHARGE_TEXTURE_SOURCES;
+      case ItemType.reinforcedBow: return REINFORCED_BOW_CHARGE_TEXTURE_SOURCES;
+      case ItemType.iceBow: return ICE_BOW_CHARGE_TEXTURE_SOURCES;
       case ItemType.crossbow: return CROSSBOW_CHARGE_TEXTURE_SOURCES;
    }
    assert(false);
@@ -1119,11 +878,8 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
    
    setRenderPartShakeAmount(attachPoint, 0);
 
-   const heldItemType = getHeldItemType(entity, limb);
+   const heldItemType = getHeldItemType(limb);
    const itemSize = heldItemType !== null && itemInfoIsTool(heldItemType, ITEM_INFO_RECORD[heldItemType]) ? 8 * 4 : 4 * 4;
-   
-   const heldItemRenderPart = inventoryUseComponent.activeItemRenderParts[limbIdx]!;
-   updateLimbTorch(limb, heldItemRenderPart, entity, heldItemType);
    
    // @Hack
    // updateActiveItemRenderPart(inventoryUseComponent, limbIdx, limbInfo, null);
@@ -1229,7 +985,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
 
          lerpThingBetweenStates(entity, attachPoint, limb.currentActionStartLimbState, limb.currentActionEndLimbState, windupProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
@@ -1239,7 +994,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
          
          lerpThingBetweenStates(entity, attachPoint, SHIELD_BLOCKING_LIMB_STATE, SHIELD_BASH_WIND_UP_LIMB_STATE, windupProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
@@ -1249,7 +1003,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
          
          lerpThingBetweenStates(entity, attachPoint, SHIELD_BASH_WIND_UP_LIMB_STATE, SHIELD_BASH_PUSHED_LIMB_STATE, windupProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
@@ -1259,7 +1012,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
          
          lerpThingBetweenStates(entity, attachPoint, SHIELD_BASH_PUSHED_LIMB_STATE, SHIELD_BLOCKING_LIMB_STATE, windupProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
@@ -1269,7 +1021,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
 
          lerpThingBetweenStates(entity, attachPoint, limb.currentActionStartLimbState, limb.currentActionEndLimbState, windupProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
@@ -1279,7 +1030,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
 
          lerpThingBetweenStates(entity, attachPoint, limb.currentActionStartLimbState, limb.currentActionEndLimbState, attackProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
@@ -1289,14 +1039,12 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
 
          lerpThingBetweenStates(entity, attachPoint, limb.currentActionStartLimbState, limb.currentActionEndLimbState, animationProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
       case LimbAction.none: {
          setThingToState(getHumanoidRadius(entity), attachPoint, RESTING_LIMB_STATES[limbConfiguration]);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          break;
       }
@@ -1306,7 +1054,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
 
          lerpThingBetweenStates(entity, attachPoint, RESTING_LIMB_STATES[limbConfiguration], SPEAR_CHARGED_LIMB_STATE, chargeProgress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
 
          setRenderPartShakeAmount(attachPoint, chargeProgress * 1.5);
@@ -1327,48 +1074,48 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
 
          lerpThingBetweenStates(entity, attachPoint, limb.currentActionStartLimbState, limb.currentActionEndLimbState, progress);
          resetThing(limbRenderPart);
-         updateHeldItemRenderPartForAttack(inventoryUseComponent, entity, limbIdx, heldItemType);
          
          // @Hack
          if (limb.action === LimbAction.engageBow) {
             removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
          }
 
-         if (limb.action === LimbAction.moveLimbFromQuiver) {
-            if (inventoryUseComponent.arrowRenderParts[limbIdx] === undefined) {
-               // Get the arrow texture from the hotbar hand
-               const hotbarLimbInfo = getLimbByInventoryName(inventoryUseComponent, InventoryName.hotbar);
-               const heldItemType = getHeldItemType(entity, hotbarLimbInfo);
-               const arrowTextureIndex = getArrowTextureIndex(heldItemType!);
+         // @INCOMPLETE
+         // if (limb.action === LimbAction.moveLimbFromQuiver) {
+         //    if (inventoryUseComponent.arrowRenderParts[limbIdx] === undefined) {
+         //       // Get the arrow texture from the hotbar hand
+         //       const hotbarLimbInfo = getLimbByInventoryName(inventoryUseComponent, InventoryName.hotbar);
+         //       const heldItemType = getHeldItemType(entity, hotbarLimbInfo);
+         //       const arrowTextureIndex = getArrowTextureIndex(heldItemType!);
                
-               inventoryUseComponent.arrowRenderParts[limbIdx] = new TexturedRenderPart(
-                  attachPoint,
-                  attachPoint.zIndex + 0.15,
-                  0,
-                  0, 6,
-                  arrowTextureIndex
-               );
+         //       inventoryUseComponent.arrowRenderParts[limbIdx] = new TexturedRenderPart(
+         //          attachPoint,
+         //          attachPoint.zIndex + 0.15,
+         //          0,
+         //          0, 6,
+         //          arrowTextureIndex
+         //       );
 
-               const renderObject = getEntityRenderObject(entity);
-               renderObject.attachRenderPart(inventoryUseComponent.arrowRenderParts[limbIdx]);
-            }
-         } else if (limb.action === LimbAction.chargeBow) {
-            const textureIndexArray = getArrowTextureIndexArray(heldItemType!);
+         //       const renderObject = getEntityRenderObject(entity);
+         //       renderObject.attachRenderPart(inventoryUseComponent.arrowRenderParts[limbIdx]);
+         //    }
+         // } else if (limb.action === LimbAction.chargeBow) {
+         //    const textureIndexArray = getArrowTextureIndexArray(heldItemType!);
 
-            let textureIdx = Math.floor(progress * textureIndexArray.length);
-            if (textureIdx >= textureIndexArray.length) {
-               textureIdx = textureIndexArray.length - 1;
-            }
-            // @HACK
-            if (inventoryUseComponent.activeItemRenderParts[limbIdx] !== undefined) {
-               inventoryUseComponent.activeItemRenderParts[limbIdx].switchTextureSource(textureIndexArray[textureIdx]);
-            }
-         } else if (limb.action === LimbAction.mainArrowReleased) {
-            const textureIndexArray = getArrowTextureIndexArray(heldItemType!);
-            inventoryUseComponent.activeItemRenderParts[limbIdx]!.switchTextureSource(textureIndexArray[0]);
-         } else if (limb.action === LimbAction.arrowReleased) {
-            removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
-         }
+         //    let textureIdx = Math.floor(progress * textureIndexArray.length);
+         //    if (textureIdx >= textureIndexArray.length) {
+         //       textureIdx = textureIndexArray.length - 1;
+         //    }
+         //    // @HACK
+         //    if (inventoryUseComponent.activeItemRenderParts[limbIdx] !== undefined) {
+         //       inventoryUseComponent.activeItemRenderParts[limbIdx].switchTextureSource(textureIndexArray[textureIdx]);
+         //    }
+         // } else if (limb.action === LimbAction.mainArrowReleased) {
+         //    const textureIndexArray = getArrowTextureIndexArray(heldItemType!);
+         //    inventoryUseComponent.activeItemRenderParts[limbIdx]!.switchTextureSource(textureIndexArray[0]);
+         // } else if (limb.action === LimbAction.arrowReleased) {
+         //    removeArrowRenderPart(inventoryUseComponent, entity, limbIdx);
+         // }
          break;
       }
       // @Incomplete
@@ -1452,13 +1199,6 @@ const updateLimbVisuals = (inventoryUseComponent: InventoryUseComponent, entity:
          attachPoint.offsetX = handOffsetAmount * Math.sin(activeItemDirection);
          attachPoint.offsetY = handOffsetAmount * Math.cos(activeItemDirection);
          attachPoint.angle = lerp(HAND_RESTING_ROTATION, HAND_RESTING_ROTATION - Math.PI/5, eatIntervalProgress);
-
-         const activeItemOffsetAmount = itemSize/2 - insetAmount;
-         const activeItemOffsetDirection = activeItemDirection - Math.PI/14;
-         const offsetX = activeItemOffsetAmount * Math.sin(activeItemOffsetDirection);
-         const offsetY = activeItemOffsetAmount * Math.cos(activeItemOffsetDirection);
-         const rotation = lerp(0, -Math.PI/3, eatIntervalProgress);
-         updateHeldItemRenderPart(inventoryUseComponent, entity, limbIdx, heldItemType, offsetX, offsetY, rotation, false);
          break;
       }
       // case LimbAction.none: {

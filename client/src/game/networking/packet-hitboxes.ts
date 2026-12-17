@@ -6,6 +6,9 @@ import { currentSnapshot } from "../networking/snapshots";
 import { Hitbox, HitboxTether, createHitbox, getHitboxByLocalID } from "../hitboxes";
 import { findEntityHitbox } from "../entity-components/server-components/TransformComponent";
 import { Bytes } from "../../../../shared/src/constants";
+import { Inventory, InventoryName } from "../../../../shared/src/items/items";
+import { getInventory, InventoryComponentArray } from "../entity-components/server-components/InventoryComponent";
+import { playerInstance } from "../player";
 
 const readCircularBoxFromData = (reader: PacketReader): CircularBox => {
    const x = reader.readNumber();
@@ -15,16 +18,22 @@ const readCircularBoxFromData = (reader: PacketReader): CircularBox => {
    const angle = reader.readNumber();
    const offsetX = reader.readNumber();
    const offsetY = reader.readNumber();
-   const pivotPosX = reader.readNumber();
-   const pivotPosY = reader.readNumber();
+
+   const absolutePivotX = reader.readNumber();
+   const absolutePivotY = reader.readNumber();
+   const normalisedPivotX = reader.readNumber();
+   const normalisedPivotY = reader.readNumber();
+
    const flags = reader.readNumber();
 
    const radius = reader.readNumber();
 
    const box = createCircularBox(x, y, offsetX, offsetY, relativeAngle, radius);
    box.angle = angle;
-   box.pivotX = pivotPosX;
-   box.pivotY = pivotPosY;
+   box.absolutePivotX = absolutePivotX;
+   box.absolutePivotY = absolutePivotY;
+   box.normalisedPivotX = normalisedPivotX;
+   box.normalisedPivotY = normalisedPivotY;
    box.flags = flags;
    return box;
 }
@@ -40,8 +49,12 @@ const readRectangularBoxFromData = (reader: PacketReader): RectangularBox => {
    const angle = reader.readNumber();
    const offsetX = reader.readNumber();
    const offsetY = reader.readNumber();
-   const pivotPosX = reader.readNumber();
-   const pivotPosY = reader.readNumber();
+
+   const absolutePivotX = reader.readNumber();
+   const absolutePivotY = reader.readNumber();
+   const normalisedPivotX = reader.readNumber();
+   const normalisedPivotY = reader.readNumber();
+
    const flags = reader.readNumber();
 
    const width = reader.readNumber();
@@ -49,8 +62,10 @@ const readRectangularBoxFromData = (reader: PacketReader): RectangularBox => {
 
    const box = createRectangularBox(x, y, offsetX, offsetY, relativeAngle, width, height);
    box.angle = angle;
-   box.pivotX = pivotPosX;
-   box.pivotY = pivotPosY;
+   box.absolutePivotX = absolutePivotX;
+   box.absolutePivotY = absolutePivotY;
+   box.normalisedPivotX = normalisedPivotX;
+   box.normalisedPivotY = normalisedPivotY;
    box.flags = flags;
    return box;
 }
@@ -148,8 +163,10 @@ const updateCircularBoxFromData = (box: CircularBox, data: CircularBox): void =>
    box.angle = data.angle;
    box.offsetX = data.offsetX;
    box.offsetY = data.offsetY;
-   box.pivotX = data.pivotX;
-   box.pivotY = data.pivotY;
+   box.absolutePivotX = data.absolutePivotX;
+   box.absolutePivotY = data.absolutePivotY;
+   box.normalisedPivotX = data.normalisedPivotX;
+   box.normalisedPivotY = data.normalisedPivotY;
    box.flags = data.flags;
    box.radius = data.radius;
 }
@@ -161,8 +178,10 @@ const updateRectangularBoxFromData = (box: RectangularBox, data: RectangularBox)
    box.angle = data.angle;
    box.offsetX = data.offsetX;
    box.offsetY = data.offsetY;
-   box.pivotX = data.pivotX;
-   box.pivotY = data.pivotY;
+   box.absolutePivotX = data.absolutePivotX;
+   box.absolutePivotY = data.absolutePivotY;
+   box.normalisedPivotX = data.normalisedPivotX;
+   box.normalisedPivotY = data.normalisedPivotY;
    box.flags = data.flags;
    box.width = data.width;
    box.height = data.height;
@@ -180,7 +199,10 @@ const updateBoxFromData = (box: Box, data: Box): void => {
 }
 
 export function updateHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
-   hitbox.previousAngle = hitbox.box.angle;
+   // Special case: The held item displayed will be controlled client-side.
+   if (entityIsClientInventoryItem(hitbox.entity)) {
+      return;
+   }
    
    updateBoxFromData(hitbox.box, data.box);
 
@@ -230,9 +252,27 @@ export function updateHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    hitbox.lastUpdateTicks = currentSnapshot.tick;
 }
 
-export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
-   hitbox.previousAngle = hitbox.box.angle;
+export function entityIsInventoryItem(entity: Entity, inventory: Inventory): boolean {
+   for (const item of inventory.items) {
+      for (const itemEntity of item.entities) {
+         if (itemEntity === entity) {
+            return true;
+         }
+      }
+   }
+   return false;
+}
+
+export function entityIsClientInventoryItem(entity: Entity): boolean {
+   // Special case: The held item displayed will be controlled client-side.
    
+   const inventoryComponent = InventoryComponentArray.getComponent(playerInstance!);
+   const hotbarInventory = getInventory(inventoryComponent, InventoryName.hotbar)!;
+   const offhandInventory = getInventory(inventoryComponent, InventoryName.offhand)!;
+   return entityIsInventoryItem(entity, hotbarInventory) || entityIsInventoryItem(entity, offhandInventory);
+}
+
+export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    // Remove all previous tethers and add new ones
    hitbox.tethers.length = 0;
    for (const tether of data.tethers) {
@@ -253,15 +293,36 @@ export function updatePlayerHitboxFromData(hitbox: Hitbox, data: Hitbox): void {
    }
    hitbox.parent = findEntityHitbox(parentEntity, parentHitboxLocalID);
    assert(hitbox.parent !== hitbox);
+   
+   // Add new children, remove old children, while keeping special client-side children
+   for (let i = 0; i < hitbox.children.length; i++) {
+      const child = hitbox.children[i];
+      // Old hitbox
+      if (!data.children.some(childData => childData.entity === child.entity && childData.localID === child.localID)) {
+         // Special case: The held item displayed will be controlled client-side.
+         if (entityIsClientInventoryItem(child.entity)) {
+            continue;
+         }
 
-   // @Garbage
-   // @Copynpaste
-   hitbox.children.length = 0;
+         console.log("REMOVE");
+         hitbox.children.splice(i, 1);
+         i--;
+      }
+   }
    for (const childData of data.children) {
-      // @BUG: This will often find nothing for the first
-      const child = findEntityHitbox(childData.entity, childData.localID);
-      if (child !== null) {
-         hitbox.children.push(child);
+      // New hitbox
+      if (!hitbox.children.some(hitbox => hitbox.entity === childData.entity && hitbox.localID === childData.localID)) {
+         // Special case: The held item displayed will be controlled client-side.
+         if (entityIsClientInventoryItem(childData.entity)) {
+            continue;
+         }
+
+         // @BUG: This will often find nothing for the first
+         console.log("ADD", childData);
+         const child = findEntityHitbox(childData.entity, childData.localID);
+         if (child !== null) {
+            hitbox.children.push(child);
+         }
       }
    }
 

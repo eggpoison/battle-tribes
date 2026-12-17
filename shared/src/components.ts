@@ -28,7 +28,7 @@ export const enum ServerComponentType {
    iceSpikes,
    inventory,
    inventoryUse,
-   item,
+   itemEntity,
    fleshSwordItem,
    pebblum,
    player,
@@ -102,7 +102,6 @@ export const enum ServerComponentType {
    automatonAssembler,
    mithrilAnvil,
    rideable,
-   heldItem,
    slingTurretRock,
    taming,
    loot,
@@ -144,7 +143,8 @@ export const enum ServerComponentType {
    inguYetuksnoglurblidokowfleaSeekerHead,
    inguYetukLaser,
    rock,
-   branch
+   stick,
+   flintRock
 }
 
 export const ServerComponentTypeString: Record<ServerComponentType, string> = {
@@ -164,7 +164,7 @@ export const ServerComponentTypeString: Record<ServerComponentType, string> = {
    [ServerComponentType.iceSpikes]: "Ice Spikes Component",
    [ServerComponentType.inventory]: "Inventory Component",
    [ServerComponentType.inventoryUse]: "Inventory Use Component",
-   [ServerComponentType.item]: "Item Component",
+   [ServerComponentType.itemEntity]: "Item Entity Component",
    [ServerComponentType.fleshSwordItem]: "Flesh Sword Item Component",
    [ServerComponentType.pebblum]: "Pebblum Component",
    [ServerComponentType.player]: "Player Component",
@@ -243,7 +243,6 @@ export const ServerComponentTypeString: Record<ServerComponentType, string> = {
    [ServerComponentType.automatonAssembler]: "Automaton Assembler Component",
    [ServerComponentType.mithrilAnvil]: "Mithril Anvil Component",
    [ServerComponentType.rideable]: "Rideable Component",
-   [ServerComponentType.heldItem]: "Held Item Component",
    [ServerComponentType.slingTurretRock]: "Sling Turret Rock Component",
    [ServerComponentType.taming]: "Taming Component",
    [ServerComponentType.loot]: "Loot Component",
@@ -285,7 +284,8 @@ export const ServerComponentTypeString: Record<ServerComponentType, string> = {
    [ServerComponentType.inguYetuksnoglurblidokowfleaSeekerHead]: "Ingu-Yetuksnoglurblidokowflea Seeker Head Component",
    [ServerComponentType.inguYetukLaser]: "Ingu-Yetuk Laser Component",
    [ServerComponentType.rock]: "Rock",
-   [ServerComponentType.branch]: "Branch",
+   [ServerComponentType.stick]: "Stick",
+   [ServerComponentType.flintRock]: "Flint Rock",
 };
 
 export const NUM_COMPONENTS = Object.keys(ServerComponentTypeString).length;

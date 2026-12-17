@@ -60,7 +60,7 @@ function onTick(slimewisp: Entity): void {
                
                // Create a slime between the two wisps
                const config = createSlimeConfig(x, y, randAngle(), SlimeSize.small);
-               createEntity(config, layer, 0);
+               createEntity(config, layer);
             
                destroyEntity(slimewisp);
                destroyEntity(mergingSlimewisp);

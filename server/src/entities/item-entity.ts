@@ -1,45 +1,33 @@
-import { ItemComponent } from "../components/ItemComponent.js";
-import { EntityConfig, LightCreationInfo } from "../components.js";
+import { EntityConfig } from "../components.js";
 import { addHitboxToTransformComponent, getRandomPositionInBox, getRandomWeightedHitbox, TransformComponent, TransformComponentArray } from "../components/TransformComponent.js";
 import Layer from "../Layer.js";
 import { createEntity, getEntityLayer } from "../world.js";
 import { createHitbox, Hitbox } from "../hitboxes.js";
-import { createLight } from "../lights.js";
-import { createItem } from "../items.js";
+import { createItem, createSpecificItemEntity } from "../items.js";
 import { createRectangularBox, HitboxCollisionType } from "../../../shared/src/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../shared/src/collision.js";
 import { Entity, EntityType } from "../../../shared/src/entities.js";
-import { Item, ItemType } from "../../../shared/src/items/items.js";
+import { ItemType } from "../../../shared/src/items/items.js";
 import { Settings } from "../../../shared/src/settings.js";
 import { getSubtileIndex } from "../../../shared/src/subtiles.js";
 import { Point, randAngle } from "../../../shared/src/utils.js";
+import { ItemEntityComponent } from "../components/ItemEntityComponent.js";
 
-export function createItemEntityConfig(x: number, y: number, angle: number, item: Item, throwingEntity: Entity | null): EntityConfig {
+export function createItemEntityConfig(x: number, y: number, angle: number, itemType: ItemType, amount: number): EntityConfig {
    const transformComponent = new TransformComponent();
    
    const hitbox = createHitbox(transformComponent, null, createRectangularBox(x, y, 0, 0, angle, 16, 16), 0.2, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK & ~CollisionBit.planterBox);
    addHitboxToTransformComponent(transformComponent, hitbox);
-   
-   const itemComponent = new ItemComponent(item, throwingEntity);
 
-   const lights: LightCreationInfo[] = [];
-   // @Hack: hardcoded!!
-   if (item.type === ItemType.slurb) {
-      const light = createLight(new Point(0, 0), 0.6, 0.5, 4, 1, 0.1, 1);
-      const lightCreationInfo: LightCreationInfo = {
-         light: light,
-         attachedHitbox: hitbox
-      };
-      lights.push(lightCreationInfo);
-   }
+   const itemEntityComponent = new ItemEntityComponent(itemType, amount);
    
    return {
       entityType: EntityType.itemEntity,
       components: [
          transformComponent,
-         itemComponent
+         itemEntityComponent
       ],
-      lights: lights
+      lights: []
    };
 }
 
@@ -76,7 +64,7 @@ export function createItemsOverEntity(entity: Entity, itemType: ItemType, amount
       }
       
       // Create item entity
-      const config = createItemEntityConfig(spawnPosition.x, spawnPosition.y, randAngle(), createItem(itemType, 1, "", ""), null);
-      createEntity(config, getEntityLayer(entity), 0);
+      const config = createSpecificItemEntity(spawnPosition.x, spawnPosition.y, randAngle(), itemType);
+      createEntity(config, layer);
    }
 }

@@ -13,7 +13,7 @@ import { runVegetationConsumeAI, shouldRunVegetationConsumeAI, updateVegetationC
 import { getKrumblidAttackTarget, getKrumblidDustfleaThreatTarget, runKrumblidCombatAI } from "../ai/KrumblidCombatAI.js";
 import { runKrumblidHibernateAI } from "../ai/KrumblidHibernateAI.js";
 import { addSkillLearningProgress, TamingComponentArray } from "./TamingComponent.js";
-import { ItemComponentArray } from "./ItemComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { InventoryUseComponentArray } from "./InventoryUseComponent.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { registerEntityTickEvent } from "../server/player-clients.js";
@@ -104,11 +104,8 @@ const entityIsFollowable = (entity: Entity): boolean => {
 const eatLeafItem = (krumblid: Entity, berryItemEntity: Entity): void => {
    addHungerEnergy(krumblid, 5);
 
-   const itemComponent = ItemComponentArray.getComponent(berryItemEntity);
-   if (itemComponent.throwingEntity !== null) {
-      const tamingComponent = TamingComponentArray.getComponent(krumblid);
-      tamingComponent.foodEatenInTier++;
-   }
+   const tamingComponent = TamingComponentArray.getComponent(krumblid);
+   tamingComponent.foodEatenInTier++;
 
    destroyEntity(berryItemEntity);
 
@@ -188,8 +185,8 @@ function onTick(krumblid: Entity): void {
       for (let i = 0; i < aiHelperComponent.visibleEntities.length; i++) {
          const itemEntity = aiHelperComponent.visibleEntities[i];
          if (getEntityType(itemEntity) === EntityType.itemEntity) {
-            const itemComponent = ItemComponentArray.getComponent(itemEntity);
-            if (itemComponent.item.type === ItemType.leaf) {
+            const itemComponent = ItemEntityComponentArray.getComponent(itemEntity);
+            if (itemComponent.itemType === ItemType.leaf) {
                const wasEaten = chaseAndEatLeafItem(krumblid, itemEntity);
                if (!wasEaten) {
                   return;

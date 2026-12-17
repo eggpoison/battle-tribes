@@ -159,7 +159,7 @@ export function runHibernateAI(dustflea: Entity, aiHelperComponent: AIHelperComp
          destroyEntity(dustflea);
 
          const cocoonConfig = createDustfleaMorphCocoonConfig(dustfleaHitbox.box.posX, dustfleaHitbox.box.posY, randAngle());
-         createEntity(cocoonConfig, getEntityLayer(dustflea), 0);
+         createEntity(cocoonConfig, getEntityLayer(dustflea));
       }
    } else {
       // wandah

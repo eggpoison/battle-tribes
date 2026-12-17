@@ -70,7 +70,7 @@ const entityIsWearingFishlordSuit = (entityID: number): boolean => {
    const armourInventory = getInventory(inventoryComponent, InventoryName.armourSlot);
 
    const armour = armourInventory.itemSlots[1];
-   return armour !== undefined && armour.type === ItemType.fishlord_suit;
+   return armour !== undefined && armour.type === ItemType.fishlordSuit;
 }
 
 const unfollowLeader = (fish: Entity, leader: Entity): void => {

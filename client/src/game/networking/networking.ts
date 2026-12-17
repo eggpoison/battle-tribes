@@ -29,7 +29,7 @@ function onFailedConnection(): void {
       openLoadingScreen();
    }
 
-   setLoadingScreenStateToError();
+   setLoadingScreenStateToError("Connection with server failed.");
 }
 
 const monitorPacketBuffer = (time: number): void => {

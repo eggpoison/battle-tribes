@@ -8,7 +8,7 @@ import { LocalBiome } from "../world-generation/terrain-generation-utils.js";
 import { AIHelperComponent, AIHelperComponentArray } from "./AIHelperComponent.js";
 import { ComponentArray } from "./ComponentArray.js";
 import { addLocalInvulnerabilityHash, canDamageEntity, damageEntity, getEntityHealth, healEntity, HealthComponentArray } from "./HealthComponent.js";
-import { ItemComponentArray } from "./ItemComponent.js";
+import { ItemEntityComponentArray } from "./ItemEntityComponent.js";
 import { StatusEffectComponentArray, applyStatusEffect } from "./StatusEffectComponent.js";
 import { TamingComponentArray } from "./TamingComponent.js";
 import { TransformComponentArray } from "./TransformComponent.js";
@@ -295,8 +295,8 @@ function onTick(serpent: Entity): void {
             continue;
          }
 
-         const itemComponent = ItemComponentArray.getComponent(entity);
-         if (itemComponent.item.type === ItemType.rawSnobeMeat) {
+         const itemEntityComponent = ItemEntityComponentArray.getComponent(entity);
+         if (itemEntityComponent.itemType === ItemType.rawSnobeMeat) {
             const entityTransformComponent = TransformComponentArray.getComponent(entity);
             const entityHitbox = entityTransformComponent.hitboxes[0];
             
@@ -326,11 +326,8 @@ function onTick(serpent: Entity): void {
 
             inguSerpentComponent.chompersCooldownTicks = EAT_CHOMP_COOLDOWN_TICKS;
             
-            const itemComponent = ItemComponentArray.getComponent(closestFoodItem);
-            if (itemComponent.throwingEntity !== null) {
-               const tamingComponent = TamingComponentArray.getComponent(serpent);
-               tamingComponent.foodEatenInTier++;
-            }
+            const tamingComponent = TamingComponentArray.getComponent(serpent);
+            tamingComponent.foodEatenInTier++;
 
             // @Hack
             const tickEvent: EntityTickEvent = {

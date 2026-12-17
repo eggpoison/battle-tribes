@@ -22,7 +22,7 @@ import { TamingComponent } from "../../components/TamingComponent.js";
 import { registerEntityTamingSpec } from "../../taming-specs.js";
 import { Entity, EntityType } from "../../../../shared/src/entities.js";
 import { Biome } from "../../../../shared/src/biomes.js";
-import { createCircularBox, HitboxCollisionType, HitboxTag, createRectangularBox, setBoxPivotType, PivotPointType } from "../../../../shared/src/boxes.js";
+import { createCircularBox, HitboxCollisionType, HitboxTag, createRectangularBox } from "../../../../shared/src/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
 import { ItemType } from "../../../../shared/src/items/items.js";
 import { Settings } from "../../../../shared/src/settings.js";
@@ -118,9 +118,8 @@ export function createKrumblidConfig(x: number, y: number, angle: number): Entit
       const mandibleHitbox = createHitbox(transformComponent, bodyHitbox, createRectangularBox(bodyHitbox.box.posX + offset.x, bodyHitbox.box.posY + offset.y, offset.x, offset.y, Math.PI * 0.1, 12, 16), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK & ~CollisionBit.cactus);
       setHitboxTag(mandibleHitbox, HitboxTag.krumblidMandible);
       setHitboxFlipX(mandibleHitbox, sideIsFlipped);
-      mandibleHitbox.box.pivotX = -0.5;
-      mandibleHitbox.box.pivotY = -0.5;
-      setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
+      mandibleHitbox.box.normalisedPivotX = -0.5;
+      mandibleHitbox.box.normalisedPivotY = -0.5;
       addHitboxToTransformComponent(transformComponent, mandibleHitbox);
    }
    

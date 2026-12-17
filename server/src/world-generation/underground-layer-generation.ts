@@ -2,7 +2,7 @@ import Layer from "../Layer.js";
 import { generateOctavePerlinNoise, generatePerlinNoise } from "../perlin-noise.js";
 import { groupLocalBiomes, setWallInSubtileDatas } from "./terrain-generation-utils.js";
 import { createTreeRootBaseConfig } from "../entities/resources/tree-root-base.js";
-import { getEntityType, createEntityImmediate } from "../world.js";
+import { createEntity, getEntityType, pushEntityJoinBuffer } from "../world.js";
 import { generateSpikyBastards } from "./spiky-bastard-generation.js";
 import { getEntitiesInRange } from "../ai-shared.js";
 import { getLightLevelNode } from "../lights.js";
@@ -411,7 +411,8 @@ export function generateUndergroundTerrain(depth: number, surfaceLayer: Layer): 
       }
       
       const treeRoot = createTreeRootBaseConfig(x, y, 2 * Math.PI * Math.random());
-      createEntityImmediate(treeRoot, undergroundLayer);
+      createEntity(treeRoot, undergroundLayer);
+      pushEntityJoinBuffer();
    }
 
    // @SQUEAM

@@ -7,21 +7,21 @@ import { getTransformComponentData } from "../component-types";
 import { registerServerComponentArray } from "../component-registry";
 import { TextureIndex } from "../../../texture-index";
 
-export interface BranchComponentData {}
+export interface FlintRockComponentData {}
 
-export interface BranchComponent {}
+export interface FlintRockComponent {}
 
 declare module "../component-registry" {
-   interface ServerComponentRegistry extends RegisterServerComponent<ServerComponentType.branch, typeof BranchComponentArray> {}
+   interface ServerComponentRegistry extends RegisterServerComponent<ServerComponentType.flintRock, typeof FlintRockComponentArray> {}
 }
 
-export const BranchComponentArray = registerServerComponentArray(
-   ServerComponentType.branch,
+export const FlintRockComponentArray = registerServerComponentArray(
+   ServerComponentType.flintRock,
    new ServerComponentArray(true, createComponent, getMaxRenderParts, decodeData)
 );
-BranchComponentArray.populateIntermediateInfo = populateIntermediateInfo;
+FlintRockComponentArray.populateIntermediateInfo = populateIntermediateInfo;
 
-function decodeData(): BranchComponentData {
+function decodeData(): FlintRockComponentData {
    return {};
 }
 
@@ -34,12 +34,12 @@ function populateIntermediateInfo(renderObject: EntityRenderObject, entityCompon
       0,
       0,
       0, 0,
-      TextureIndex.entities_branch_branch1
+      TextureIndex.entities_flintRock_flintRock1
    );
    renderObject.attachRenderPart(renderPart);
 }
 
-function createComponent(): BranchComponent {
+function createComponent(): FlintRockComponent {
    return {};
 }
 

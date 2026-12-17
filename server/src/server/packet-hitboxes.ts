@@ -12,13 +12,15 @@ const addBaseBoxData = (packet: Packet, box: Box): void => {
    packet.writeNumber(box.offsetX);
    packet.writeNumber(box.offsetY);
 
-   packet.writeNumber(box.pivotX);
-   packet.writeNumber(box.pivotY);
+   packet.writeNumber(box.absolutePivotX);
+   packet.writeNumber(box.absolutePivotY);
+   packet.writeNumber(box.normalisedPivotX);
+   packet.writeNumber(box.normalisedPivotY);
    
    packet.writeNumber(box.flags);
 }
 const getBaseBoxDataLength = (): number => {
-   return 9 * Bytes.Float32;
+   return 11 * Bytes.Float32;
 }
 
 const addCircularBoxData = (packet: Packet, box: CircularBox): void => {

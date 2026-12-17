@@ -4,7 +4,7 @@ import { getTileIndexIncludingEdges, getTileX, getTileY, TileIndex, tileIsInWorl
 import { randAngle, randInt, randFloat } from "../../../shared/src/utils.js";
 import { getTilesInRange } from "../Layer.js";
 import { createDecorationConfig } from "../entities/decoration.js";
-import { createEntityImmediate, surfaceLayer } from "../world.js";
+import { createEntity, surfaceLayer } from "../world.js";
 
 const enum Vars {
    RIVERSIDE_DECORATION_SPAWN_ATTEMPT_DENSITY_PER_TILE = 0.5,
@@ -23,7 +23,7 @@ interface DecorationGenerationInfo {
 
 const createDecoration = (x: number, y: number, decorationType: DecorationType): void => {
    const config = createDecorationConfig(x, y, randAngle(), decorationType);
-   createEntityImmediate(config, surfaceLayer);
+   createEntity(config, surfaceLayer);
 }
 
 const generateRiversideDecorations = (): void => {

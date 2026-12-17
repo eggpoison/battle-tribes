@@ -1,14 +1,14 @@
 import { LimbState, LimbConfiguration, RESTING_LIMB_STATES, copyLimbState, interpolateLimbState, AttackVar, SHIELD_BLOCKING_LIMB_STATE, BLOCKING_LIMB_STATE } from "../../../shared/src/attack-patterns.js";
 import { HitboxTag, Box, createRectangularBox, getBoxCollisionResult, calculateBoxBounds, _bounds, assertBoxIsCircular } from "../../../shared/src/boxes.js";
 import { BlockType, ServerComponentType } from "../../../shared/src/components.js";
-import { LimbAction, Entity, EntityType, DamageSource } from "../../../shared/src/entities.js";
+import { LimbAction, Entity, EntityType, DamageSource, EntityTypeString } from "../../../shared/src/entities.js";
 import { AttackEffectiveness, calculateAttackEffectiveness } from "../../../shared/src/entity-damage-types.js";
 import { Inventory, InventoryName, Item, getItemAttackInfo, QUIVER_PULL_TIME_TICKS, ITEM_INFO_RECORD, ItemType, BowItemInfo, RETURN_FROM_BOW_USE_TIME_TICKS, ITEM_TYPE_RECORD, HammerItemType, itemTypeIsHammer } from "../../../shared/src/items/items.js";
 import { Packet } from "../../../shared/src/packets.js";
 import { Settings } from "../../../shared/src/settings.js";
 import { StatusEffect } from "../../../shared/src/status-effects.js";
 import { TribesmanTitle } from "../../../shared/src/titles.js";
-import { Point, lerp, customTickIntervalHasPassed, polarVec2, randAngle, angle } from "../../../shared/src/utils.js";
+import { Point, lerp, customTickIntervalHasPassed, polarVec2, randAngle, angle, assert } from "../../../shared/src/utils.js";
 import { getSubtileIndex } from "../../../shared/src/subtiles.js";
 import { EntityTickEvent, EntityTickEventType } from "../../../shared/src/entity-events.js";
 import { HitFlags } from "../../../shared/src/client-server-types.js";
@@ -18,7 +18,7 @@ import { getInventory, hasInventory, InventoryComponentArray } from "./Inventory
 import { getHitboxesByTag, TransformComponentArray } from "./TransformComponent.js";
 import { registerDirtyEntity, registerEntityTickEvent } from "../server/player-clients.js";
 import Layer from "../Layer.js";
-import { createEntity, destroyEntity, entityExists, getEntityLayer, getEntityType } from "../world.js";
+import { createEntity, destroyEntity, entityExists, getEntityLayer, getEntityType, shelveEntity, unshelveEntity } from "../world.js";
 import { applyKnockback, getHitboxAngularVelocity, getHitboxTag, Hitbox, setHitboxRelativeAngle } from "../hitboxes.js";
 import { getHumanoidRadius } from "../entities/tribes/tribesman-ai/tribesman-ai-utils.js";
 import { HitboxCollisionPair } from "../collision-detection.js";
@@ -33,8 +33,6 @@ import { HealthComponentArray, hitEntityWithoutDamage, damageEntity, healEntity 
 import { applyStatusEffect } from "./StatusEffectComponent.js";
 import { getEntityRelationship, EntityRelationship, entitiesBelongToSameTribe, TribeComponentArray } from "./TribeComponent.js";
 import { hasTitle } from "./TribesmanComponent.js";
-import { createHeldItemConfig } from "../entities/held-item.js";
-import { createEntityConfigAttachInfo } from "../components.js";
 
 // @Cleanup: Make into class Limb with getHeldItem method
 export interface LimbInfo {
@@ -215,14 +213,13 @@ export function getHeldItem(limbInfo: LimbInfo): Item | null {
    return (item !== undefined && limbInfo.thrownBattleaxeItemID !== item.id) ? item : null;
 }
 
-export function getHeldItemEntity(limbInfo: LimbInfo): Entity | null {
-   for (const child of limbInfo.hitbox.children) {
-      if (getEntityType(child.entity) === EntityType.heldItem) {
-         return child.entity;
-      }
+export function checkForNewHeldItem(limb: LimbInfo): void {
+   const heldItem = getHeldItem(limb);
+   
+   if (heldItem !== null) {
+      const entity = heldItem.entities[0];
+      unshelveEntity(entity);
    }
-
-   return null;
 }
 
 export function getLimbConfiguration(inventoryUseComponent: InventoryUseComponent): LimbConfiguration {
@@ -308,14 +305,6 @@ function onTick(entity: Entity): void {
       const limb = inventoryUseComponent.limbInfos[i];
 
       const heldItem = getHeldItem(limb);
-
-      const heldItemEntity = getHeldItemEntity(limb);
-      if (heldItem !== null && heldItemEntity === null) {
-         const config = createHeldItemConfig(limb.hitbox, heldItem.type);
-         createEntity(config, getEntityLayer(entity), 0);
-      } else if (heldItem === null && heldItemEntity !== null) {
-         destroyEntity(heldItemEntity);
-      }
       
       // @Cleanup @Bandwidth: When blocking, once the block is finished going up the entity should no longer be dirtied by this
       // Certain actions should always show an update for the player
@@ -644,8 +633,8 @@ function addDataToPacket(packet: Packet, entity: Entity): void {
       packet.writeNumber(limb.currentActionDurationTicks);
       packet.writeNumber(limb.currentActionPauseTicksRemaining);
       packet.writeNumber(limb.currentActionRate);
-      const heldItemEntity = getHeldItemEntity(limb);
-      packet.writeNumber(heldItemEntity !== null ? heldItemEntity : 0);
+      const heldItemEntity = getHeldItem(limb)?.entities[0] || 0;
+      packet.writeNumber(heldItemEntity);
       packet.writeNumber(limb.lastBlockTick);
       packet.writeNumber(limb.blockPositionX);
       packet.writeNumber(limb.blockPositionY);
@@ -720,7 +709,7 @@ const getPlantGatherAmount = (tribeman: Entity, plant: Entity, gloves: Item | nu
       }
    }
 
-   if (gloves !== null && gloves.type === ItemType.gardening_gloves) {
+   if (gloves !== null && gloves.type === ItemType.gardeningGloves) {
       if (Math.random() < 0.2) {
          amount++;
       }
@@ -749,8 +738,8 @@ const gatherPlant = (plant: Entity, attacker: Entity, hitHitbox: Hitbox, gloves:
       const x = plantHitbox.box.posX + (plantRadius - 7) * Math.sin(offsetDirection);
       const y = plantHitbox.box.posY + (plantRadius - 7) * Math.cos(offsetDirection);
    
-      const config = createItemEntityConfig(x, y, randAngle(), createItem(ItemType.leaf, 1, "", ""), null);
-      createEntity(config, getEntityLayer(plant), 0);
+      const config = createItemEntityConfig(x, y, randAngle(), ItemType.leaf, 1);
+      createEntity(config, getEntityLayer(plant));
 
       hitEntityWithoutDamage(plant, hitHitbox, attacker, new Point(0, 0));
    }
@@ -775,7 +764,7 @@ const damageEntityFromSwing = (attacker: Entity, limb: LimbInfo, itemType: ItemT
       if (hasInventory(inventoryComponent, InventoryName.gloveSlot)) {
          const gloveInventory = getInventory(inventoryComponent, InventoryName.gloveSlot);
          const gloves = gloveInventory.itemSlots[1];
-         if (gloves !== undefined && (gloves.type === ItemType.gathering_gloves || gloves.type === ItemType.gardening_gloves)) {
+         if (gloves !== undefined && (gloves.type === ItemType.gatheringGloves || gloves.type === ItemType.gardeningGloves)) {
             gatherPlant(victim, attacker, victimHitbox, gloves);
             return true;
          }
@@ -788,7 +777,7 @@ const damageEntityFromSwing = (attacker: Entity, limb: LimbInfo, itemType: ItemT
    const hitDirection = angle(victimHitbox.box.posX - hitbox.box.posX, victimHitbox.box.posY - hitbox.box.posY);
 
    // Register the hit
-   const hitFlags = itemType !== null && itemType === ItemType.flesh_sword ? HitFlags.HIT_BY_FLESH_SWORD : 0; // @HACK
+   const hitFlags = itemType !== null && itemType === ItemType.fleshSword ? HitFlags.HIT_BY_FLESH_SWORD : 0; // @HACK
    damageEntity(victimHitbox, attacker, attackDamage, DamageSource.tribeMember, attackEffectiveness, collisionPoint, hitFlags);
    // @SQUEAM
    const victimHitboxTag = getHitboxTag(victimHitbox);
@@ -801,7 +790,7 @@ const damageEntityFromSwing = (attacker: Entity, limb: LimbInfo, itemType: ItemT
    if (itemType !== null) {
       // @HACK: shouldn't be hard-coded here!!
       switch (itemType) {
-         case ItemType.flesh_sword: {
+         case ItemType.fleshSword: {
             applyStatusEffect(victim, StatusEffect.poisoned, 3 * Settings.TICK_RATE);
             break;
          }
@@ -830,7 +819,7 @@ export function onSwingEntityCollision(attacker: Entity, hitbox: Hitbox, collidi
    // @Temporary: remove when bug is fixed
    if (!entityExists(attacker)) {
       // @TEMPORARY
-      // console.warn("OUSEOFJHOSJFOISDJF bad")
+      console.warn("OUSEOFJHOSJFOISDJF bad")
       return;
    }
    // @Temporary: remove when bug is fixed

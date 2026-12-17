@@ -1,4 +1,4 @@
-import { HitboxTag, createCircularBox, HitboxCollisionType, setBoxPivotType, PivotPointType, createRectangularBox } from "../../../../shared/src/boxes.js";
+import { HitboxTag, createCircularBox, HitboxCollisionType, PivotPointType, createRectangularBox } from "../../../../shared/src/boxes.js";
 import { CollisionBit, DEFAULT_COLLISION_MASK } from "../../../../shared/src/collision.js";
 import { EntityType } from "../../../../shared/src/entities.js";
 import { Point, polarVec2 } from "../../../../shared/src/utils.js";
@@ -69,8 +69,7 @@ export function createInguYetuksnoglurblidokowfleaSeekerHeadConfig(x: number, y:
       headHitbox = createHitbox(transformComponent, lastHitbox, createCircularBox(headPosition.x, headPosition.y, offset.x, offset.y, 0, 40), 0.5, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
       setHitboxTag(headHitbox, HitboxTag.tukmokHead);
    }
-   headHitbox.box.pivotY = -0.5;
-   setBoxPivotType(headHitbox.box, PivotPointType.normalised);
+   headHitbox.box.normalisedPivotY = -0.5;
    addHitboxToTransformComponent(transformComponent, headHitbox);
 
    // Head mandibles
@@ -83,9 +82,8 @@ export function createInguYetuksnoglurblidokowfleaSeekerHeadConfig(x: number, y:
             const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.1, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
             setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleBig);
             setHitboxFlipX(mandibleHitbox, sideIsFlipped);
-            mandibleHitbox.box.pivotX = -0.5;
-            mandibleHitbox.box.pivotY = -0.5;
-            setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
+            mandibleHitbox.box.normalisedPivotX = -0.5;
+            mandibleHitbox.box.normalisedPivotY = -0.5;
             addHitboxToTransformComponent(transformComponent, mandibleHitbox);
          }
 
@@ -94,9 +92,8 @@ export function createInguYetuksnoglurblidokowfleaSeekerHeadConfig(x: number, y:
             const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.3, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
             setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleMedium);
             setHitboxFlipX(mandibleHitbox, sideIsFlipped);
-            mandibleHitbox.box.pivotX = -0.5;
-            mandibleHitbox.box.pivotY = -0.5;
-            setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
+            mandibleHitbox.box.normalisedPivotX = -0.5;
+            mandibleHitbox.box.normalisedPivotY = -0.5;
             addHitboxToTransformComponent(transformComponent, mandibleHitbox);
          }
       }
@@ -109,9 +106,8 @@ export function createInguYetuksnoglurblidokowfleaSeekerHeadConfig(x: number, y:
             const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.1, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
             setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleBig);
             setHitboxFlipX(mandibleHitbox, sideIsFlipped);
-            mandibleHitbox.box.pivotX = -0.5;
-            mandibleHitbox.box.pivotY = -0.5;
-            setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
+            mandibleHitbox.box.normalisedPivotX = -0.5;
+            mandibleHitbox.box.normalisedPivotY = -0.5;
             addHitboxToTransformComponent(transformComponent, mandibleHitbox);
          }
 
@@ -120,9 +116,8 @@ export function createInguYetuksnoglurblidokowfleaSeekerHeadConfig(x: number, y:
             const mandibleHitbox = createHitbox(transformComponent, headHitbox, createRectangularBox(headHitbox.box.posX + mandibleOffset.x, headHitbox.box.posY + mandibleOffset.y, mandibleOffset.x, mandibleOffset.y, Math.PI * 0.3, 16, 28), 0.1, HitboxCollisionType.soft, CollisionBit.default, DEFAULT_COLLISION_MASK);
             setHitboxTag(mandibleHitbox, HitboxTag.yetukMandibleMedium);
             setHitboxFlipX(mandibleHitbox, sideIsFlipped);
-            mandibleHitbox.box.pivotX = -0.5;
-            mandibleHitbox.box.pivotY = -0.5;
-            setBoxPivotType(mandibleHitbox.box, PivotPointType.normalised);
+            mandibleHitbox.box.normalisedPivotX = -0.5;
+            mandibleHitbox.box.normalisedPivotY = -0.5;
             addHitboxToTransformComponent(transformComponent, mandibleHitbox);
          }
       }

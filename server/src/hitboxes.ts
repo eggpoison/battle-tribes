@@ -174,6 +174,10 @@ export function setHitboxVelocityY(hitbox: Hitbox, vy: number): void {
 export function setHitboxVelocity(hitbox: Hitbox, vx: number, vy: number): void {
    hitbox.previousPosX = hitbox.box.posX - vx * Settings.DT_S;
    hitbox.previousPosY = hitbox.box.posY - vy * Settings.DT_S;
+
+   if (vx !== 0 || vy !== 0) {
+      TransformComponentArray.activateComponent(hitbox.entity);
+   }
 }
 
 export function getRootHitbox(hitbox: Hitbox): Hitbox {

@@ -28,6 +28,7 @@ export function getInventoryDataLength(inventory: Inventory): number {
    lengthBytes += 4 * Bytes.Float32 * inventory.items.length;
    for (const item of inventory.items) {
       lengthBytes += getStringLengthBytes(item.nickname);
+      lengthBytes += item.entities.length * Bytes.Float32;
       lengthBytes += getStringLengthBytes(item.namer);
    }
    return lengthBytes;
@@ -47,6 +48,12 @@ export function addInventoryDataToPacket(packet: Packet, inventory: Inventory): 
       packet.writeNumber(item.id);
       packet.writeNumber(item.type);
       packet.writeNumber(item.count);
+
+      assert(item.entities.length === item.count);
+      for (const entity of item.entities) {
+         packet.writeNumber(entity);
+      }
+      
       packet.writeString(item.nickname);
       packet.writeString(item.namer);
    }
@@ -89,8 +96,9 @@ export function addEntityDataToPacket(packet: Packet, entity: Entity, player: En
       componentArray.addDataToPacket(packet, entity, player);
 
       // @Speed
-      if (packet.currentByteOffset - start !== componentArray.getDataLength(entity, player)) {
-         throw new Error(`Component type '${ServerComponentTypeString[componentType]}' has wrong data length for entity type '${EntityTypeString[getEntityType(entity)]}'. (getDataLength returned ${Bytes.Float32 + componentArray.getDataLength(entity, player)}, while the length of the added data was ${packet.currentByteOffset - start})`)
+      const addedLength = packet.currentByteOffset - start;
+      if (addedLength !== componentArray.getDataLength(entity, player)) {
+         throw new Error(`Component type '${ServerComponentTypeString[componentType]}' has wrong data length for entity type '${EntityTypeString[getEntityType(entity)]}'. (getDataLength returned ${Bytes.Float32 + componentArray.getDataLength(entity, player)}, while the length of the added data was ${addedLength})`)
       }
    }
 }
@@ -179,6 +187,8 @@ export function createGameDataPacket(playerClient: PlayerClient, entitiesToSend:
 
    // Removed entities
    lengthBytes += Bytes.Float32 + 2 * Bytes.Float32 * removedEntities.length;
+   // Shelved entities
+   lengthBytes += Bytes.Float32 + Bytes.Float32 * playerClient.shelvedEntities.length;
 
    // Tribes
    lengthBytes += Bytes.Float32;
@@ -294,6 +304,12 @@ export function createGameDataPacket(playerClient: PlayerClient, entitiesToSend:
       packet.writeNumber(entity);
       // @Bandwidth: we could split this into 2 instead and avoid having the bool for each one. But this likely won't matter and in fact will harm for small remove counts.
       packet.writeBool(playerClient.visibleDestroyedEntities.includes(entity));
+   }
+
+   // Shelved entities
+   packet.writeNumber(playerClient.shelvedEntities.length);
+   for (const entity of playerClient.shelvedEntities) {
+      packet.writeNumber(entity);
    }
 
    // Tribes
